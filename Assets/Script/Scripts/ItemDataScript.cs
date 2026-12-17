@@ -9,7 +9,13 @@ public class ItemDataScript : MonoBehaviour
     void Start()
     {
         if (itemType != ItemDrop.OBJECT_BUTTON)
+        {
             Destroy(this.gameObject, 10.0f);
+            // The item's body is on the parent; this script runs on the child that holds the collider.
+            Rigidbody2D body = GetComponentInParent<Rigidbody2D>();
+            if (body != null && body.GetComponent<ItemFloat>() == null)
+                body.gameObject.AddComponent<ItemFloat>().type = itemType;
+        }
     }
 
     public void CheckItemData()

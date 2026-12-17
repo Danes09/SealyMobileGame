@@ -47,6 +47,7 @@ public class ZoneTransitionManager : MonoBehaviour
         bouncingBall.enabled = true;
 		ballRb2d.bodyType = RigidbodyType2D.Dynamic;
 		playerMovement.enabled = true;
+		playerMovement.AfterTransition();
 		TapReceiver.gameInputBlocked = false;
         
         transitionCompleteAction?.Invoke();
@@ -56,10 +57,14 @@ public class ZoneTransitionManager : MonoBehaviour
 	{
 		bouncingBall.Reset();
 
-		while (ballRb2d.linearVelocity != Vector2.zero)
+		// Wait for the ball to settle, but never forever: a ball resting on a cage or bouncing between walls used to block the level.
+		float waited = 0f;
+		while (ballRb2d.linearVelocity != Vector2.zero && waited < 1.5f)
 		{
+			waited += Time.deltaTime;
 			yield return null;
 		}
+		ballRb2d.linearVelocity = Vector2.zero;
 
 		bouncingBall.enabled = false;
 		ballRb2d.bodyType = RigidbodyType2D.Static;
@@ -78,7 +83,26 @@ public class ZoneTransitionManager : MonoBehaviour
 		}
 	}
 
+	//! Glide Sealy to the spot under the water where the move up starts. This used to "swim" Sealy there with a timer that
+	//! assumed the old swim speed and a Sealy that was not stunned or in the air; when either was off, Sealy ended up
+	//! below the floor after the move and dropped out of the level.
 	IEnumerator SetPlayerLocation()
+	{
+		playerMovement.ResetForTransition();
+		Vector3 start = player.transform.position;
+		Vector3 target = new Vector3(playerSwimToRef.position.x, playerSwimToRef.position.y, start.z);
+		float duration = Mathf.Clamp(Vector3.Distance(start, target) / 4f, 0.35f, 1.5f);
+		for (float t = 0f; t < 1f; )
+		{
+			t = Mathf.Min(1f, t + Time.deltaTime / duration);
+			player.transform.position = Vector3.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t));
+			yield return null;
+		}
+		playerMovement.StopPlayer();
+		playerMovement.enabled = false;
+	}
+
+	IEnumerator OldSetPlayerLocation()
 	{
 		Vector3 targetPos = new Vector2(playerSwimToRef.position.x, player.transform.position.y);
 		Vector3 startPos = player.transform.position;
@@ -148,6 +172,8 @@ public class ZoneTransitionManager : MonoBehaviour
 
 	private void Start()
 	{
+		// The block is a static flag: a level left during a move-up must not start the next level blocked.
+		TapReceiver.gameInputBlocked = false;
 		bouncingBall = playerball.GetComponent<BouncingBall>();
 		playerMovement = player.GetComponent<PlayerMovement>();
 		ballRb2d = playerball.GetComponent<Rigidbody2D>();

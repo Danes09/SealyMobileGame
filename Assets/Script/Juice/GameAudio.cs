@@ -126,6 +126,12 @@ public class GameAudio : MonoBehaviour
     /// <summary>Plays a sound effect by its library name. Does nothing if sound is off or the name is unknown.</summary>
     public static void Play(string name, float volume = 1f, float pitchJitter = 0.06f)
     {
+        Play(name, volume, pitchJitter, 1f);
+    }
+
+    /// <summary>Same, with a base pitch: 1 is normal, higher plays it higher (used for hit combos).</summary>
+    public static void Play(string name, float volume, float pitchJitter, float pitch)
+    {
         if (instance == null || instance.library == null || !SoundOn) return;
 
         AudioLibrary.Entry entry = instance.library.FindSound(name);
@@ -141,7 +147,7 @@ public class GameAudio : MonoBehaviour
 
         AudioSource voice = instance.voices[instance.nextVoice];
         instance.nextVoice = (instance.nextVoice + 1) % Voices;
-        voice.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+        voice.pitch = pitch + Random.Range(-pitchJitter, pitchJitter);
         voice.PlayOneShot(clip, entry.volume * volume);
         PlayCount++;
     }

@@ -10,6 +10,21 @@ public class TufCharacterScript : MonoBehaviour
 
     public static TufCharacterScript Instance;
 
+    /// <summary>True while a Tuf in this level still needs food. Food then sinks to Tuf and drops more often.</summary>
+    public static bool AnyHungry()
+    {
+        // Asked by every penguin every frame: look Tuf up once per frame.
+        if (hungryFrame != Time.frameCount)
+        {
+            hungryFrame = Time.frameCount;
+            var tuf = FindFirstObjectByType<TufCharacterScript>();
+            hungry = tuf != null && tuf.currHungerValue > 0;
+        }
+        return hungry;
+    }
+    private static int hungryFrame = -1;
+    private static bool hungry;
+
     void Start()
     {
         if (hungerBarValue <= 0)

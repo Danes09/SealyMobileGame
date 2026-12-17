@@ -93,6 +93,7 @@ public class Juice : MonoBehaviour
         }
 
         fadeAlpha = 1f;
+        StartCoroutine(LevelBanner());
     }
 
     private void BuildFadeOverlay()
@@ -183,7 +184,37 @@ public class Juice : MonoBehaviour
 
     public static void Text(Vector3 position, string text, Color colour, float size = 1f)
     {
-        if (instance == null || config == null || config.font == null) return;
+        MakeText(position, text, colour, size);
+    }
+
+    /// <summary>Shows "LEVEL 7" and the level's name for two seconds when a numbered level starts.</summary>
+    private IEnumerator LevelBanner()
+    {
+        int level = LevelProgress.CurrentLevelNumber();
+        if (level <= 0) yield break;
+
+        yield return new WaitForSecondsRealtime(0.45f);
+        Camera cam = Camera.main;
+        if (cam == null || LevelProgress.CurrentLevelNumber() != level) yield break;
+
+        Vector3 centre = cam.transform.position;
+        Hold(MakeText(centre + Vector3.up * 1.7f, "LEVEL " + level, Gold, 2.1f));
+        string title = LevelInfo.TitleOf(level);
+        if (title.Length > 0) Hold(MakeText(centre + Vector3.up * 0.75f, title, Color.white, 1.05f));
+    }
+
+    // Banner text stays put for a moment instead of drifting off like a "+10".
+    private static void Hold(FloatingText text)
+    {
+        if (text == null) return;
+        text.life = 2.2f;
+        text.rise = 0.25f;
+        text.drift = 0f;
+    }
+
+    private static FloatingText MakeText(Vector3 position, string text, Color colour, float size)
+    {
+        if (instance == null || config == null || config.font == null) return null;
 
         var go = new GameObject("FloatingText");
         go.transform.position = new Vector3(position.x, position.y, 0f);
@@ -197,7 +228,7 @@ public class Juice : MonoBehaviour
         tmp.color = colour;
         tmp.text = text;
         tmp.sortingOrder = 600;
-        go.AddComponent<FloatingText>();
+        return go.AddComponent<FloatingText>();
     }
 
     // ------------------------------------------------------------------ particles
@@ -325,15 +356,98 @@ public class Juice : MonoBehaviour
         }
     }
 
+    // Hits in a row: each Sealy hit within ComboWindow seconds of the last one adds to the combo.
+    private const float ComboWindow = 2.5f;
+    private static readonly string[] ComboWords = { "", "", "NICE!", "GREAT!", "AWESOME!", "AMAZING!" };
+    private float lastHitTime = -10f;
+    public static int Combo { get; private set; }
+
     public static void BallHitBySealy(BouncingBall ball)
     {
-        GameAudio.Play("ball_hit");
+        if (instance != null)
+        {
+            Combo = Time.time - instance.lastHitTime < ComboWindow ? Combo + 1 : 1;
+            instance.lastHitTime = Time.time;
+        }
+        int combo = Mathf.Max(1, Combo);
+
+        // The hit sound climbs a little with every hit in a row.
+        GameAudio.Play("ball_hit", 1f, 0.03f, 1f + 0.07f * Mathf.Min(combo - 1, 8));
+        if (combo >= 2) GameAudio.Play("ball_bounce", 0.7f, 0.02f, 1.3f + 0.08f * Mathf.Min(combo, 8));
         if (!Ready) return;
+
         Vector3 p = ball.transform.position;
-        Burst(p, new BurstSettings { sprite = config.star, count = 9, colourA = Color.white, colourB = Gold, speedMin = 2f, speedMax = 4.5f, sizeMin = 0.12f, sizeMax = 0.26f, life = 0.3f, spin = true });
-        Shake(0.06f, 0.12f);
+        float power = Mathf.Min(1f + 0.15f * (combo - 1), 1.75f);
+        Burst(p, new BurstSettings { sprite = config.star, count = 12 + 2 * combo, colourA = Color.white, colourB = Gold, speedMin = 2.5f, speedMax = 6f * power, sizeMin = 0.14f, sizeMax = 0.32f, life = 0.38f, spin = true });
+        Burst(p, new BurstSettings { sprite = config.soft, count = 6, colourA = Color.white, colourB = new Color(1f, 0.95f, 0.7f), speedMin = 0.3f, speedMax = 1.2f, sizeMin = 0.5f, sizeMax = 0.9f * power, life = 0.18f });
+        Ring(p, 1.6f * power, 0.28f, Color.white);
+        if (combo >= 3) Ring(p, 2.4f * power, 0.4f, Gold);
+        Shake(0.1f + 0.03f * Mathf.Min(combo, 5), 0.16f);
+        HitStop(0.045f + 0.01f * Mathf.Min(combo, 4));
+        Flash(ball.transform, Color.white, 0.08f);
+
+        PlayerManagerScript player = PlayerManagerScript.Instance;
+        if (player != null) Flash(player.transform, new Color(1f, 0.95f, 0.6f), 0.08f);
+
+        if (combo >= 2)
+        {
+            string word = combo < ComboWords.Length ? ComboWords[combo] : "UNSTOPPABLE!";
+            Text(p + Vector3.up * 0.55f, "x" + combo + " " + word, Gold, 0.9f + 0.08f * Mathf.Min(combo, 6));
+        }
+
         var juice = ball.GetComponent<BallJuice>();
-        if (juice != null) juice.Pop();
+        if (juice != null) juice.Hit(power);
+    }
+
+    // ------------------------------------------------------------------ impact ring
+
+    private static Sprite ringSprite;
+
+    /// <summary>A white circle that grows and fades where something was hit.</summary>
+    public static void Ring(Vector3 position, float size, float seconds, Color colour)
+    {
+        if (instance == null) return;
+        if (ringSprite == null) ringSprite = MakeRingSprite();
+        var go = new GameObject("ImpactRing");
+        go.transform.position = new Vector3(position.x, position.y, 0f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = ringSprite;
+        sr.color = colour;
+        sr.sortingOrder = 590;
+        instance.StartCoroutine(instance.RingRoutine(go.transform, sr, size, seconds, colour));
+    }
+
+    private IEnumerator RingRoutine(Transform ring, SpriteRenderer sr, float size, float seconds, Color colour)
+    {
+        float age = 0f;
+        while (age < seconds && ring != null)
+        {
+            age += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(age / seconds);
+            float eased = 1f - (1f - t) * (1f - t);
+            ring.localScale = Vector3.one * Mathf.Lerp(0.2f, size, eased);
+            sr.color = new Color(colour.r, colour.g, colour.b, colour.a * (1f - t));
+            yield return null;
+        }
+        if (ring != null) Destroy(ring.gameObject);
+    }
+
+    private static Sprite MakeRingSprite()
+    {
+        const int size = 128;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        float centre = (size - 1) * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x - centre) * (x - centre) + (y - centre) * (y - centre)) / centre;
+                float a = Mathf.Clamp01(1f - Mathf.Abs(d - 0.86f) / 0.1f);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+            }
+        }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
 
     public static void BallBounced(BouncingBall ball)
@@ -393,6 +507,12 @@ public class Juice : MonoBehaviour
     {
         GameAudio.Play("stun", 0.8f);
         EventCount++;
+    }
+
+    /// <summary>A sea mine blew up: the same bang as a bomb.</summary>
+    public static void MineExploded(Vector3 position)
+    {
+        ItemCollected(ItemDrop.ITEM_BOMB, position);
     }
 
     public static void ItemCollected(ItemDrop type, Vector3 position)

@@ -18,7 +18,7 @@ public static class LevelProgress
 
     public static bool IsUnlocked(int level)
     {
-        return level <= HighestUnlocked;
+        return DevMode.On || level <= HighestUnlocked;
     }
 
     public static string SceneNameFor(int level)

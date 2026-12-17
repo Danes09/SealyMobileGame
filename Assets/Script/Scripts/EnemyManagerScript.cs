@@ -29,8 +29,25 @@ public class EnemyManagerScript : MonoBehaviour
     public bool Scenetuf;
     public CapsuleCollider2D EnemyCollider;
     public TufCharacterScript TCS;
+    /// <summary>
+    /// Penguins in Tuf levels cannot be beaten until Tuf is fed: hitting them makes them drop items (mostly food).
+    /// Their health bar is hidden until then, so a bar always means "this one can be beaten".
+    /// </summary>
+    public bool Protected
+    {
+        get
+        {
+            // Only while a hungry Tuf is in the level. Some levels without Tuf had this switched on,
+            // which made their penguins come back forever and the level impossible to finish.
+            return respawnThisEnemy && stopResOnTufFull && TufCharacterScript.AnyHungry();
+        }
+    }
+
     private void Update()
     {
+        Transform bars = armorBar != null ? armorBar.transform.parent : (healthBar != null ? healthBar.transform.parent : null);
+        if (bars != null && bars.gameObject.activeSelf == Protected) bars.gameObject.SetActive(!Protected);
+
         if (Scenetuf == true)
         {
             if (TCS.currHungerValue <= 0)
@@ -46,12 +63,13 @@ public class EnemyManagerScript : MonoBehaviour
     }
     public void SetFill(float amount)
     {
-        armorBar.material.SetFloat("_Cutoff", amount);
+        // Bosses have no bars over their heads.
+        if (armorBar != null) armorBar.material.SetFloat("_Cutoff", amount);
     }
 
     public void SetFills(float amount)
     {
-        healthBar.material.SetFloat("_Cutoff", amount);
+        if (healthBar != null) healthBar.material.SetFloat("_Cutoff", amount);
 
     }
 
@@ -80,22 +98,20 @@ public class EnemyManagerScript : MonoBehaviour
                 Juice.EnemyDefeated(transform.position, enemyPoints);
 
                 // Enemy Death Here
-                // Can stall the death time for death animation
-                Destroy(mainObject);
+                EnemyFall.Play(mainObject);
             }
             else
             {
                 if (stopResOnTufFull)
                 {
-                    if (GameManagerScript.Instance.tufRevived)
+                    if (!TufCharacterScript.AnyHungry())
                     {
                         GameManagerScript.Instance.AddGameEndPoints(enemyValue);
                         PlayerManagerScript.Instance.GainPoints(enemyPoints);
                         Juice.EnemyDefeated(transform.position, enemyPoints);
 
                         // Enemy Death Here
-                        // Can stall the death time for death animation
-                        Destroy(mainObject);
+                        EnemyFall.Play(mainObject);
                     }
                     else
                     {
@@ -142,6 +158,12 @@ public class EnemyManagerScript : MonoBehaviour
     {
         if (invulnerable)
             return;
+
+        if (Protected)
+        {
+            Juice.EnemyHit(this, true);
+            return;
+        }
 
         bool hitArmour = enemyArmorHP > 0;
 

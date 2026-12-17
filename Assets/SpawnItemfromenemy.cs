@@ -54,6 +54,10 @@ public class SpawnItemfromenemy : MonoBehaviour
         GameObject item = null;
         tempNumber = Random.Range(0.0f, 10.0f);
 
+        // While Tuf is hungry most drops are food, so feeding Tuf does not drag on.
+        if (TufCharacterScript.AnyHungry() && Random.value < 0.65f)
+            tempNumber = Mathf.Lerp(energyChance, foodChance, 0.5f);
+
         if (tempNumber <= bombChance)
         {
             // Spawn Bomb

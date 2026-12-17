@@ -190,7 +190,75 @@ public class BouncingBall : MonoBehaviour
 			dir.Normalize();
 		}
 
+		dir = TowardMiddle(dir);
 		ApplyTravelDir(dir, bounceFromWater);
+	}
+
+	//! Near a side wall a bounce always heads back toward the middle, so the ball cannot keep bouncing up and down along one side.
+	private Vector2 TowardMiddle(Vector2 dir)
+	{
+		Rect area;
+		if (!PlayArea.TryGet(out area))
+			return dir;
+
+		float offset = transform.position.x - area.center.x;
+		if (Mathf.Abs(offset) < area.width * 0.2f)
+			return dir;
+
+		float inward = -Mathf.Sign(offset);
+		if (dir.x * inward >= 0.3f)
+			return dir;
+
+		dir.x = inward * 0.45f;
+		dir.y = dir.y >= 0f ? Mathf.Max(dir.y, 0.35f) : Mathf.Min(dir.y, -0.35f);
+		return dir.normalized;
+	}
+
+	private float stillTime;
+
+	//! A ball that comes to rest anywhere but on the water (on a cage, on a platform edge) is knocked down toward the middle.
+	private void UnstickIfResting()
+	{
+		float water;
+		bool restingOnWater = PlayArea.TryWaterTop(out water) && rb2d.position.y < water + 0.6f;
+		if (restingOnWater || rb2d.linearVelocity.sqrMagnitude > 0.8f * 0.8f || rb2d.bodyType != RigidbodyType2D.Dynamic)
+		{
+			stillTime = 0f;
+			return;
+		}
+
+		stillTime += Time.fixedDeltaTime;
+		if (stillTime < 0.35f)
+			return;
+
+		stillTime = 0f;
+		Rect area;
+		float centre = PlayArea.TryGet(out area) ? area.center.x : 0f;
+		float side = Mathf.Abs(rb2d.position.x - centre) > 0.3f ? -Mathf.Sign(rb2d.position.x - centre) : (Random.value < 0.5f ? -1f : 1f);
+		rb2d.linearVelocity = Vector2.zero;
+		rb2d.AddForce(new Vector2(side * 0.5f, -1f).normalized * initialMoveSpeed * 0.45f, ForceMode2D.Impulse);
+		UnstickCount++;
+	}
+
+	public int UnstickCount { get; private set; }
+
+	//! The ball never leaves the walls: put it back inside and send it inward.
+	private void KeepInPlayArea()
+	{
+		if (rb2d.bodyType != RigidbodyType2D.Dynamic)
+			return;
+
+		bool moved;
+		Vector2 inside = PlayArea.Clamp(rb2d.position, 0.25f, out moved);
+		if (!moved)
+			return;
+
+		Vector2 v = rb2d.linearVelocity;
+		if (!Mathf.Approximately(inside.x, rb2d.position.x)) v.x = Mathf.Sign(inside.x - rb2d.position.x) * Mathf.Abs(v.x);
+		if (!Mathf.Approximately(inside.y, rb2d.position.y)) v.y = Mathf.Sign(inside.y - rb2d.position.y) * Mathf.Abs(v.y);
+		transform.position = new Vector3(inside.x, inside.y, transform.position.z);
+		rb2d.position = inside;
+		rb2d.linearVelocity = v;
 	}
 
 	private void Start()
@@ -238,6 +306,8 @@ public class BouncingBall : MonoBehaviour
 			EndSealPass();
 
 		RescueFromWater();
+		KeepInPlayArea();
+		UnstickIfResting();
 	}
 
 	//! Safety net: the ball should never be under the water surface. If anything pushes it there, pop it back out.

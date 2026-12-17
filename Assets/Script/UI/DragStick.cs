@@ -48,7 +48,7 @@ public class DragStick : MonoBehaviour
 
     private void Start()
     {
-        player = FindFirstObjectByType<PlayerMovement>();
+        player = PlayerMovement.FindMain();
         HookPressZone();
     }
 
@@ -162,7 +162,7 @@ public class DragStick : MonoBehaviour
     {
         if (player == null)
         {
-            player = FindFirstObjectByType<PlayerMovement>();
+            player = PlayerMovement.FindMain();
             if (player == null) return;
         }
 
