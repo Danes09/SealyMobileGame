@@ -10,7 +10,7 @@ public class NextLevel : MonoBehaviour
         if (oth.CompareTag("Player"))
         {
             // Debug.Log("touch");
-            GameUIManagerScript.Instance.DisplayWinUI();
+            GameManagerScript.Instance.WinLevel();
 
         }
     }

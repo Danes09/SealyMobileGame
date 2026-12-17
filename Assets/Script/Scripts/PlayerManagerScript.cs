@@ -48,6 +48,9 @@ public class PlayerManagerScript : MonoBehaviour
         // Simple singleton;
         Instance = this;
 
+        // Health bought in the shop raises both starting health and the heal cap.
+        playerHealth += PlayerSave.HealthUpgrade;
+
         storedHealth = playerHealth;
         storedEnergy = playerEnergy;
 
@@ -243,6 +246,7 @@ public class PlayerManagerScript : MonoBehaviour
         else if (togglePlusMinus == false)
         {
             playerHealth = playerHealth - value;
+            Juice.PlayerHurt(transform, value);
             CheckPlayerHealth();
         }
     }

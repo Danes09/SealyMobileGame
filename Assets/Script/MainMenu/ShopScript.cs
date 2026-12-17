@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -8,35 +6,34 @@ public class ShopScript : MonoBehaviour
 {
     public Slider healthSlider;
 
+    [Tooltip("Most extra health the shop can sell.")]
     public int maxHealth;
+    [Tooltip("Coins for one health upgrade.")]
+    public int healthPrice = 100;
+    [Tooltip("Extra max health per purchase.")]
+    public int healthPerPurchase = 5;
 
-    [SerializeField]private int currentHealth;
-    int cash;
     public TextMeshProUGUI cashText;
+    [Tooltip("Optional. Shows how much extra health is owned.")]
+    public TextMeshProUGUI healthText;
+    [Tooltip("Optional. Greyed out when the upgrade is maxed or too expensive.")]
+    public Button buyButton;
+    [Tooltip("Optional. Shows the price, or MAX.")]
+    public TextMeshProUGUI buyButtonLabel;
+    [Tooltip("Optional. Coin picture next to the price; hidden when the upgrade is maxed.")]
+    public GameObject buyPriceIcon;
 
     public GameObject shopUI;
 
-
     void Start()
     {
-        //temp//
-        PlayerPrefs.SetInt("health", 0);
-
-        SetDefs();
+        Refresh();
     }
-
-   /* private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.A))
-        {
-            PlayerPrefs.SetInt("health", 0);
-            Debug.Log(PlayerPrefs.GetInt("health", 0));
-        }
-    }*/
 
     public void OpenShop()
     {
         shopUI.SetActive(true);
+        Refresh();
     }
 
     public void CloseShop()
@@ -44,42 +41,51 @@ public class ShopScript : MonoBehaviour
         shopUI.SetActive(false);
     }
 
-    void SetDefs()
+    public void BuyHealth()
     {
-        cash = 1000;
-        cashText.text = cash + "$";
-        currentHealth = PlayerPrefs.GetInt("health", 0);
-        currentHealth = 0;
-
-        healthSlider.maxValue = maxHealth;
-        healthSlider.value = currentHealth;
-
-        Debug.Log(PlayerPrefs.GetInt("health", 0));
-
-
+        buyHealth(healthPrice);
     }
 
+    // Old entry point that takes the price from the button. Kept so existing buttons still work.
     public void buyHealth(int price)
     {
-        if(currentHealth < maxHealth)
-        {
-            if(cash >= price)
-            {
-                cash -= price;
-                cashText.text = cash + "$";
-                currentHealth += 5;
-                PlayerPrefs.SetInt("health", currentHealth);
-                healthSlider.value = currentHealth;
-                Debug.Log("Health Upgrade");
-            }
-            else
-            {
-                Debug.Log("out of cash");
-            }
-        }
-        else
+        if (PlayerSave.HealthUpgrade >= maxHealth)
         {
             Debug.Log("Health full");
         }
+        else if (PlayerSave.TrySpend(price))
+        {
+            PlayerSave.SetHealthUpgrade(Mathf.Min(maxHealth, PlayerSave.HealthUpgrade + healthPerPurchase));
+            Debug.Log("Health Upgrade");
+            GameAudio.Play("buy", 1f, 0f);
+        }
+        else
+        {
+            Debug.Log("out of cash");
+            GameAudio.Play("ui_locked", 0.8f, 0f);
+        }
+
+        Refresh();
+    }
+
+    // Redraws the shop from the saved values.
+    public void Refresh()
+    {
+        int owned = PlayerSave.HealthUpgrade;
+        bool maxed = owned >= maxHealth;
+
+        // The coin pill next to this text counts by itself (CoinLabel); only plain texts are set here.
+        if (cashText != null && cashText.GetComponent<CoinLabel>() == null) cashText.text = PlayerSave.Coins.ToString();
+
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = maxHealth;
+            healthSlider.value = owned;
+        }
+
+        if (healthText != null) healthText.text = "+" + owned + " / +" + maxHealth;
+        if (buyButtonLabel != null) buyButtonLabel.text = maxed ? "MAX" : healthPrice.ToString();
+        if (buyPriceIcon != null) buyPriceIcon.SetActive(!maxed);
+        if (buyButton != null) buyButton.interactable = !maxed && PlayerSave.Coins >= healthPrice;
     }
 }

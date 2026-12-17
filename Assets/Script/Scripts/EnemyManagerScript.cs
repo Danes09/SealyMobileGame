@@ -77,6 +77,7 @@ public class EnemyManagerScript : MonoBehaviour
             {
                 GameManagerScript.Instance.AddGameEndPoints(enemyValue);
                 PlayerManagerScript.Instance.GainPoints(enemyPoints);
+                Juice.EnemyDefeated(transform.position, enemyPoints);
 
                 // Enemy Death Here
                 // Can stall the death time for death animation
@@ -90,6 +91,7 @@ public class EnemyManagerScript : MonoBehaviour
                     {
                         GameManagerScript.Instance.AddGameEndPoints(enemyValue);
                         PlayerManagerScript.Instance.GainPoints(enemyPoints);
+                        Juice.EnemyDefeated(transform.position, enemyPoints);
 
                         // Enemy Death Here
                         // Can stall the death time for death animation
@@ -141,6 +143,8 @@ public class EnemyManagerScript : MonoBehaviour
         if (invulnerable)
             return;
 
+        bool hitArmour = enemyArmorHP > 0;
+
         if (enemyArmorHP > 0)
         {
             // If enemy has armor, damage the armor instead.
@@ -161,6 +165,7 @@ public class EnemyManagerScript : MonoBehaviour
             this.GetComponent<PolarBearScript>().StartlePolarBear();
 
         Debug.Log("UPDATE: Enemy took damage.");
+        if (enemyHealth > 0) Juice.EnemyHit(this, hitArmour);
         CheckDeathStatus();
     }
 }

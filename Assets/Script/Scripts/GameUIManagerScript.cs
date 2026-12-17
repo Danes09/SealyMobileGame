@@ -19,6 +19,8 @@ public class GameUIManagerScript : MonoBehaviour
     public GameObject pauseMenuUI;
     public GameObject gameOverPanel;
     public GameObject WinPanel;
+    [Tooltip("Hidden on the win panel when there is no level after this one.")]
+    public GameObject nextLevelButton;
 
 
     public static GameUIManagerScript Instance;
@@ -35,6 +37,17 @@ public class GameUIManagerScript : MonoBehaviour
 
     void UpdatePlayerStatsUI()
     {
+        // The old text HUD is hidden once a level uses the SealyHUD prefab; skip the string work then.
+        if (playerHealthUI == null || !playerHealthUI.gameObject.activeInHierarchy)
+        {
+            if (Firstscene && playerboxleftui != null)
+            {
+                playerboxleftui.text = "BOXES LEFT: " + boxleft;
+                playerboxleftui.enabled = boxleft != 0;
+            }
+            return;
+        }
+
         playerHealthUI.text = "HP: \n" + (int)PlayerManagerScript.Instance.playerHealth;
         playerEnergyUI.text = "E: \n" + (int)PlayerManagerScript.Instance.playerEnergy;
         playerHungerUI.text = "HGR: \n" + (int)PlayerManagerScript.Instance.playerHunger;
@@ -58,14 +71,29 @@ public class GameUIManagerScript : MonoBehaviour
 
     public void DisplayGameEndUI()
     {
-        gameEndPointsUI[0].text = "Points: " + (int)PlayerManagerScript.Instance.playerTotalPoints;
-        gameEndPointsUI[1].text = "Points: " + (int)PlayerManagerScript.Instance.playerTotalPoints;
+        // A level that is already won stays won.
+        if (WinPanel != null && WinPanel.activeSelf) return;
+        if (gameOverPanel.activeSelf) return;
+
+        UpdateGameEndPointsUI();
         gameOverPanel.SetActive(true);
+        Juice.LevelLost();
     }
     public void DisplayWinUI()
     {
-        gameEndPointsUI[0].text = "Points: " + (int)PlayerManagerScript.Instance.playerTotalPoints;
-        gameEndPointsUI[1].text = "Points: " + (int)PlayerManagerScript.Instance.playerTotalPoints;
-        WinPanel.SetActive(true);
+        UpdateGameEndPointsUI();
+        if (nextLevelButton != null) nextLevelButton.SetActive(LevelProgress.HasNextLevel());
+        if (WinPanel != null) WinPanel.SetActive(true);
+    }
+
+    // Shows the final points and the coins they were turned into.
+    void UpdateGameEndPointsUI()
+    {
+        int coins = GameManagerScript.Instance.BankCoins();
+        foreach (TextMeshProUGUI pointsText in gameEndPointsUI)
+        {
+            if (pointsText != null)
+                pointsText.text = "Points: " + (int)PlayerManagerScript.Instance.playerTotalPoints + "\n+" + coins + " $";
+        }
     }
 }

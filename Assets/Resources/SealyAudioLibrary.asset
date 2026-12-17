@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a66dfdc8fda5bab418e8aa56a4a668df, type: 3}
+  m_Name: SealyAudioLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::AudioLibrary
+  sounds:
+  - name: ball_bounce
+    clips:
+    - {fileID: 8300000, guid: 7d0e031cf41dff146a29e5a78636c5ca, type: 3}
+    volume: 0.55
+  - name: ball_hit
+    clips:
+    - {fileID: 8300000, guid: b0f4aca504fe9f140af343ab89d32fd9, type: 3}
+    volume: 1
+  - name: bomb
+    clips:
+    - {fileID: 8300000, guid: 404308a2f8aa58b4b82103389eacf49c, type: 3}
+    volume: 1
+  - name: bubbles
+    clips:
+    - {fileID: 8300000, guid: 8b8c0e292cf4aa2408503c93ee216f72, type: 3}
+    volume: 0.6
+  - name: button_hit
+    clips:
+    - {fileID: 8300000, guid: bd8a7999e181a0440a08291bd5696717, type: 3}
+    volume: 1
+  - name: buy
+    clips:
+    - {fileID: 8300000, guid: 243dc3423dc60184ca74763895de8c1b, type: 3}
+    volume: 1
+  - name: coin
+    clips:
+    - {fileID: 8300000, guid: d551a78cd91fcea408e4a99d91c02f0d, type: 3}
+    volume: 1
+  - name: coin_tick
+    clips:
+    - {fileID: 8300000, guid: 50695823017aabb4899029994d0dd142, type: 3}
+    volume: 0.6
+  - name: crate_break
+    clips:
+    - {fileID: 8300000, guid: 6ad453610c5467648a6ea56692337944, type: 3}
+    volume: 1
+  - name: enemy_die
+    clips:
+    - {fileID: 8300000, guid: 0df2dd27a1946b240975b2664b3b8437, type: 3}
+    volume: 1
+  - name: enemy_hit
+    clips:
+    - {fileID: 8300000, guid: 8d168a39f2a2b4549bdd15dd6f2c2f79, type: 3}
+    volume: 1
+  - name: heal
+    clips:
+    - {fileID: 8300000, guid: 15812eff0f3a74742816bd699fa257c0, type: 3}
+    volume: 1
+  - name: hurt
+    clips:
+    - {fileID: 8300000, guid: 5d7872d2bb3b3b94b94a7bb35d5dde92, type: 3}
+    volume: 1
+  - name: jump
+    clips:
+    - {fileID: 8300000, guid: 461821268a6adbe449c24236d413689a, type: 3}
+    volume: 0.7
+  - name: lose
+    clips:
+    - {fileID: 8300000, guid: 03ed835d5dddee341ba08a314edc00bb, type: 3}
+    volume: 1
+  - name: pickup
+    clips:
+    - {fileID: 8300000, guid: 373a03e236179d24fafdcd21b130aecc, type: 3}
+    volume: 1
+  - name: stun
+    clips:
+    - {fileID: 8300000, guid: 1362b9269b2bf094092f03d3d969035d, type: 3}
+    volume: 0.6
+  - name: ui_back
+    clips:
+    - {fileID: 8300000, guid: f9fcd4d92df6e004da9d76de949337d3, type: 3}
+    volume: 1
+  - name: ui_click
+    clips:
+    - {fileID: 8300000, guid: 0cf9e63bccaabc24a93ea6e51628acc5, type: 3}
+    volume: 0.8
+  - name: ui_locked
+    clips:
+    - {fileID: 8300000, guid: 932516a28de9a954e892af0f6d4f9e59, type: 3}
+    volume: 1
+  - name: ui_open
+    clips:
+    - {fileID: 8300000, guid: 06937042b13629348bf258fcf51b2ae4, type: 3}
+    volume: 1
+  - name: unlock
+    clips:
+    - {fileID: 8300000, guid: afe14048f45545b43ade33013af5b960, type: 3}
+    volume: 1
+  - name: win
+    clips:
+    - {fileID: 8300000, guid: 87e6c26a0cf7cfe4fb478648251ec965, type: 3}
+    volume: 1
+  - name: splash
+    clips:
+    - {fileID: 8300000, guid: e062560292541884498aef7ce3f61bd5, type: 3}
+    - {fileID: 8300000, guid: f247ead281ab1d8469830ab3541c201f, type: 3}
+    - {fileID: 8300000, guid: 0591439b83d186047ab2f25c3f1eee97, type: 3}
+    - {fileID: 8300000, guid: 6aa3fcd00f382d74291dc979e8178105, type: 3}
+    - {fileID: 8300000, guid: 34289aa0dcff8424db0a2f1ae048b717, type: 3}
+    - {fileID: 8300000, guid: 8a58a867a9da2cd4d886d3730482223f, type: 3}
+    - {fileID: 8300000, guid: 5594ac75f3f90ce43babd9637fcd94a9, type: 3}
+    volume: 0.5
+  music:
+  - name: menu_theme
+    clips:
+    - {fileID: 8300000, guid: b3b9903ec7f40b04197766753e84af79, type: 3}
+    volume: 1
+  - name: level_theme
+    clips:
+    - {fileID: 8300000, guid: 8dd1495f1cb5cc34bb40fa2754a814f5, type: 3}
+    volume: 1

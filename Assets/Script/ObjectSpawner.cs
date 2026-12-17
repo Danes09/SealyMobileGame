@@ -75,7 +75,9 @@ public class ObjectSpawner : MonoBehaviour
             yield return new WaitForSeconds(waitTime);
             if (Animbool == false)
             {
-                anim.SetTrigger("ThrowCrate");
+                // Spawners without an animator throw the crate directly instead of via the animation event.
+                if (anim != null) anim.SetTrigger("ThrowCrate");
+                else ThrowCrates();
             }
 
 

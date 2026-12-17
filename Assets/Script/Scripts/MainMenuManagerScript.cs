@@ -13,14 +13,15 @@ public class MainMenuManagerScript : MonoBehaviour
         SceneManager.LoadScene(levelName);
     }
 
+    // MenuPanel is optional: leave it empty when the level list opens as a pop-up over the menu.
     public void Play()
     {
-        MenuPanel.SetActive(false);
+        if (MenuPanel != null) MenuPanel.SetActive(false);
         PlayButton.SetActive(true);
     }
     public void BackPlay()
     {
-        MenuPanel.SetActive(true);
+        if (MenuPanel != null) MenuPanel.SetActive(true);
         PlayButton.SetActive(false);
     }
     public void SettingButton()

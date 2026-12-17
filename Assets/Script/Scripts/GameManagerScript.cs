@@ -52,6 +52,10 @@ public class GameManagerScript : MonoBehaviour
 
     private int currentSceneIndex;
 
+    private bool levelWon = false;
+    private bool coinsBanked = false;
+    private int coinsEarned = 0;
+
 
     void Start()
     {
@@ -93,7 +97,8 @@ public class GameManagerScript : MonoBehaviour
     {
         if (isFill == true)
         {
-            Pipe.SetActive(true);
+            // Levels 2 to 5 have no pipe object; the water still has to fill.
+            if (Pipe != null) Pipe.SetActive(true);
             StartCoroutine(FillWaterTime());
             //StartCoroutine(FillWaterInEnd());
         } 
@@ -290,14 +295,38 @@ public class GameManagerScript : MonoBehaviour
 
     public  void CheckGameEnd()
     {
-        if (playerGameEndPoints == gameEndCondition)
+        // A target of 0 means the level has no points win (the endless level).
+        if (gameEndCondition > 0 && playerGameEndPoints >= gameEndCondition)
         {
-            // Game Ends
-            // Do level end UI here.
-            GameUIManagerScript.Instance.DisplayWinUI();
-            // Temp placement to end the game.
-            //ReturnToMainMenu();
+            WinLevel();
         }
+    }
+
+    // Turns this run's points into saved coins (1 point = 1 coin) when the level ends.
+    // Only the first call banks anything; later calls return the same amount.
+    public int BankCoins()
+    {
+        if (!coinsBanked)
+        {
+            coinsBanked = true;
+            coinsEarned = (int)PlayerManagerScript.Instance.playerTotalPoints;
+            PlayerSave.AddCoins(coinsEarned);
+        }
+        return coinsEarned;
+    }
+
+    // Runs once per level: saves progress, pauses the game and shows the win panel.
+    public void WinLevel()
+    {
+        if (levelWon) return;
+        levelWon = true;
+
+        int level = LevelProgress.CurrentLevelNumber();
+        if (level > 0) LevelProgress.MarkCompleted(level);
+
+        Time.timeScale = 0;
+        GameUIManagerScript.Instance.DisplayWinUI();
+        Juice.LevelWon();
     }
 
 
@@ -334,9 +363,21 @@ public class GameManagerScript : MonoBehaviour
         Time.timeScale = 1;
         SceneManager.LoadScene("MainMenuScene");
     }
+    // Old version that loads by build index. Kept for scenes that still use it.
     public void NextLevel(int scene)
     {
+        Time.timeScale = 1;
         SceneManager.LoadScene(scene);
+    }
+
+    // Loads the level after this one, worked out from the scene name.
+    public void LoadNextLevel()
+    {
+        Time.timeScale = 1;
+        if (LevelProgress.HasNextLevel())
+            SceneManager.LoadScene(LevelProgress.NextLevelSceneName());
+        else
+            SceneManager.LoadScene("MainMenuScene");
     }
     public void ReplayGame()
     {

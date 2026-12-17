@@ -42,6 +42,18 @@ public class PlayerMovement : MonoBehaviour
 	public GameObject tapZone;
 	public bool inAir = false;
 
+	//! True while the drag stick is steering, so the "switch direction" energy is charged once per drag, not every frame
+	private bool steering;
+
+	//! Sealy can be steered only while swimming: not in the air and not while stunned
+	public bool CanSteer => !inAir && !stunned;
+
+	//! While the jump is cooling down Sealy is held this far under the surface
+	private const float surfaceHoldDepth = 0.65f;
+	private Coroutine outWaterRoutine;
+	private bool landing;
+	private float sunkInAirTime;
+
 
 
 
@@ -67,6 +79,38 @@ public class PlayerMovement : MonoBehaviour
 		RotateToDirection();
 	}
 
+	//! Steer with the drag stick. _direction is the stick's push: its angle is where Sealy swims, its length (0 to 1) is how fast.
+	//! Call every frame while the stick is held, and ReleaseMoveInput when it is let go.
+	public bool SetMoveInput(Vector2 _direction)
+	{
+		if (stunned || inAir)
+			return false;
+
+		if (!steering)
+		{
+			steering = true;
+			PlayerManagerScript.Instance.SwitchDirectionEnergy();
+		}
+
+		PlayerManagerScript.Instance.TogglePlayerMoving(true);
+
+		currentDirection = Vector2.ClampMagnitude(_direction, 1f);
+		RotateToDirection();
+		return true;
+	}
+
+	//! The drag stick was let go: Sealy stops and waits. In the air Sealy keeps the jump's sideways speed until landing.
+	public void ReleaseMoveInput()
+	{
+		steering = false;
+
+		if (inAir)
+			return;
+
+		StopPlayer();
+		PlayerManagerScript.Instance.TogglePlayerMoving(false);
+	}
+
 	//! Apply stun duration. Player would be stunned as long as the stun time elapsed is less than the total stun duration.
 	//! Calling this method while the player is stunned would not refresh the elapsed duration
 	public void ApplyStun(float _duration)
@@ -87,6 +131,7 @@ public class PlayerMovement : MonoBehaviour
 		}
 
 		OnStunned?.Invoke();
+		Juice.PlayerStunned();
 
 		StopPlayer();
 
@@ -144,6 +189,8 @@ public class PlayerMovement : MonoBehaviour
 
 		stunnedOrMove(); //stunned or move was under fixedupdate
 
+		RecoverIfSunkInAir();
+
 	}
 
 
@@ -173,6 +220,7 @@ public class PlayerMovement : MonoBehaviour
 	private void PlayerMove()
 	{
 		this.transform.Translate(currentDirection * movementSpeed * Time.deltaTime, Space.World);
+		KeepUnderClosedSurface();
 		//if (Input.GetMouseButtonDown(1))
 		//{
 
@@ -203,6 +251,50 @@ public class PlayerMovement : MonoBehaviour
 	//    }
 
 	//}
+
+	//! For 3 seconds after a jump Sealy cannot jump again. With taps Sealy bounced off the surface and swam away.
+	//! With the stick held up Sealy would keep pushing, slip through the thin surface and swim around in the air,
+	//! so during that wait the surface is a ceiling. Once the jump is ready again Sealy rises the last bit and jumps.
+	private void KeepUnderClosedSurface()
+	{
+		if (!steering || inAir || isJumping || exitwaterBodytrigger == null || JumpColdown == null)
+			return;
+
+		if (JumpColdown.activeSelf)
+			return;
+
+		float ceiling = exitwaterBodytrigger.transform.position.y - surfaceHoldDepth;
+		if (this.transform.position.y > ceiling)
+			this.transform.position = new Vector3(this.transform.position.x, ceiling, this.transform.position.z);
+	}
+
+	//! Safety net. A jump shorter than 1 second (Sealy bumped something on the way up) drops Sealy back through the surface
+	//! before the "landed" trigger is switched on. Sealy then sank to the bottom still counted as in the air and could not be steered again.
+	//! If Sealy is well under water but still "in the air", land now.
+	private void RecoverIfSunkInAir()
+	{
+		if (!inAir || landing || exitwaterBodytrigger == null)
+		{
+			sunkInAirTime = 0f;
+			return;
+		}
+
+		bool wellUnderWater = this.transform.position.y < exitwaterBodytrigger.transform.position.y - 0.8f;
+		sunkInAirTime = wellUnderWater ? sunkInAirTime + Time.deltaTime : 0f;
+
+		if (sunkInAirTime < 0.5f)
+			return;
+
+		sunkInAirTime = 0f;
+
+		if (outWaterRoutine != null)
+		{
+			StopCoroutine(outWaterRoutine);
+			outWaterRoutine = null;
+		}
+
+		StartCoroutine(InWater());
+	}
 
 	private void PlayerSink()
 	{
@@ -277,12 +369,13 @@ public class PlayerMovement : MonoBehaviour
 		if (CheckWater == true && collision.CompareTag("WaterSurface"))
 		{
 			isJumping = true;
-			StartCoroutine(OutWater());
+			outWaterRoutine = StartCoroutine(OutWater());
 		}
 
 		if (CheckWater == false && collision.CompareTag("WaterSurface"))
 		{
 			StartCoroutine(InWater());
+			Juice.WaterEnter(transform.position);
 
 		}
 
@@ -301,11 +394,14 @@ public class PlayerMovement : MonoBehaviour
 		exitwaterBodytrigger.SetActive(false);
 		enterwaterBodytrigger.SetActive(true);
 		CheckWater = false;
+		outWaterRoutine = null;
 	}
 
 	IEnumerator InWater()
 	{
+		landing = true;
 		yield return new WaitForSeconds(0.4f);
+		landing = false;
 		exitwaterBodytrigger.SetActive(true);
 		enterwaterBodytrigger.SetActive(false);
 		WallColision.SetActive(true);
@@ -372,7 +468,8 @@ public class PlayerMovement : MonoBehaviour
 		rd2d.linearVelocity = Vector2.up * jumpVelocity;
 		rd2d.gravityScale = 0.5f;
 		isJumping = false;
-		tapZone.SetActive(false);
+		Juice.WaterExit(transform.position);
+		inAir = true;
 		//StopPlayer();
 	}
 
@@ -384,8 +481,7 @@ public class PlayerMovement : MonoBehaviour
 		isDrive = false;
 		StartCoroutine(JColdown());
 
-
-		tapZone.SetActive(true);
+		inAir = false;
 	}
 }
 

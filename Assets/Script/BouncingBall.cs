@@ -20,6 +20,22 @@ public class BouncingBall : MonoBehaviour
 	private float curSpeed;
 	private bool bounceFromWater;
 
+	[Header("Keeping the ball out of the water")]
+	[Tooltip("However Sealy hits the ball, it leaves at least this much upward (0 = flat, 1 = straight up). Stops a hit from above driving the ball into the water.")]
+	[SerializeField] [Range(0f, 1f)] private float minimumUpwardHit = 0.55f;
+	[Tooltip("After a hit Sealy's body passes through the ball for this long, so a falling Sealy cannot squash it onto the water.")]
+	[SerializeField] private float sealPassSeconds = 0.25f;
+	[Tooltip("A ball that still ends up under the water pops back out at this share of the normal hit strength.")]
+	[SerializeField] [Range(0.1f, 1f)] private float rescuePopStrength = 0.6f;
+
+	private Collider2D[] waterSurfaces = new Collider2D[0];
+	private Collider2D passBallCollider;
+	private Collider2D passSealCollider;
+	private float passUntil;
+
+	//! How many times the ball had to be pulled back out of the water. Stays 0 in normal play.
+	public int RescueCount { get; private set; }
+
 
 
     [Header("First level")]
@@ -42,6 +58,7 @@ public class BouncingBall : MonoBehaviour
 		}
 
 		Bounce(collision.contacts[0].normal);
+		Juice.BallBounced(this);
 
 		//! If bounce on water, increment current bounce count
 		if (bounceFromWater)
@@ -54,11 +71,58 @@ public class BouncingBall : MonoBehaviour
 
 	public void CollidedWithSeal(Collision2D collision)
 	{
+		HitBySeal(collision.transform.position);
+		LetSealPass(collision.otherCollider, collision.collider);
+	}
+
+	//! Sealy hit the ball. The ball flies away from Sealy, but never downward.
+	public void HitBySeal(Vector2 sealPosition)
+	{
 		currentBounceCount = 0;
-		ApplyTravelDir((this.transform.position - collision.transform.position).normalized, true);
+		ApplyTravelDir(SealHitDirection(sealPosition), true);
 		damageCollider.enabled = true;
 
 		PlayerManagerScript.Instance.BounceBallEnergy();
+		Juice.BallHitBySealy(this);
+	}
+
+	//! Direction the ball leaves in after a hit. A hit from below is unchanged.
+	//! A hit from the side or from above used to push the ball level or down, into the water; now it goes up and to the side it was on.
+	private Vector2 SealHitDirection(Vector2 sealPosition)
+	{
+		Vector2 away = ((Vector2)this.transform.position - sealPosition).normalized;
+
+		if (away.y >= minimumUpwardHit)
+			return away;
+
+		//! Sealy is straight above (or exactly on) the ball: pick a side so the ball does not fly up into Sealy
+		if (Mathf.Abs(away.x) < 0.05f)
+			away.x = Random.value < 0.5f ? -0.6f : 0.6f;
+
+		away.y = minimumUpwardHit;
+		return away.normalized;
+	}
+
+	//! Sealy is far heavier than the ball. Without this a falling Sealy keeps pressing the ball onto the water after the hit and the ball stops dead.
+	private void LetSealPass(Collider2D ballCollider, Collider2D sealCollider)
+	{
+		if (ballCollider == null || sealCollider == null || sealPassSeconds <= 0f)
+			return;
+
+		EndSealPass();
+		Physics2D.IgnoreCollision(ballCollider, sealCollider, true);
+		passBallCollider = ballCollider;
+		passSealCollider = sealCollider;
+		passUntil = Time.time + sealPassSeconds;
+	}
+
+	private void EndSealPass()
+	{
+		if (passBallCollider != null && passSealCollider != null)
+			Physics2D.IgnoreCollision(passBallCollider, passSealCollider, false);
+
+		passBallCollider = null;
+		passSealCollider = null;
 	}
 
 	public void CollidedWithDamageable(Collision2D collision)
@@ -117,12 +181,98 @@ public class BouncingBall : MonoBehaviour
 	private void Bounce(Vector2 normal)
 	{
 		Vector2 dir = (Vector3.Reflect(travelDir, normal) + Utils.CreateNoiseVector(-15, 15)).normalized;
+
+		//! travelDir is one frame old. If Sealy knocked the ball down in that same frame, the "reflection" points into the water.
+		//! A ball that lands on water always leaves upward.
+		if (bounceFromWater && normal.y > 0.5f && dir.y < 0.35f)
+		{
+			dir.y = Mathf.Max(Mathf.Abs(dir.y), 0.35f);
+			dir.Normalize();
+		}
+
 		ApplyTravelDir(dir, bounceFromWater);
 	}
 
 	private void Start()
 	{
 		currentBounceCount = maximumBounces;
+
+		var waterObjects = GameObject.FindGameObjectsWithTag("Water");
+		var found = new System.Collections.Generic.List<Collider2D>();
+		foreach (var waterObject in waterObjects)
+		{
+			var surface = waterObject.GetComponent<Collider2D>();
+			if (surface != null && !surface.isTrigger)
+				found.Add(surface);
+		}
+		waterSurfaces = found.ToArray();
+
+		StopSealShovingBall();
+	}
+
+	//! Sealy weighs 10000 times more than the ball and is moved by code, not by physics. When Sealy landed on the ball,
+	//! Sealy's body shoved it straight through the thin water surface and it stayed under: the "drowned ball" bug.
+	//! The ball still feels the touch (so the hit still happens) but takes no push from Sealy's body.
+	private void StopSealShovingBall()
+	{
+		int ballTouchLayer = LayerMask.NameToLayer("Interactable");
+		int sealTouchLayer = LayerMask.NameToLayer("PlayerInteract");
+		if (ballTouchLayer < 0 || sealTouchLayer < 0)
+			return;
+
+		foreach (var ballCollider in GetComponentsInChildren<Collider2D>(true))
+		{
+			if (ballCollider.gameObject.layer == ballTouchLayer)
+				ballCollider.forceReceiveLayers &= ~(1 << sealTouchLayer);
+		}
+	}
+
+	private void OnDisable()
+	{
+		EndSealPass();
+	}
+
+	private void FixedUpdate()
+	{
+		if (passBallCollider != null && Time.time >= passUntil)
+			EndSealPass();
+
+		RescueFromWater();
+	}
+
+	//! Safety net: the ball should never be under the water surface. If anything pushes it there, pop it back out.
+	private void RescueFromWater()
+	{
+		Vector2 pos = rb2d.position;
+
+		foreach (var surface in waterSurfaces)
+		{
+			if (surface == null || !surface.isActiveAndEnabled)
+				continue;
+
+			Bounds bounds = surface.bounds;
+			bool overThisWater = pos.x >= bounds.min.x && pos.x <= bounds.max.x;
+			bool underSurface = pos.y < bounds.max.y && pos.y > bounds.max.y - 30f;
+
+			if (!overThisWater || !underSurface)
+				continue;
+
+			float radius = 0.25f;
+			if (damageCollider is CircleCollider2D circle)
+				radius = circle.radius * Mathf.Abs(circle.transform.lossyScale.y);
+
+			Vector2 surfacePoint = new Vector2(pos.x, bounds.max.y);
+			Vector2 above = surfacePoint + Vector2.up * (radius + 0.02f);
+			transform.position = new Vector3(above.x, above.y, transform.position.z);
+			rb2d.position = above;
+			rb2d.linearVelocity = Vector2.zero;
+			currentBounceCount = 0;
+			rb2d.AddForce(new Vector2(Random.Range(-0.3f, 0.3f), 1f).normalized * initialMoveSpeed * rescuePopStrength, ForceMode2D.Impulse);
+
+			RescueCount++;
+			Juice.WaterEnter(surfacePoint);
+			return;
+		}
 	}
 
 	private void Update()

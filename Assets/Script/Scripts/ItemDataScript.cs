@@ -14,6 +14,8 @@ public class ItemDataScript : MonoBehaviour
 
     public void CheckItemData()
     {
+        Juice.ItemCollected(itemType, transform.position);
+
         if (itemType == ItemDrop.ITEM_BOMB)
         {
             // This item is ITEM_BOMB

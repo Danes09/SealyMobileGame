@@ -117,6 +117,7 @@ public class FallingCrate : SpawnableItem
 
         // Only destroy after spawning item.
         PlayerManagerScript.Instance.GainPointsFromCrates();
+        Juice.CrateBroken(transform.position, PlayerManagerScript.Instance.pointsGainedFromCrates);
         Destroy(this.gameObject);
     }
 }
