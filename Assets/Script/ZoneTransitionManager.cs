@@ -56,7 +56,7 @@ public class ZoneTransitionManager : MonoBehaviour
 	{
 		bouncingBall.Reset();
 
-		while (ballRb2d.velocity != Vector2.zero)
+		while (ballRb2d.linearVelocity != Vector2.zero)
 		{
 			yield return null;
 		}

@@ -85,7 +85,7 @@ namespace MB.PhysicsPrediction
                 copy.position = original.position;
                 copy.rotation = original.rotation;
 
-                copy.velocity = original.velocity;
+                copy.linearVelocity = original.linearVelocity;
                 copy.angularVelocity = original.angularVelocity;
             }
 
@@ -94,7 +94,7 @@ namespace MB.PhysicsPrediction
                 copy.position = original.position;
                 copy.rotation = original.rotation;
 
-                copy.velocity = original.velocity;
+                copy.linearVelocity = original.linearVelocity;
                 copy.angularVelocity = original.angularVelocity;
             }
             #endregion
@@ -374,13 +374,13 @@ namespace MB.PhysicsPrediction
 
                         if (Rigidbody)
                         {
-                            Rigidbody.velocity = Vector3.zero;
+                            Rigidbody.linearVelocity = Vector3.zero;
                             Rigidbody.angularVelocity = Vector3.zero;
                         }
 
                         if (Rigidbody2D)
                         {
-                            Rigidbody2D.velocity = Vector2.zero;
+                            Rigidbody2D.linearVelocity = Vector2.zero;
                             Rigidbody2D.angularVelocity = 0f;
                         }
 

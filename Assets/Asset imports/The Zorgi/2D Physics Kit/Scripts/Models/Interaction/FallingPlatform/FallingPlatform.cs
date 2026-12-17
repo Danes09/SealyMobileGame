@@ -18,7 +18,7 @@ namespace TheZorgi.Interaction {
 				return;
 			
 			m_rigidbody.bodyType = RigidbodyType2D.Dynamic;
-			m_rigidbody.velocity = -transform.up * m_fallingSpeed;
+			m_rigidbody.linearVelocity = -transform.up * m_fallingSpeed;
 
 			DestroyPlatform();
 		}

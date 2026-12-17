@@ -26,7 +26,7 @@ namespace TheZorgi.Guns {
 			newRotation.x = 0.0f;
 			newRotation.y = 0.0f;
 			transform.rotation = Quaternion.Slerp(transform.rotation, newRotation, Time.fixedDeltaTime * m_turn);
-			m_rigidbody.velocity = transform.up * m_speed;
+			m_rigidbody.linearVelocity = transform.up * m_speed;
 			
 			if (!(m_turn < m_turnSensitive)) 
 				return;
@@ -100,7 +100,7 @@ namespace TheZorgi.Guns {
 		/// </summary>
 		protected override void DisableMovement() {
 			m_destroyed = true;
-			m_rigidbody.velocity = Vector2.zero;
+			m_rigidbody.linearVelocity = Vector2.zero;
 		}
 		
 		/// <summary>

@@ -38,7 +38,7 @@ namespace TheZorgi.Interaction.Bounce {
 			var newVelocity = (2 * (Vector2)transform.up * (prevVelocity.magnitude * 1) * Mathf.Cos (Vector2.Angle (transform.up, prevVelocity) * Mathf.Deg2Rad) - prevVelocity) * (-1f);
 
 			Rigidbody2D bounceObjectRigidbody = pair.Key;
-			bounceObjectRigidbody.velocity = newVelocity * m_bounce;
+			bounceObjectRigidbody.linearVelocity = newVelocity * m_bounce;
 		}
 	}
 }

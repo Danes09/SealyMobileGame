@@ -32,8 +32,8 @@ namespace TheZorgi
             if (Mathf.Abs(horizontalAxis) < 0.1f) 
 	            return;
 
-			var newVelocity = new Vector2(horizontalAxis * m_speed, m_rigidbody.velocity.y);
-            m_rigidbody.velocity = newVelocity;
+			var newVelocity = new Vector2(horizontalAxis * m_speed, m_rigidbody.linearVelocity.y);
+            m_rigidbody.linearVelocity = newVelocity;
             transform.localScale = new Vector3(Mathf.Sign(horizontalAxis), transform.localScale.y, transform.localScale.z);
         }
 

@@ -33,7 +33,7 @@ public class BouncingBall : MonoBehaviour
 		{
 			//Debug.Log("Stop");
 			ApplyTravelDir(Vector2.zero);
-			rb2d.velocity = Vector2.zero;
+			rb2d.linearVelocity = Vector2.zero;
 			currentBounceCount = 0;
 			damageCollider.enabled = false;
 			bounceFromWater = false;
@@ -92,19 +92,19 @@ public class BouncingBall : MonoBehaviour
 	//! byScaledVelocity : Should the force applied be based on initialMoveSpeed scaled by number of bounces?
 	public void ApplyTravelDir(Vector2 direction, bool byScaledVelocity = false)
 	{
-		curSpeed = byScaledVelocity ? initialMoveSpeed * (Mathf.Pow(bounceForceScaling, currentBounceCount)) : rb2d.velocity.magnitude;
+		curSpeed = byScaledVelocity ? initialMoveSpeed * (Mathf.Pow(bounceForceScaling, currentBounceCount)) : rb2d.linearVelocity.magnitude;
 
 		//! Force velocity to zero so that the bounce force is consistent
-		rb2d.velocity = Vector2.zero;
+		rb2d.linearVelocity = Vector2.zero;
 
 		rb2d.AddForce(direction * curSpeed, ForceMode2D.Impulse);
 	}
 	public void ApplyTravelDirs(Vector2 direction, bool byScaledVelocity = false)
 	{
-		curSpeed = byScaledVelocity ? initialMoveSpeeds * (Mathf.Pow(bounceForceScalings, currentBounceCount)) : rb2d.velocity.magnitude;
+		curSpeed = byScaledVelocity ? initialMoveSpeeds * (Mathf.Pow(bounceForceScalings, currentBounceCount)) : rb2d.linearVelocity.magnitude;
 
 		//! Force velocity to zero so that the bounce force is consistent
-		rb2d.velocity = Vector2.zero;
+		rb2d.linearVelocity = Vector2.zero;
 
 		rb2d.AddForce(direction * curSpeed, ForceMode2D.Impulse);
 	}
@@ -127,7 +127,7 @@ public class BouncingBall : MonoBehaviour
 
 	private void Update()
 	{
-		travelDir = rb2d.velocity.normalized;
+		travelDir = rb2d.linearVelocity.normalized;
 		CheckForZeroVelo();
 
 	}

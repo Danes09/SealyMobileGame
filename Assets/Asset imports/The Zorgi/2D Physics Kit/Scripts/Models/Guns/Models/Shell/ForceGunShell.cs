@@ -32,7 +32,7 @@ namespace TheZorgi.Guns {
 		/// <param name="forceVector"></param>
 		public void Fire(Vector2 forceVector) {
 			m_rigidbody.bodyType = RigidbodyType2D.Dynamic;
-			m_rigidbody.velocity = forceVector;
+			m_rigidbody.linearVelocity = forceVector;
 			m_collider.enabled = true;
 		}
 
@@ -85,7 +85,7 @@ namespace TheZorgi.Guns {
 		/// Disable Movement
 		/// </summary>
 		protected override void DisableMovement() {
-			m_rigidbody.velocity = Vector2.zero;
+			m_rigidbody.linearVelocity = Vector2.zero;
 			m_rigidbody.bodyType = RigidbodyType2D.Kinematic;
 		}
 

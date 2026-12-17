@@ -332,7 +332,7 @@ public class PlayerMovement : MonoBehaviour
 		if (other.gameObject.tag == TagManager.BARRIER_TAG)
 		{
 			print("barrier is touched!");
-			rd2d.velocity = new Vector2(rd2d.velocity.x, rd2d.velocity.y + pushUpForceFromBarrier);
+			rd2d.linearVelocity = new Vector2(rd2d.linearVelocity.x, rd2d.linearVelocity.y + pushUpForceFromBarrier);
 
 		}
 
@@ -345,14 +345,14 @@ public class PlayerMovement : MonoBehaviour
 			if (Random.Range(0, 2) > 0)
 			{
 				//right
-				rd2d.velocity = new Vector2(rd2d.velocity.x + pushSideWaysForceOnCollidingWithPenguin, rd2d.velocity.y );
+				rd2d.linearVelocity = new Vector2(rd2d.linearVelocity.x + pushSideWaysForceOnCollidingWithPenguin, rd2d.linearVelocity.y );
 				
 			}
 
 			else
 			{//left
 
-				rd2d.velocity = new Vector2(rd2d.velocity.x - pushSideWaysForceOnCollidingWithPenguin, rd2d.velocity.y);
+				rd2d.linearVelocity = new Vector2(rd2d.linearVelocity.x - pushSideWaysForceOnCollidingWithPenguin, rd2d.linearVelocity.y);
 			}
 		}
 
@@ -369,7 +369,7 @@ public class PlayerMovement : MonoBehaviour
 	{
 		CheckWater = false;
 		float jumpVelocity = 3f;
-		rd2d.velocity = Vector2.up * jumpVelocity;
+		rd2d.linearVelocity = Vector2.up * jumpVelocity;
 		rd2d.gravityScale = 0.5f;
 		isJumping = false;
 		tapZone.SetActive(false);
@@ -380,7 +380,7 @@ public class PlayerMovement : MonoBehaviour
 	{
 		CheckWater = true;
 		rd2d.gravityScale = 0f;
-		rd2d.velocity = Vector2.zero;
+		rd2d.linearVelocity = Vector2.zero;
 		isDrive = false;
 		StartCoroutine(JColdown());
 

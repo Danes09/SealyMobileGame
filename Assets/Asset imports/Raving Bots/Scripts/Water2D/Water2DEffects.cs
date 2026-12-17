@@ -48,7 +48,7 @@ namespace RavingBots.Water2D
 		public void OnTriggerEnter2D(Collider2D other)
 		{
 			var rb = other.transform.parent.GetComponent<Rigidbody2D>();
-			var power = SplashFXPowerScale * Vector2.Dot(rb.velocity, Vector2.down) * rb.mass;
+			var power = SplashFXPowerScale * Vector2.Dot(rb.linearVelocity, Vector2.down) * rb.mass;
 
 			if (power < SplashFXPowerThreshold)
 				return;

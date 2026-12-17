@@ -106,7 +106,7 @@ public class CameraControlScript : MonoBehaviour
         lerpedBoundaryPos = new Vector3(levelBoundary.transform.position.x, levelBoundary.transform.position.y + cameraHeight, levelBoundary.transform.position.z);
         //! Wait for ball to stop moving
         playerBall.GetComponent<BouncingBall>().Reset();
-        yield return new WaitUntil(() => playerBall.GetComponent<Rigidbody2D>().velocity == Vector2.zero);
+        yield return new WaitUntil(() => playerBall.GetComponent<Rigidbody2D>().linearVelocity == Vector2.zero);
         Vector3 lerpedBallPos = new Vector3(playerBall.transform.position.x, playerBall.transform.position.y + cameraHeight, playerBall.transform.position.z);
 
         // Disable ball bounce here while the water "rises" upwards.

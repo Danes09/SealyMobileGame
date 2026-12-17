@@ -29,7 +29,7 @@ namespace TheZorgi.Guns {
 		/// Fires the shell by increasing velocity
 		/// </summary>
 		private void Fire() {
-			m_rigidbody.velocity = (m_directionPosition - transform.position).normalized * m_speed;
+			m_rigidbody.linearVelocity = (m_directionPosition - transform.position).normalized * m_speed;
 		}
 		
 		#region Customer's usage
@@ -69,7 +69,7 @@ namespace TheZorgi.Guns {
 		/// Disable Movement
 		/// </summary>
 		protected override void DisableMovement() {
-			m_rigidbody.velocity = Vector2.zero;
+			m_rigidbody.linearVelocity = Vector2.zero;
 			m_rigidbody.bodyType = RigidbodyType2D.Kinematic;
 		}
 		
