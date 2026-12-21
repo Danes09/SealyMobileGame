@@ -36,6 +36,18 @@ public class BouncingBall : MonoBehaviour
 	//! How many times the ball had to be pulled back out of the water. Stays 0 in normal play.
 	public int RescueCount { get; private set; }
 
+	[Header("Aiming")]
+	[Tooltip("How much Sealy's own swim direction steers a hit (0 = only where Sealy touches the ball, 1 = only where Sealy swims).")]
+	[SerializeField] [Range(0f, 1f)] private float swimAim = 0.55f;
+	[Tooltip("Speed the ball keeps after hitting an enemy, as a share of a Sealy hit.")]
+	[SerializeField] [Range(0f, 1f)] private float enemyRebound = 0.55f;
+
+	// The ball's speed at the end of the last physics step: what it hit things with.
+	private Vector2 lastVelocity;
+
+	public float HitSpeed { get { return initialMoveSpeed; } }
+	public float Gravity { get { return Physics2D.gravity.y * rb2d.gravityScale; } }
+
 
 
     [Header("First level")]
@@ -71,15 +83,21 @@ public class BouncingBall : MonoBehaviour
 
 	public void CollidedWithSeal(Collision2D collision)
 	{
-		HitBySeal(collision.transform.position);
+		PlayerMovement sealy = collision.transform.GetComponentInParent<PlayerMovement>();
+		HitBySeal(collision.transform.position, sealy != null ? sealy.MoveVelocity : Vector2.zero);
 		LetSealPass(collision.otherCollider, collision.collider);
 	}
 
 	//! Sealy hit the ball. The ball flies away from Sealy, but never downward.
 	public void HitBySeal(Vector2 sealPosition)
 	{
+		HitBySeal(sealPosition, Vector2.zero);
+	}
+
+	public void HitBySeal(Vector2 sealPosition, Vector2 sealVelocity)
+	{
 		currentBounceCount = 0;
-		ApplyTravelDir(SealHitDirection(sealPosition), true);
+		ApplyTravelDir(SealHitDirection(sealPosition, sealVelocity), true);
 		damageCollider.enabled = true;
 
 		PlayerManagerScript.Instance.BounceBallEnergy();
@@ -88,19 +106,25 @@ public class BouncingBall : MonoBehaviour
 
 	//! Direction the ball leaves in after a hit. A hit from below is unchanged.
 	//! A hit from the side or from above used to push the ball level or down, into the water; now it goes up and to the side it was on.
-	private Vector2 SealHitDirection(Vector2 sealPosition)
+	//! Where a hit sends the ball. Two things, both visible to the player: which side of the ball Sealy touches,
+	//! and which way Sealy is swimming. Swim right into the ball and it flies right; swim straight up under it and it
+	//! goes straight up. No randomness. It always leaves at least a little upward so it cannot be driven into the water.
+	public Vector2 SealHitDirection(Vector2 sealPosition, Vector2 sealVelocity)
 	{
 		Vector2 away = ((Vector2)this.transform.position - sealPosition).normalized;
+		if (away.sqrMagnitude < 0.01f) away = Vector2.up;
 
-		if (away.y >= minimumUpwardHit)
-			return away;
+		Vector2 dir = away;
+		if (sealVelocity.sqrMagnitude > 0.5f * 0.5f)
+			dir = Vector2.Lerp(away, sealVelocity.normalized, swimAim).normalized;
 
-		//! Sealy is straight above (or exactly on) the ball: pick a side so the ball does not fly up into Sealy
-		if (Mathf.Abs(away.x) < 0.05f)
-			away.x = Random.value < 0.5f ? -0.6f : 0.6f;
-
-		away.y = minimumUpwardHit;
-		return away.normalized;
+		if (dir.y < minimumUpwardHit)
+		{
+			// Keep the side it was going to; straight down becomes straight up.
+			float side = Mathf.Abs(dir.x) < 0.05f ? 0f : Mathf.Sign(dir.x);
+			dir = side == 0f ? Vector2.up : new Vector2(side * Mathf.Sqrt(1f - minimumUpwardHit * minimumUpwardHit), minimumUpwardHit);
+		}
+		return dir.normalized;
 	}
 
 	//! Sealy is far heavier than the ball. Without this a falling Sealy keeps pressing the ball onto the water after the hit and the ball stops dead.
@@ -134,7 +158,12 @@ public class BouncingBall : MonoBehaviour
 			// Damage the enemy if hits enemy. Enemy layer is Damagable.
 			collision.gameObject.GetComponent<EnemyManagerScript>().EnemyIsHit(1);
 
-            ApplyTravelDirs((this.transform.position - collision.transform.position).normalized, true);
+			// Bounce off the enemy like a mirror at a steady, softer speed, so it comes back toward Sealy.
+			// It used to get a tiny 0.5 push and just drop.
+			Vector2 rebound = Vector2.Reflect(lastVelocity.normalized, collision.contacts[0].normal);
+			if (rebound.sqrMagnitude < 0.01f) rebound = ((Vector2)this.transform.position - (Vector2)collision.transform.position).normalized;
+			if (rebound.y < 0.2f) rebound = new Vector2(rebound.x, 0.2f);
+			rb2d.linearVelocity = rebound.normalized * initialMoveSpeed * enemyRebound;
             damageCollider.enabled = true;
 
         }
@@ -156,7 +185,9 @@ public class BouncingBall : MonoBehaviour
 	//! byScaledVelocity : Should the force applied be based on initialMoveSpeed scaled by number of bounces?
 	public void ApplyTravelDir(Vector2 direction, bool byScaledVelocity = false)
 	{
-		curSpeed = byScaledVelocity ? initialMoveSpeed * (Mathf.Pow(bounceForceScaling, currentBounceCount)) : rb2d.linearVelocity.magnitude;
+		// Off walls, crates and enemies the ball keeps 90% of the speed it hit with. It used to take the speed left
+		// after the physics contact, which was often almost nothing, so wall shots just dropped.
+		curSpeed = byScaledVelocity ? initialMoveSpeed * (Mathf.Pow(bounceForceScaling, currentBounceCount)) : Mathf.Max(rb2d.linearVelocity.magnitude, lastVelocity.magnitude * 0.9f);
 
 		//! Force velocity to zero so that the bounce force is consistent
 		rb2d.linearVelocity = Vector2.zero;
@@ -180,7 +211,13 @@ public class BouncingBall : MonoBehaviour
 
 	private void Bounce(Vector2 normal)
 	{
-		Vector2 dir = (Vector3.Reflect(travelDir, normal) + Utils.CreateNoiseVector(-15, 15)).normalized;
+		// A clean mirror bounce, using the direction it actually hit with. (It used to add up to about 20 degrees of
+		// random twist, and used the direction from one frame earlier.)
+		Vector2 incoming = lastVelocity.sqrMagnitude > 0.01f ? lastVelocity.normalized : travelDir;
+		Vector2 dir = Vector2.Reflect(incoming, normal).normalized;
+		// Already heading away from what it touched (a second contact with the same wall): keep going, don't flip back in.
+		if (Vector2.Dot(incoming, normal) > 0f)
+			dir = incoming;
 
 		//! travelDir is one frame old. If Sealy knocked the ball down in that same frame, the "reflection" points into the water.
 		//! A ball that lands on water always leaves upward.
@@ -205,12 +242,12 @@ public class BouncingBall : MonoBehaviour
 		if (Mathf.Abs(offset) < area.width * 0.2f)
 			return dir;
 
+		// Only a ball going almost straight up and down beside a wall is turned, and only a little.
 		float inward = -Mathf.Sign(offset);
-		if (dir.x * inward >= 0.3f)
+		if (dir.x * inward >= 0.2f || Mathf.Abs(dir.x) > 0.3f)
 			return dir;
 
-		dir.x = inward * 0.45f;
-		dir.y = dir.y >= 0f ? Mathf.Max(dir.y, 0.35f) : Mathf.Min(dir.y, -0.35f);
+		dir.x = inward * 0.3f;
 		return dir.normalized;
 	}
 
@@ -234,7 +271,7 @@ public class BouncingBall : MonoBehaviour
 		stillTime = 0f;
 		Rect area;
 		float centre = PlayArea.TryGet(out area) ? area.center.x : 0f;
-		float side = Mathf.Abs(rb2d.position.x - centre) > 0.3f ? -Mathf.Sign(rb2d.position.x - centre) : (Random.value < 0.5f ? -1f : 1f);
+		float side = Mathf.Abs(rb2d.position.x - centre) > 0.3f ? -Mathf.Sign(rb2d.position.x - centre) : 0f;
 		rb2d.linearVelocity = Vector2.zero;
 		rb2d.AddForce(new Vector2(side * 0.5f, -1f).normalized * initialMoveSpeed * 0.45f, ForceMode2D.Impulse);
 		UnstickCount++;
@@ -276,6 +313,8 @@ public class BouncingBall : MonoBehaviour
 		waterSurfaces = found.ToArray();
 
 		StopSealShovingBall();
+		if (GetComponent<BallAimGuide>() == null) gameObject.AddComponent<BallAimGuide>();
+		if (GetComponent<BallLandingMarker>() == null) gameObject.AddComponent<BallLandingMarker>();
 	}
 
 	//! Sealy weighs 10000 times more than the ball and is moved by code, not by physics. When Sealy landed on the ball,
@@ -306,6 +345,7 @@ public class BouncingBall : MonoBehaviour
 			EndSealPass();
 
 		RescueFromWater();
+		lastVelocity = rb2d.linearVelocity;
 		KeepInPlayArea();
 		UnstickIfResting();
 	}
@@ -337,7 +377,7 @@ public class BouncingBall : MonoBehaviour
 			rb2d.position = above;
 			rb2d.linearVelocity = Vector2.zero;
 			currentBounceCount = 0;
-			rb2d.AddForce(new Vector2(Random.Range(-0.3f, 0.3f), 1f).normalized * initialMoveSpeed * rescuePopStrength, ForceMode2D.Impulse);
+			rb2d.AddForce(Vector2.up * initialMoveSpeed * rescuePopStrength, ForceMode2D.Impulse);
 
 			RescueCount++;
 			Juice.WaterEnter(surfacePoint);
@@ -357,7 +397,8 @@ public class BouncingBall : MonoBehaviour
 		if (rb2d.IsSleeping())
 		{
 			//Debug.Log("BALL STOPPED MOVING SO FORCE IT TO MOVE");
-			rb2d.AddForce(new Vector2(Random.Range(-20.0f, 20.0f), 0.0f));
+			// It used to get a random sideways kick; a resting ball now just stays put.
+			rb2d.WakeUp();
 		}
 	}
 }

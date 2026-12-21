@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Same rule for every item, whatever its size: once it falls into the water it floats up to just under the surface
-/// where Sealy can grab it. The one exception is food while Tuf is hungry: it sinks to the bottom for Tuf to eat.
+/// Same rule for every item, whatever its size. Good things (heal, energy, points, food) float up to just under the
+/// surface where Sealy can grab them. Bad things (bombs) sink to the sand, so they are easy to tell apart and to avoid.
+/// Food also sinks while Tuf is hungry, to the bottom for Tuf to eat.
 /// Added to items automatically by ItemDataScript.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
@@ -18,7 +19,7 @@ public class ItemFloat : MonoBehaviour
     private float phase;
     private float restTime;
 
-    /// <summary>True for food in a level where Tuf still needs feeding.</summary>
+    /// <summary>True for bombs, and for food in a level where Tuf still needs feeding.</summary>
     public bool Sinks { get { return sinks; } }
     [HideInInspector] public ItemDrop type = ItemDrop.ITEM_POINTS;
     public bool InWater { get { return inWater; } }
@@ -26,7 +27,7 @@ public class ItemFloat : MonoBehaviour
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        sinks = type == ItemDrop.ITEM_FOOD && TufCharacterScript.AnyHungry();
+        sinks = type == ItemDrop.ITEM_BOMB || (type == ItemDrop.ITEM_FOOD && TufCharacterScript.AnyHungry());
         phase = Random.Range(0f, 6.28f);
     }
 

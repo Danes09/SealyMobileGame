@@ -1582,6 +1582,11 @@ PrefabInstance:
       propertyPath: spawnPosition
       value: 
       objectReference: {fileID: 710766498}
+    - target: {fileID: 6542451917567442798, guid: a74e5d025fa9c7a499ea0b91f3ed35f6,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8407188217828698616, guid: a74e5d025fa9c7a499ea0b91f3ed35f6,
         type: 3}
       propertyPath: m_IsActive
@@ -2170,7 +2175,7 @@ MonoBehaviour:
   Walldectect: {fileID: 1760197897}
   gameLevelName: GameLevel_C01_L01
   playerGameEndPoints: 0
-  gameEndCondition: 12
+  gameEndCondition: 4
   buttonPoints: 5
   tufRevived: 0
   tutorialBubbles:
@@ -2210,7 +2215,7 @@ MonoBehaviour:
   playerObject: {fileID: 1579815601}
   levelBoundary: {fileID: 526742129}
   levelLayers:
-  - endPointsToProgress: 5
+  - endPointsToProgress: 999
     prevLevelObjects:
     - {fileID: 992928786}
     levelObjects:
@@ -3557,6 +3562,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 327546897645068185, guid: 65e68156a2e7c5d488ab1b1d52ae20e2,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 327546897645068187, guid: 65e68156a2e7c5d488ab1b1d52ae20e2,
         type: 3}
       propertyPath: itemScale.x
@@ -4006,6 +4016,7 @@ MonoBehaviour:
   gameEndPointsUI: []
   boxleft: 5
   Firstscene: 1
+  goalWord: BOXES
   pauseMenuUI: {fileID: 1303913211}
   gameOverPanel: {fileID: 1303913208}
   WinPanel: {fileID: 1303913210}
@@ -4215,7 +4226,7 @@ PrefabInstance:
     - target: {fileID: 1685089821223377982, guid: 5d84c26e6b06b8d4685d2e939857757b,
         type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1685089821223377983, guid: 5d84c26e6b06b8d4685d2e939857757b,
         type: 3}
@@ -4874,6 +4885,66 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 1128032837}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1774806044
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1774806046}
+  - component: {fileID: 1774806045}
+  m_Layer: 0
+  m_Name: StarCourse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1774806045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1774806044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a86612249dd17a46908fdd9182a354d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarCourse
+  stars:
+  - offset: {x: 0, y: -1.6}
+    slide: 0
+    hint: DRAG THE STICK TO SWIM
+  - offset: {x: -1, y: 0.5}
+    slide: 0
+    hint: SWIM UP FAST TO LEAP!
+  - offset: {x: 1.2, y: 0.9}
+    slide: 0
+    hint: 
+  - offset: {x: 0, y: 1.2}
+    slide: 0
+    hint: HIGHER!
+  oneAtATime: 1
+  slideSpeed: 0.8
+  touchRadius: 0.6
+--- !u!4 &1774806046
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1774806044}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1781116733
 GameObject:
   m_ObjectHideFlags: 0
@@ -5452,6 +5523,11 @@ PrefabInstance:
         type: 3}
       propertyPath: forceDirection.x
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6542451917567442798, guid: a74e5d025fa9c7a499ea0b91f3ed35f6,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8407188217828698616, guid: a74e5d025fa9c7a499ea0b91f3ed35f6,
         type: 3}
@@ -6281,6 +6357,11 @@ PrefabInstance:
       propertyPath: spawnScale.y
       value: 0.6
       objectReference: {fileID: 0}
+    - target: {fileID: 6542451917567442798, guid: a74e5d025fa9c7a499ea0b91f3ed35f6,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8771876459818887300, guid: a74e5d025fa9c7a499ea0b91f3ed35f6,
         type: 3}
       propertyPath: m_Size.x
@@ -6889,3 +6970,4 @@ SceneRoots:
   - {fileID: 582362976}
   - {fileID: 1947326818}
   - {fileID: 497057134}
+  - {fileID: 1774806046}

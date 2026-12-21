@@ -19,6 +19,12 @@ public class EnemyManagerScript : MonoBehaviour
     private float oriEnemyHealth;
     private float oriEnemyArmorHP;
 
+    /// <summary>The Spear Captain and the Polar Bear. They get the big bar at the top of the screen (BossBar).</summary>
+    public bool IsBoss { get { return isMiniBoss || isPolarBear; } }
+    /// <summary>Health and armour at the start, read before Start runs too.</summary>
+    public float MaxHealth { get { return oriEnemyHealth > 0f ? oriEnemyHealth : enemyHealth; } }
+    public float MaxArmor { get { return oriEnemyHealth > 0f ? oriEnemyArmorHP : enemyArmorHP; } }
+
 
     public SpriteRenderer armorBar;
     public SpriteRenderer healthBar;

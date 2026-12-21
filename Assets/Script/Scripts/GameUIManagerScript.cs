@@ -15,6 +15,8 @@ public class GameUIManagerScript : MonoBehaviour
 
     [Header("First scene")]
     public bool Firstscene;
+    [Tooltip("What the goal counter counts, e.g. BOXES or STARS.")]
+    public string goalWord = "BOXES";
 
     public GameObject pauseMenuUI;
     public GameObject gameOverPanel;
@@ -42,7 +44,7 @@ public class GameUIManagerScript : MonoBehaviour
         {
             if (Firstscene && playerboxleftui != null)
             {
-                playerboxleftui.text = "BOXES LEFT: " + boxleft;
+                playerboxleftui.text = goalWord + " LEFT: " + boxleft;
                 playerboxleftui.enabled = boxleft != 0;
             }
             return;

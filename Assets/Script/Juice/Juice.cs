@@ -16,6 +16,16 @@ public class Juice : MonoBehaviour
     private static Juice instance;
     private static JuiceConfig config;
 
+    /// <summary>The game's outlined text font, for UI made in code.</summary>
+    public static TMPro.TMP_FontAsset Font
+    {
+        get
+        {
+            if (config == null) config = Resources.Load<JuiceConfig>("SealyJuiceConfig");
+            return config != null ? config.font : null;
+        }
+    }
+
     private static readonly Color Gold = new Color(1f, 0.84f, 0.25f);
     private static readonly Color HurtRed = new Color(1f, 0.36f, 0.33f);
     private static readonly Color HealGreen = new Color(0.52f, 0.95f, 0.45f);
@@ -185,6 +195,19 @@ public class Juice : MonoBehaviour
     public static void Text(Vector3 position, string text, Color colour, float size = 1f)
     {
         MakeText(position, text, colour, size);
+    }
+
+    /// <summary>A hint that stays in place for `seconds`, e.g. "SWIM UP FAST TO LEAP!".</summary>
+    public static FloatingText Hint(Vector3 position, string text, Color colour, float size, float seconds)
+    {
+        FloatingText t = MakeText(position, text, colour, size);
+        if (t != null)
+        {
+            t.life = seconds;
+            t.rise = 0.12f;
+            t.drift = 0f;
+        }
+        return t;
     }
 
     /// <summary>Shows "LEVEL 7" and the level's name for two seconds when a numbered level starts.</summary>

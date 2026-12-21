@@ -72,13 +72,15 @@ public class ZoneTransitionManager : MonoBehaviour
 
 	IEnumerator FillScreen()
 	{
-		float startY = waterBody.transform.position.y;
-		
-		while (waterBody.transform.position.y < startY + waterFillYOffset)
+		float moved = 0f;
+		while (moved < waterFillYOffset)
 		{
-			waterBody.transform.Translate(Vector3.up * (waterFillYOffset / waterFillTime) * Time.deltaTime);
-			waterSurface.transform.Translate(Vector3.up * (waterFillYOffset / waterFillTime) * Time.deltaTime);
-			bouncingBall.transform.Translate(Vector3.up * (waterFillYOffset/waterFillTime) * Time.deltaTime);
+			float step = Mathf.Min(waterFillYOffset / waterFillTime * Time.deltaTime, waterFillYOffset - moved);
+			Vector3 up = Vector3.up * step;
+			waterBody.transform.Translate(up, Space.World);
+			waterSurface.transform.Translate(up, Space.World);
+			bouncingBall.transform.Translate(up, Space.World);
+			moved += step;
 			yield return null;
 		}
 	}
@@ -139,33 +141,37 @@ public class ZoneTransitionManager : MonoBehaviour
 		playerMovement.enabled = false;
 	}
 
+	//! Moves everything up by exactly cameraHeight. The old loop waited until the camera was within 0.05 of its goal,
+	//! but one slow frame could step right past that window and the camera (with Sealy, the ball and the walls)
+	//! then kept flying up forever. It also moved Sealy in Sealy's own tilted direction, so a tilted Sealy slid sideways.
 	IEnumerator MoveCameraAndBounds()
 	{
-		Vector3 targetCameraPos = new Vector3(mainCam.transform.position.x, mainCam.transform.position.y + cameraHeight, mainCam.transform.position.z);
-
-        while (Vector3.Magnitude(targetCameraPos - mainCam.transform.position) > 0.05f)
+		float moved = 0f;
+		while (moved < cameraHeight)
 		{
-            mainCam.transform.Translate(Vector2.up * (cameraHeight/cameraTransitionTime) * Time.deltaTime);
-			levelBounds.transform.Translate(Vector2.up * (cameraHeight / cameraTransitionTime) * Time.deltaTime);
-			player.transform.Translate(Vector2.up * (cameraHeight / cameraTransitionTime) * Time.deltaTime);
-			playerball.transform.Translate(Vector2.up * (cameraHeight / cameraTransitionTime) * Time.deltaTime);
-
+			float step = Mathf.Min(cameraHeight / cameraTransitionTime * Time.deltaTime, cameraHeight - moved);
+			Vector3 up = Vector3.up * step;
+			mainCam.transform.Translate(up, Space.World);
+			levelBounds.transform.Translate(up, Space.World);
+			player.transform.Translate(up, Space.World);
+			playerball.transform.Translate(up, Space.World);
+			moved += step;
 			yield return null;
 		}
-        
-        mainCam.transform.position = targetCameraPos;
 	}
 
 	IEnumerator RepositionPlayerBallWater()
 	{
-		float startY = waterBody.transform.localPosition.y;
-
-		while (waterBody.transform.localPosition.y > startY - waterFillYOffset)
+		float moved = 0f;
+		while (moved < waterFillYOffset)
 		{
-			waterBody.transform.Translate(Vector3.down * (waterFillYOffset / waterFillTime) * Time.deltaTime);
-			waterSurface.transform.Translate(Vector3.down * (waterFillYOffset / waterFillTime) * Time.deltaTime);
-			bouncingBall.transform.Translate(Vector3.down * (waterFillYOffset / waterFillTime) * Time.deltaTime);
-			player.transform.Translate(Vector3.down * (waterFillYOffset / waterFillTime) * Time.deltaTime);
+			float step = Mathf.Min(waterFillYOffset / waterFillTime * Time.deltaTime, waterFillYOffset - moved);
+			Vector3 down = Vector3.down * step;
+			waterBody.transform.Translate(down, Space.World);
+			waterSurface.transform.Translate(down, Space.World);
+			bouncingBall.transform.Translate(down, Space.World);
+			player.transform.Translate(down, Space.World);
+			moved += step;
 			yield return null;
 		}
 	}

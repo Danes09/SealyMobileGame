@@ -24,6 +24,28 @@ public class PlayerMovement : MonoBehaviour
 	[SerializeField] private float airSteer = 0.9f;
 	[Tooltip("Seconds after landing before Sealy can leap again.")]
 	[SerializeField] private float jumpCooldown = 1.2f;
+	[Header("Momentum swimming")]
+	[Tooltip("How fast Sealy speeds up toward where the stick points (units per second, per second).")]
+	[SerializeField] private float swimAccel = 9f;
+	[Tooltip("How fast Sealy glides to a stop after the stick is let go.")]
+	[SerializeField] private float swimGlide = 3.2f;
+	[Tooltip("How fast an idle Sealy settles down onto the sand.")]
+	[SerializeField] private float idleSink = 0.7f;
+	[Tooltip("Upward swim speed needed to burst out of the water. Slower than this, Sealy stays at the top.")]
+	[SerializeField] private float launchSpeed = 2.8f;
+	[Tooltip("Leap speed out of the water, as a share of the upward swim speed.")]
+	[SerializeField] private float launchBoost = 1.6f;
+	[Tooltip("How far under the surface line Sealy's middle floats. 0 puts the waterline at Sealy's neck: head out, body in.")]
+	[SerializeField] private float floatDepth = 0f;
+	[Tooltip("Let go higher than this far under the floating height and Sealy bobs back up to float; deeper, Sealy settles onto the sand.")]
+	[SerializeField] private float floatPullDepth = 2.6f;
+	[Tooltip("How fast a let-go Sealy rises back up to float.")]
+	[SerializeField] private float idleRise = 0.9f;
+	[Tooltip("Seconds after splashing down before Sealy can burst out again.")]
+	[SerializeField] private float relaunchDelay = 0.35f;
+	[Tooltip("Share of the fall speed Sealy keeps when diving into the water.")]
+	[SerializeField] private float diveCarry = 0.7f;
+
 	[Tooltip("Stuns from crates, mines and the camera move last this share of their set time.")]
 	[SerializeField] private float stunTimeScale = 0.6f;
 
@@ -73,6 +95,18 @@ public class PlayerMovement : MonoBehaviour
 	private bool landing;
 	private float sunkInAirTime;
 
+	// Momentum swimming: Sealy's own speed in the water, and sideways speed in the air.
+	private Vector2 swimVelocity;
+	private float airVelocityX;
+	private float landTime = -10f;
+	private Vector2 lastSwimFrom, lastSwimStep;
+
+	/// <summary>How Sealy is moving right now, in the water or in the air. The ball uses it to aim hits.</summary>
+	public Vector2 MoveVelocity { get { return inAir ? new Vector2(airVelocityX, rd2d.linearVelocity.y) : swimVelocity; } }
+
+	/// <summary>Sealy's speed in the water (zero in the air).</summary>
+	public Vector2 SwimVelocity { get { return swimVelocity; } }
+
 
 
 
@@ -121,8 +155,9 @@ public class PlayerMovement : MonoBehaviour
 
 		PlayerManagerScript.Instance.TogglePlayerMoving(true);
 
+		// Sealy turns toward where it is actually going (SwimMove), not where the stick points.
 		currentDirection = Vector2.ClampMagnitude(_direction, 1f);
-		RotateToDirection();
+		OnMoveDirectionUpdated?.Invoke(currentDirection);
 		return true;
 	}
 
@@ -234,8 +269,8 @@ public class PlayerMovement : MonoBehaviour
 			return;
 
 		Vector2 v = rd2d.linearVelocity;
-		if (!Mathf.Approximately(inside.x, transform.position.x)) v.x = 0f;
-		if (!Mathf.Approximately(inside.y, transform.position.y)) v.y = 0f;
+		if (!Mathf.Approximately(inside.x, transform.position.x)) { v.x = 0f; swimVelocity.x = 0f; airVelocityX = 0f; }
+		if (!Mathf.Approximately(inside.y, transform.position.y)) { v.y = 0f; swimVelocity.y = 0f; }
 		transform.position = new Vector3(inside.x, inside.y, transform.position.z);
 		rd2d.position = inside;
 		rd2d.linearVelocity = v;
@@ -264,8 +299,11 @@ public class PlayerMovement : MonoBehaviour
 		rd2d.angularVelocity = 0f;
 		if (exitwaterBodytrigger != null) exitwaterBodytrigger.SetActive(true);
 		if (enterwaterBodytrigger != null) enterwaterBodytrigger.SetActive(false);
-		if (WallColision != null) WallColision.SetActive(true);
-		if (JumpColdown != null) JumpColdown.SetActive(false);
+		if (WallColision != null) WallColision.SetActive(false);
+		if (JumpColdown != null) JumpColdown.SetActive(true);
+		swimVelocity = Vector2.zero;
+		airVelocityX = 0f;
+		lastSwimStep = Vector2.zero;
 
 		StopPlayer();
 		transform.rotation = Quaternion.identity;
@@ -282,7 +320,8 @@ public class PlayerMovement : MonoBehaviour
 		stunTimeElapsed = 0f;
 		totalStunDuration = 0f;
 		isJumping = false;
-		StartCoroutine(JColdown());
+		swimVelocity = Vector2.zero;
+		lastSwimStep = Vector2.zero;
 	}
 
 
@@ -317,8 +356,7 @@ public class PlayerMovement : MonoBehaviour
 			return;
 		}
 
-		this.transform.Translate(currentDirection * movementSpeed * Time.deltaTime, Space.World);
-		KeepUnderClosedSurface();
+		SwimMove();
 		//if (Input.GetMouseButtonDown(1))
 		//{
 
@@ -366,22 +404,123 @@ public class PlayerMovement : MonoBehaviour
 			this.transform.position = new Vector3(this.transform.position.x, ceiling, this.transform.position.z);
 	}
 
+	//! The line Sealy bursts out of and splashes back into.
+	private float SurfaceY()
+	{
+		if (exitwaterBodytrigger != null)
+			return exitwaterBodytrigger.transform.position.y;
+		float y;
+		return PlayArea.TryWaterTop(out y) ? y : float.MaxValue;
+	}
+
+	//! Worm-style swimming. Sealy speeds up toward where the stick points and keeps gliding after it is let go.
+	//! Swim up fast and Sealy bursts out of the water; reach the top slowly and Sealy just floats there.
+	//! Left alone, Sealy slows down and settles onto the sand. Walls and the sand stop Sealy, nothing else does.
+	private void SwimMove()
+	{
+		float dt = Time.deltaTime;
+		bool pushing = currentDirection.sqrMagnitude > 0.0025f;
+
+		if (pushing)
+		{
+			swimVelocity = Vector2.MoveTowards(swimVelocity, currentDirection * movementSpeed, swimAccel * dt);
+		}
+		else
+		{
+			// Glide to a stop. Near the top Sealy bobs back up to float; down by the sand Sealy settles on it.
+			bool nearTop = transform.position.y > SurfaceY() - floatDepth - floatPullDepth;
+			Vector2 drift = nearTop ? Vector2.up * idleRise : Vector2.down * idleSink;
+			swimVelocity = Vector2.MoveTowards(swimVelocity, drift, swimGlide * dt);
+		}
+
+		// Knocks from enemies and barriers still move Sealy, then fade.
+		rd2d.linearVelocity = Vector2.MoveTowards(rd2d.linearVelocity, Vector2.zero, 8f * dt);
+
+		// Pressed against a wall or the sand: that part of the speed is gone, so turning back is instant.
+		if (lastSwimStep.sqrMagnitude > 0f)
+		{
+			Vector2 actual = (Vector2)transform.position - lastSwimFrom;
+			if (Mathf.Abs(lastSwimStep.x) > 0.001f && actual.x / lastSwimStep.x < 0.3f) swimVelocity.x = 0f;
+			if (Mathf.Abs(lastSwimStep.y) > 0.001f && actual.y / lastSwimStep.y < 0.3f && swimVelocity.y < 0f) swimVelocity.y = 0f;
+		}
+
+		Vector3 next = transform.position + (Vector3)(swimVelocity * dt);
+		float top = SurfaceY() - floatDepth;
+		floating = false;
+		// Wider than the bob, so a bob dip still counts; swimming down leaves the float.
+		if (next.y > top - 0.08f && swimVelocity.y > -0.6f)
+		{
+			if (swimVelocity.y >= launchSpeed && Time.time - landTime > relaunchDelay)
+			{
+				transform.position = next;
+				Launch();
+				return;
+			}
+			// Floating: head out of the water, body in, bobbing gently.
+			floating = true;
+			next.y = top + Mathf.Sin(Time.time * 2.6f) * 0.035f;
+			swimVelocity.y = Mathf.Min(swimVelocity.y, 0f);
+		}
+		lastSwimFrom = transform.position;
+		lastSwimStep = (Vector2)(next - transform.position);
+		transform.position = next;
+
+		if (floating)
+		{
+			// Upright, leaning into a sideways swim and rocking a little with the bob.
+			float lean = Mathf.Clamp(-swimVelocity.x * 9f, -32f, 32f) + Mathf.Sin(Time.time * 2.6f + 1f) * 4f;
+			transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, 0f, lean), 1f - Mathf.Exp(-10f * dt));
+		}
+		else if (swimVelocity.sqrMagnitude > 0.25f)
+			FaceAlong(swimVelocity, 12f);
+		else
+			transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.identity, 1f - Mathf.Exp(-2.5f * dt));
+	}
+
+	private bool floating;
+
+	/// <summary>True while Sealy floats at the top with its head out of the water.</summary>
+	public bool Floating { get { return floating; } }
+
+	//! Leap out with the speed Sealy had: a fast swim up goes high, a slanted one goes far.
+	private void Launch()
+	{
+		lastSwimStep = Vector2.zero;
+		CheckWater = false;
+		inAir = true;
+		diving = false;
+		jumpTime = Time.time;
+		airVelocityX = swimVelocity.x;
+		airInputX = currentDirection.x;
+		rd2d.gravityScale = airGravity;
+		rd2d.linearVelocity = Vector2.up * Mathf.Min(swimVelocity.y * launchBoost, jumpSpeed * 1.15f);
+		swimVelocity = Vector2.zero;
+		Juice.WaterExit(transform.position);
+	}
+
+	private void FaceAlong(Vector2 direction, float turnRate)
+	{
+		float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
+		Quaternion goal = Quaternion.Euler(0f, 0f, angle);
+		transform.rotation = Quaternion.Slerp(transform.rotation, goal, 1f - Mathf.Exp(-turnRate * Time.deltaTime));
+	}
+
 	//! In the air the stick steers left and right, and pulling it down dives back into the water faster.
 	//! Sealy lands as soon as it falls back to the water surface.
 	private void AirMove()
 	{
-		this.transform.Translate(Vector3.right * airInputX * airSteer * movementSpeed * Time.deltaTime, Space.World);
+		// Sideways speed carries over from the swim; the stick bends it.
+		if (steering)
+			airVelocityX = Mathf.MoveTowards(airVelocityX, airInputX * airSteer * movementSpeed, 5f * Time.deltaTime);
+		this.transform.Translate(Vector3.right * airVelocityX * Time.deltaTime, Space.World);
 		rd2d.gravityScale = diving ? diveGravity : airGravity;
+		rd2d.linearVelocity = new Vector2(0f, rd2d.linearVelocity.y);
 
-		Vector2 velocity = new Vector2(airInputX * airSteer * movementSpeed, rd2d.linearVelocity.y);
+		Vector2 velocity = new Vector2(airVelocityX, rd2d.linearVelocity.y);
 		if (velocity.sqrMagnitude > 0.01f)
-		{
-			float angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
-			this.transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
-		}
+			FaceAlong(velocity, 18f);
 
-		if (!landing && Time.time - jumpTime > 0.15f && rd2d.linearVelocity.y <= 0f
-			&& exitwaterBodytrigger != null && this.transform.position.y <= exitwaterBodytrigger.transform.position.y)
+		if (!landing && Time.time - jumpTime > 0.15f && rd2d.linearVelocity.y <= 0f && this.transform.position.y <= SurfaceY())
 		{
 			Land();
 		}
@@ -401,16 +540,18 @@ public class PlayerMovement : MonoBehaviour
 
 		inAir = false;
 		diving = false;
+		CheckWater = true;
+		landTime = Time.time;
+		lastSwimStep = Vector2.zero;
+		// Dive in with the speed of the fall and keep gliding sideways.
+		swimVelocity = new Vector2(airVelocityX, Mathf.Min(rd2d.linearVelocity.y, -1.2f) * diveCarry);
 		rd2d.gravityScale = 0f;
-		// A short dip under the surface on landing; drive() stops it 0.4 s later.
-		rd2d.linearVelocity = Vector2.down * 1.5f;
+		rd2d.linearVelocity = Vector2.zero;
+		airVelocityX = 0f;
 		if (!steering)
 			StopPlayer();
-		else
-			currentDirection = new Vector2(airInputX, 0f);
 
 		Juice.WaterEnter(transform.position);
-		StartCoroutine(InWater());
 	}
 
 	//! Safety net. A jump shorter than 1 second (Sealy bumped something on the way up) drops Sealy back through the surface
@@ -436,6 +577,7 @@ public class PlayerMovement : MonoBehaviour
 
 	private void PlayerSink()
 	{
+		swimVelocity = Vector2.MoveTowards(swimVelocity, Vector2.zero, 6f * Time.deltaTime);
 		Debug.DrawRay(this.transform.position, Vector2.down * 0.6f, Color.white);
 		var hit = Physics2D.Raycast(this.transform.position, Vector2.down, 0.6f, wallDetectionMask);
 		if (!hit)
@@ -476,6 +618,8 @@ public class PlayerMovement : MonoBehaviour
 	private void Bounce(Vector2 collisionNormal)
 	{
 		currentDirection = Vector2.Reflect(currentDirection, collisionNormal);
+		if (Vector2.Dot(swimVelocity, collisionNormal) < 0f)
+			swimVelocity = Vector2.Reflect(swimVelocity, collisionNormal) * 0.6f;
 
 		RotateToDirection();
 
@@ -504,16 +648,7 @@ public class PlayerMovement : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D collision)
 	{
-		if (CheckWater == true && collision.CompareTag("WaterSurface"))
-		{
-			isJumping = true;
-			outWaterRoutine = StartCoroutine(OutWater());
-		}
-
-		if (CheckWater == false && collision.CompareTag("WaterSurface") && inAir && !landing && rd2d.linearVelocity.y <= 0f)
-		{
-			Land();
-		}
+		// Leaving the water is decided by swim speed (SwimMove), landing by height (AirMove). The surface triggers are not used.
 
 
 	}
