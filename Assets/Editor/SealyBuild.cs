@@ -26,6 +26,51 @@ public static class SealyBuild
         EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
     }
 
+    public const string ApkPath = "Builds/Android/SealyBounce.apk";
+
+    [MenuItem("Sealy Bounce/Build/Android test APK")]
+    public static void BuildAndroidFromMenu()
+    {
+        BuildReport report = BuildAndroid();
+        if (report.summary.result == BuildResult.Succeeded) EditorUtility.RevealInFinder(ApkPath);
+    }
+
+    // Entry point for the command line: Unity.exe -batchmode -quit -buildTarget Android -executeMethod SealyBuild.BuildAndroidBatch
+    public static void BuildAndroidBatch()
+    {
+        BuildReport report = BuildAndroid();
+        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+    }
+
+    /// <summary>
+    /// A test APK to sideload on a phone, signed with Unity's debug key (not for the Play Store).
+    /// IL2CPP with 32- and 64-bit ARM, so it installs on new 64-bit-only phones too.
+    /// </summary>
+    private static BuildReport BuildAndroid()
+    {
+        var android = UnityEditor.Build.NamedBuildTarget.Android;
+        string oldId = PlayerSettings.GetApplicationIdentifier(android);
+        if (string.IsNullOrEmpty(oldId) || oldId.Contains("DefaultCompany"))
+            PlayerSettings.SetApplicationIdentifier(android, "com.musidevgames.sealybounce");
+        PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+        EditorUserBuildSettings.buildAppBundle = false;
+
+        var options = new BuildPlayerOptions
+        {
+            scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+            locationPathName = ApkPath,
+            target = BuildTarget.Android,
+            options = BuildOptions.None,
+        };
+        BuildReport report = BuildPipeline.BuildPlayer(options);
+        BuildSummary summary = report.summary;
+        Debug.Log("SEALY BUILD " + summary.result + ": " + summary.outputPath + ", " + (summary.totalSize / (1024 * 1024)) + " MB, "
+                  + summary.totalErrors + " errors, " + summary.totalWarnings + " warnings, " + summary.totalTime.TotalSeconds.ToString("0") + " s");
+        return report;
+    }
+
     private static BuildReport BuildWindows()
     {
         // The window settings are only for this build; the project's own values are put back afterwards.
