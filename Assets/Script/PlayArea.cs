@@ -7,12 +7,12 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class PlayArea
 {
-    private static int sceneHandle = -1;
+    private static ulong sceneHandle = ulong.MaxValue;
     private static Collider2D left, right, top, bottom, water;
 
     private static void Find()
     {
-        int handle = SceneManager.GetActiveScene().handle;
+        ulong handle = SceneManager.GetActiveScene().handle.GetRawData();
         if (handle == sceneHandle && left != null && left.gameObject.activeInHierarchy && water != null && water.gameObject.activeInHierarchy)
             return;
 
