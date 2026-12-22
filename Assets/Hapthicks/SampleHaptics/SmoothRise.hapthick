@@ -1,0 +1,34 @@
+{
+    "curve": [
+        {
+            "time": 0.0,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 1.5,
+            "intensity": 1.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 3.0,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        }
+    ],
+    "settings": {
+        "clipPath": "",
+        "waveformDetail": 0.5,
+        "showAudioWaveform": true,
+        "minPointCount": 300.0,
+        "maxPointCount": 3000.0,
+        "curveResolution": 5.0,
+        "intensityMax": 1.0,
+        "noAmplitudeControlAndroidThreshold": 0.5,
+        "forceSmoothIOS": true,
+        "sharpnessBaseline": 0.0,
+        "sharpnessMax": 1.0,
+        "sharpnessMode": 1,
+        "constantSharpnessValue": 0.5
+    }
+}

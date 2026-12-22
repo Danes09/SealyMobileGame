@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 2b731655fbc8a4f06b041db792a7b452
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/Runtime/HapticEngineLifecycle.cs
+  uploadId: 833526

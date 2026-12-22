@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 864f24dfdada19147a328f494fca6d3c
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MaterialCache/Sarong_20260827_171049_Mat.mat
+  uploadId: 1063262

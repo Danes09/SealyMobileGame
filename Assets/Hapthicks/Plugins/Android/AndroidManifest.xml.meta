@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 55c368c4f10d943b0bff11e0538dbfbb
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/Plugins/Android/AndroidManifest.xml
+  uploadId: 833526

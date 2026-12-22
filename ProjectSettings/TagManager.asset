@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags:
   - Water
   - Destructible
@@ -37,7 +37,7 @@ TagManager:
   - EnemyDamageable
   - CheckWater
   - EnterNextLevel
-  - 
+  - SoftBody
   - 
   - 
   - 
@@ -63,3 +63,6 @@ TagManager:
   - name: Crossbow Penguin
     uniqueID: 1686446539
     locked: 0
+  m_RenderingLayers:
+  - Default
+  m_MigratedRenderPipelines: []

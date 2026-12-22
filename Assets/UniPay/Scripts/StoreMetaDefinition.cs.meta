@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 4c065fd3ee2f89b4499f138383b6df37
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scripts/StoreMetaDefinition.cs
+  uploadId: 996302

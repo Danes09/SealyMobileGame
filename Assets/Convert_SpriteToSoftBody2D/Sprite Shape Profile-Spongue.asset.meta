@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1f6f77b2aa32e7f4bb0191bf6272ac79
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Sprite Shape Profile-Spongue.asset
+  uploadId: 1063262

@@ -1,0 +1,136 @@
+📄 Full Documentation: https://moeinzavar.me/hapthicks  
+📱 Download the companion apps: https://moeinzavar.me/hapthicks/#installingapp
+
+─────────────────────────────────────────
+📦 Hapthicks – Quick Start Guide (Offline)
+─────────────────────────────────────────
+
+Hapthicks is a Unity-based cross-platform haptics editor and runtime system for building, editing, and playing advanced haptic feedback effects on iOS and Android.
+
+─────────────────────────────────────────
+📁 Essential Files to Keep in Project
+─────────────────────────────────────────
+
+These folders contain the core runtime, editor tools, and native plugins:
+
+✔ Runtime/  
+  └── HapthicksPlayer.cs, AhapGenerator.cs, etc.
+
+✔ Editor/  
+  └── HapthickEditor.cs, HapthickImporter.cs, etc.
+
+✔ Plugins/  
+  └── iOS/HapticBridge.mm/.h  
+      Android/AndroidManifest.xml
+
+📌 You can safely remove sample UI or scenes not needed in your project.
+
+─────────────────────────────────────────
+🧱 Assembly Definitions (Advanced)
+─────────────────────────────────────────
+
+Hapthicks uses Unity’s Assembly Definition (.asmdef) files to keep the code modular, clean, and fast to compile.
+
+. Hapthicks.Runtime.asmdef
+  •	Contains all runtime scripts (e.g. HapthicksPlayer, AhapGenerator).
+	•	Runs on all platforms (Android, iOS, Windows, etc.).
+	•	Include Platforms is left empty = All Platforms.
+	•	Root Namespace: Hapthicks.
+
+•	Hapthicks.Editor.asmdef
+	•	Contains Unity Editor scripts (e.g. HapthickEditorWindow, Importer).
+	•	Include Platforms: Editor only.
+	•	References Hapthicks.Runtime.
+	•	Root Namespace: Hapthicks.Editor (optional).
+
+•	Hapthicks.Samples.asmdef (optional)
+	•	Used only for sample scenes.
+	•	References Hapthicks.Runtime and Unity.TextMeshPro.
+	•	Root Namespace: Hapthicks.Samples.
+	•	You can safely remove this if you don’t include the sample folders.
+
+🧩 Tip:
+If your own project uses .asmdef files, simply add a reference to Hapthicks.Runtime (and Hapthicks.Editor if you extend the editor).
+For most projects without custom assemblies, no setup is needed — everything works automatically.
+
+─────────────────────────────────────────────
+🧭 Step-by-Step: Opening the Hapthick Editor
+─────────────────────────────────────────────
+
+1. Open Unity.
+2. In the top menu bar, go to:  
+   **Tools > Hapthick Editor**
+3. Inside the editor window, you can:  
+   - Create a new `.hapthick` haptic asset  
+   - Import existing `.ahap` (iOS Core Haptics) files  
+   - Generate a haptic curve from an `AudioClip`  
+   - Export and test your haptic with QR code preview
+
+─────────────────────────────────────────────────────────
+🧭 Step-by-Step: How to Play Haptics with HapthickPlayer
+─────────────────────────────────────────────────────────
+
+Follow these steps to trigger haptic feedback in your Unity game using HapthickPlayer:
+
+───────────────────────────────────
+✅ 1. Add the Hapthicks namespace
+───────────────────────────────────
+
+At the very top of your script, add this line:
+
+using Hapthicks;
+
+This gives you access to all HapthickPlayer methods.
+
+─────────────────────────────────────
+▶ 2. Play a predefined system haptic
+─────────────────────────────────────
+
+HapthickPlayer.PlayPredefinedHaptic(iOSPredefinedEffect.Light, AndroidPredefinedEffect.Click);
+
+This plays the default system haptic for both platforms.
+
+──────────────────────────────────
+▶ 3. Play a flat (constant) haptic
+──────────────────────────────────
+
+HapthickPlayer.PlayFlat(0.3f, 0.8f, 0.5f);
+
+This plays the a short tap on both platforms.
+
+──────────────────────────────────────────────
+▶ 4. Play a `.hapthick` file from your project
+──────────────────────────────────────────────
+
+HapthickPlayer.PlayHapthick(myHapthickFile);
+
+Pass a TextAsset reference to your `.hapthick` file.
+
+───────────────────────────────
+▶ 5. Stop a haptic mid-playback
+───────────────────────────────
+
+HapthickPlayer.StopHaptic(info);
+
+Use the HapticInfo returned from a play method to stop that haptic early.
+
+───────────────────────────────
+▶ 6. Subscribe to haptic events
+───────────────────────────────
+
+HapthickPlayer.OnHapticStarted += YourStartCallback;
+HapthickPlayer.OnHapticEnded += YourEndCallback;
+
+These events let you track the haptic lifecycle. They are safe to use even on background threads.
+
+───────────────
+📌 Need More?
+───────────────
+
+This is a basic Step by Step Setup guide. For advanced waveform generation, QR-based testing, and custom AHAP/Android integration, refer to the full documentation:
+
+https://moeinzavar.me/hapthicks
+
+────────────────────
+Thank you for using Hapthicks!
+────────────────────

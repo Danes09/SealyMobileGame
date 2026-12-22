@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: cfb990ed7570ce0459063660856e2939
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Editor/SoftBodyLayerSetup.cs
+  uploadId: 1063262

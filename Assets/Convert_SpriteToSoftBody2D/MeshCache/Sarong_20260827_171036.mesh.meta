@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 72a18a33f87d88940bb3dc516c1c7243
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/Sarong_20260827_171036.mesh
+  uploadId: 1063262

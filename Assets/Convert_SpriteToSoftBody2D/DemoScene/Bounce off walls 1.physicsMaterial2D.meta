@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e930a218db276ab4091ff2ee481679be
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 6200000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Bounce off walls 1.physicsMaterial2D
+  uploadId: 1063262

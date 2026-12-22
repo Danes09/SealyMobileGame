@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 6e610e83f19c1bd438b78dcb7a8abdd3
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 158988
+  packageName: Sprite Shaders Ultimate
+  packageVersion: 7.0
+  assetPath: Assets/Sprite Shaders Ultimate/ASE/Blur/_ChromaticAberration.asset
+  uploadId: 1086274

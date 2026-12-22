@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 26a7056e17104de797edd548f3f30e07
+AssetOrigin:
+  serializedVersion: 1
+  productId: 340970
+  packageName: 'Ultimate Thumbnails: Instant Asset Previews'
+  packageVersion: 1.2.0
+  assetPath: Assets/Voxel Labs/Shared/Editor/Scripts/UIElements/EditorAssetDragEvents.cs
+  uploadId: 1032638

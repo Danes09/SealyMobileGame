@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c1be0fa32ab1cd846ae45fb2b02b2c15
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MaterialCache/Square_20260606_085244_Mat.mat
+  uploadId: 1063262

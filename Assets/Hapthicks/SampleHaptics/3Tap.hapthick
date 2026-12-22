@@ -1,0 +1,74 @@
+{
+    "curve": [
+        {
+            "time": 0.0,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 0.44999998807907107,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 0.5,
+            "intensity": 1.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 0.550000011920929,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 0.949999988079071,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 1.0,
+            "intensity": 1.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 1.0499999523162842,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 1.4500000476837159,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 1.5,
+            "intensity": 1.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 1.5499999523162842,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        },
+        {
+            "time": 2.0,
+            "intensity": 0.0,
+            "sharpness": 0.5
+        }
+    ],
+    "settings": {
+        "clipPath": "",
+        "waveformDetail": 0.5,
+        "showAudioWaveform": true,
+        "minPointCount": 300.0,
+        "maxPointCount": 3000.0,
+        "curveResolution": 5.0,
+        "intensityMax": 1.0,
+        "noAmplitudeControlAndroidThreshold": 0.5,
+        "forceSmoothIOS": true,
+        "sharpnessBaseline": 0.0,
+        "sharpnessMax": 1.0,
+        "sharpnessMode": 1,
+        "constantSharpnessValue": 0.5
+    }
+}

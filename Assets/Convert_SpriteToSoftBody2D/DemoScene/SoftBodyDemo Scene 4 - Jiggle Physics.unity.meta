@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 9535eba4a4f73e841aea7d7fcf4611b8
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/SoftBodyDemo Scene 4 - Jiggle Physics.unity
+  uploadId: 1063262

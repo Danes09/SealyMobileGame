@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: d702c756e1bdf61458738a7aca49f7f9
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/Square_20260606_123707.mesh
+  uploadId: 1063262

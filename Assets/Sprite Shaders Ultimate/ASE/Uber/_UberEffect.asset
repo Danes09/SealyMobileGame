@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78b2425a2284af743826c689403a4924, type: 3}
+  m_Name: _UberEffect
+  m_EditorClassIdentifier: 
+  m_functionInfo: "// Made with Amplify Shader Editor v1.9.9.12\n// Available at
+    the Unity Asset Store - http://u3d.as/y3X \n/*ASEBEGIN\nVersion=19912\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":3,\"pos\":[-2631.468,-194.6701],\"params\":[\"Inherit\",\"False\",\"In
+    Color\",\"5\",\"2\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":35,\"pos\":[953.782,13.44963],\"params\":[\"Inherit\",\"False\",\"_Shine\",\"62\",\"\",\"165\",\"9580d442cf933c64294d9cba18bfb0db\",\"0\",\"3\",\"94\",\"FLOAT\",\"0\",\"False\",\"91\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":26,\"pos\":[-1952.63,-197.9583],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnableCamouflage\",\"Enable
+    Camouflage\",\"29\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":28,\"pos\":[-1145.899,-183.4021],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnableMetal\",\"Enable
+    Metal\",\"46\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":29,\"pos\":[-590.2454,-183.9802],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnableFrozen\",\"Enable
+    Frozen\",\"0\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":32,\"pos\":[9.735926,-182.9592],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnableBurn\",\"Enable
+    Burn\",\"74\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":34,\"pos\":[650.3861,-144.7705],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnableRainbow\",\"Enable
+    Rainbow\",\"17\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":36,\"pos\":[1261.078,-116.0014],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnableShine\",\"Enable
+    Shine\",\"61\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":37,\"pos\":[-2503.358,190.5441],\"params\":[\"Inherit\",\"False\",\"Noise\",\"10\",\"3\",\"False\",\"1\",\"0\",\"SAMPLER2D\",\"0\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":33,\"pos\":[316.9601,-11.58725],\"params\":[\"Inherit\",\"False\",\"_Rainbow\",\"18\",\"\",\"169\",\"5f3ec63323f436a4fa1a75d514f1c121\",\"0\",\"4\",\"44\",\"FLOAT\",\"0\",\"False\",\"42\",\"FLOAT2\",\"0,0\",\"False\",\"41\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":41,\"pos\":[310.2167,565.5777],\"params\":[\"Inherit\",\"False\",\"Shader
+    Position\",\"2\",\"1\",\"False\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":31,\"pos\":[-290.4165,-9.236708],\"params\":[\"Inherit\",\"False\",\"_Burn\",\"75\",\"\",\"173\",\"de4c95c84e2e52a42b58ba01b39442ae\",\"0\",\"3\",\"72\",\"FLOAT2\",\"0,0\",\"False\",\"71\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":30,\"pos\":[-893.6124,6.825002],\"params\":[\"Inherit\",\"False\",\"_Frozen\",\"1\",\"\",\"179\",\"e2e3419fc0ba9f046bb64131b2b2c1ae\",\"0\",\"4\",\"73\",\"FLOAT\",\"0\",\"False\",\"72\",\"FLOAT2\",\"0,0\",\"False\",\"70\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":27,\"pos\":[-1502.043,-42.04626],\"params\":[\"Inherit\",\"False\",\"_Metal\",\"47\",\"\",\"187\",\"cf519dd5cf78aa14eb6e1399d0ff80f4\",\"0\",\"4\",\"59\",\"FLOAT\",\"0\",\"False\",\"58\",\"FLOAT2\",\"0,0\",\"False\",\"57\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":25,\"pos\":[-2271.48,-61.21007],\"params\":[\"Inherit\",\"False\",\"_Camouflage\",\"30\",\"\",\"194\",\"b890169120092da40a71b337181d9fec\",\"0\",\"4\",\"100\",\"FLOAT\",\"0\",\"False\",\"99\",\"FLOAT2\",\"0,0\",\"False\",\"97\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":39,\"pos\":[1965.564,-116.8356],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnablePoison\",\"Enable
+    Poison\",\"91\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":38,\"pos\":[1627.683,37.16229],\"params\":[\"Inherit\",\"False\",\"_Poison\",\"92\",\"\",\"200\",\"22d5850153b7c6b44a14f0e4e0d08787\",\"0\",\"4\",\"41\",\"FLOAT\",\"0\",\"False\",\"40\",\"FLOAT2\",\"0,0\",\"False\",\"3\",\"SAMPLER2D\",\"\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT4\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":42,\"pos\":[2438.409,-84.4791],\"params\":[\"Inherit\",\"False\",\"_Enchanted\",\"102\",\"\",\"204\",\"39a47e72ebe566d49b0a73d20c74a4e1\",\"0\",\"4\",\"1\",\"FLOAT\",\"0\",\"False\",\"2\",\"FLOAT2\",\"0,0\",\"False\",\"3\",\"SAMPLER2D\",\"\",\"False\",\"10\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":43,\"pos\":[2829.026,-0.003691673],\"params\":[\"Inherit\",\"False\",\"_Shifting\",\"117\",\"\",\"209\",\"00745d177e9a8884d8bb6526c33e51d3\",\"0\",\"2\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":40,\"pos\":[443.3492,404.2229],\"params\":[\"Inherit\",\"False\",\"Time\",\"1\",\"0\",\"False\",\"1\",\"0\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":46,\"pos\":[3462.115,64.64079],\"params\":[\"Inherit\",\"False\",\"_TextureLayer2\",\"145\",\"\",\"216\",\"fa76a14b5d17b0543baf23726cc6baf5\",\"0\",\"3\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"27\",\"FLOAT\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":47,\"pos\":[3108.053,92.24615],\"params\":[\"Inherit\",\"False\",\"_TextureLayer1\",\"128\",\"\",\"220\",\"6c59fe1226981364eb1a17d2e0d480d5\",\"0\",\"3\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"27\",\"FLOAT\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":0,\"pos\":[3741.652,34.24061],\"params\":[\"Inherit\",\"False\",\"True\",\"-1\",\"Output\",\"0\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"wire\":[35,94,40,0]}\n{\"wire\":[35,91,41,0]}\n{\"wire\":[35,1,34,0]}\n{\"wire\":[26,1,3,0]}\n{\"wire\":[26,0,25,0]}\n{\"wire\":[28,1,26,0]}\n{\"wire\":[28,0,27,0]}\n{\"wire\":[29,1,28,0]}\n{\"wire\":[29,0,30,0]}\n{\"wire\":[32,1,29,0]}\n{\"wire\":[32,0,31,0]}\n{\"wire\":[34,1,32,0]}\n{\"wire\":[34,0,33,0]}\n{\"wire\":[36,1,34,0]}\n{\"wire\":[36,0,35,0]}\n{\"wire\":[33,44,40,0]}\n{\"wire\":[33,42,41,0]}\n{\"wire\":[33,41,37,0]}\n{\"wire\":[33,1,32,0]}\n{\"wire\":[31,72,41,0]}\n{\"wire\":[31,71,37,0]}\n{\"wire\":[31,1,29,0]}\n{\"wire\":[30,73,40,0]}\n{\"wire\":[30,72,41,0]}\n{\"wire\":[30,70,37,0]}\n{\"wire\":[30,1,28,0]}\n{\"wire\":[27,59,40,0]}\n{\"wire\":[27,58,41,0]}\n{\"wire\":[27,57,37,0]}\n{\"wire\":[27,1,26,0]}\n{\"wire\":[25,100,40,0]}\n{\"wire\":[25,99,41,0]}\n{\"wire\":[25,97,37,0]}\n{\"wire\":[25,1,3,0]}\n{\"wire\":[39,1,36,0]}\n{\"wire\":[39,0,38,0]}\n{\"wire\":[38,41,40,0]}\n{\"wire\":[38,40,41,0]}\n{\"wire\":[38,3,37,0]}\n{\"wire\":[38,1,36,0]}\n{\"wire\":[42,1,40,0]}\n{\"wire\":[42,2,41,0]}\n{\"wire\":[42,3,37,0]}\n{\"wire\":[42,10,39,0]}\n{\"wire\":[43,1,42,0]}\n{\"wire\":[43,2,40,0]}\n{\"wire\":[46,1,41,0]}\n{\"wire\":[46,5,47,0]}\n{\"wire\":[46,27,40,0]}\n{\"wire\":[47,1,41,0]}\n{\"wire\":[47,5,43,0]}\n{\"wire\":[47,27,40,0]}\n{\"wire\":[0,0,46,0]}\nASEEND*/\n//CHKSM=057176D22FEC0C78894C04E0B7399D8AB2C52A96"
+  m_functionName: 
+  m_description: 
+  m_additionalIncludes:
+    m_additionalIncludes: []
+    m_outsideIncludes: []
+  m_additionalPragmas:
+    m_additionalPragmas: []
+    m_outsidePragmas: []
+  m_additionalDirectives:
+    m_validData: 0
+    m_isDirty: 0
+    m_moduleName: ' Additional Directives'
+    m_independentModule: 1
+    m_customEdited: 0
+    m_additionalDirectives: []
+    m_shaderFunctionDirectives: []
+    m_nativeDirectives: []
+    m_nativeDirectivesIndex: -1
+    m_nativeDirectivesFoldout: 0
+    m_directivesSaveItems: []
+    m_versionMaxExclusive: 1
+  m_nodeCategory: 3
+  m_headerStyle: 0
+  m_headerColor: {r: 1, g: 0.4, b: 0, a: 1}
+  m_customNodeCategory: 
+  m_previewPosition: 0
+  m_hidden: 0
+  m_url: 

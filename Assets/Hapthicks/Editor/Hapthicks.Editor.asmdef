@@ -1,0 +1,18 @@
+{
+    "name": "Hapthicks.Editor",
+    "rootNamespace": "Hapthicks.Editor",
+    "references": [
+        "GUID:51dddf4c5b7ab4d00a3eb720daa7de01"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c5e76b0f60a864b48a0af98eed02c2a8
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Images/M_PinkSemi.mat
+  uploadId: 1063262

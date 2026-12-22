@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 7082764e288adae4492d660f02089052
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scripts/UIWindowPreview.cs
+  uploadId: 996302

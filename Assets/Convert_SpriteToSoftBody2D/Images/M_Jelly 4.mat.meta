@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 043793a00c00b4448ae86d8da4a54280
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Images/M_Jelly 4.mat
+  uploadId: 1063262

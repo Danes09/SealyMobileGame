@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: fa0ffc2c0278aff48a2adc21c22f80b2
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Images/M_GreenSemi 2.mat
+  uploadId: 1063262

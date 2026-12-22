@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 2eca58343a5d4c141bc3094d5a265262
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/2D pesimen_20260525_144526.mesh
+  uploadId: 1063262

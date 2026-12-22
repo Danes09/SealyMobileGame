@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 8bb7e52e754601c46a2c0959bb69adfa
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 6200000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Friction.physicsMaterial2D
+  uploadId: 1063262

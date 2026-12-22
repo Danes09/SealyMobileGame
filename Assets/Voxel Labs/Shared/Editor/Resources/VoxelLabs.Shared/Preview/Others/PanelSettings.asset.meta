@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 214e52bec4560b94b8b007f2c4b9d0c2
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 340970
+  packageName: 'Ultimate Thumbnails: Instant Asset Previews'
+  packageVersion: 1.2.0
+  assetPath: Assets/Voxel Labs/Shared/Editor/Resources/VoxelLabs.Shared/Preview/Others/PanelSettings.asset
+  uploadId: 1032638

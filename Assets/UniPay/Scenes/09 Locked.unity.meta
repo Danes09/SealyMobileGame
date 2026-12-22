@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 08ae7a1cc7c714b03997029aa3dff74e
+DefaultImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scenes/09 Locked.unity
+  uploadId: 996302

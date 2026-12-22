@@ -1,0 +1,94 @@
+{
+    "curve": [
+        {
+            "time": 0.0,
+            "intensity": 0.0,
+            "sharpness": 0.2908935546875
+        },
+        {
+            "time": 0.8394076824188232,
+            "intensity": 0.3379707932472229,
+            "sharpness": 0.492889404296875
+        },
+        {
+            "time": 2.6926398277282717,
+            "intensity": 0.10382080078125,
+            "sharpness": 0.353485107421875
+        },
+        {
+            "time": 3.478804588317871,
+            "intensity": 0.5490349531173706,
+            "sharpness": 0.585357666015625
+        },
+        {
+            "time": 5.399575233459473,
+            "intensity": 0.26452499628067019,
+            "sharpness": 0.437408447265625
+        },
+        {
+            "time": 6.304941654205322,
+            "intensity": 0.7425236701965332,
+            "sharpness": 0.73614501953125
+        },
+        {
+            "time": 8.669563293457032,
+            "intensity": 0.39262962341308596,
+            "sharpness": 0.53271484375
+        },
+        {
+            "time": 9.848383903503418,
+            "intensity": 1.0,
+            "sharpness": 0.916778564453125
+        },
+        {
+            "time": 11.648171424865723,
+            "intensity": 0.38834381103515627,
+            "sharpness": 0.55120849609375
+        },
+        {
+            "time": 13.733841896057129,
+            "intensity": 0.7412148714065552,
+            "sharpness": 0.7404022216796875
+        },
+        {
+            "time": 14.936490058898926,
+            "intensity": 0.2787867784500122,
+            "sharpness": 0.42742919921875
+        },
+        {
+            "time": 16.334566116333009,
+            "intensity": 0.5278399586677551,
+            "sharpness": 0.5825015306472778
+        },
+        {
+            "time": 17.231035232543947,
+            "intensity": 0.10153333842754364,
+            "sharpness": 0.340667724609375
+        },
+        {
+            "time": 18.957944869995118,
+            "intensity": 0.3188108205795288,
+            "sharpness": 0.49432373046875
+        },
+        {
+            "time": 20.0,
+            "intensity": 0.0,
+            "sharpness": 0.329315185546875
+        }
+    ],
+    "settings": {
+        "clipPath": "",
+        "waveformDetail": 0.5,
+        "showAudioWaveform": true,
+        "minPointCount": 300.0,
+        "maxPointCount": 3000.0,
+        "curveResolution": 5.0,
+        "intensityMax": 1.0,
+        "noAmplitudeControlAndroidThreshold": 0.5,
+        "forceSmoothIOS": true,
+        "sharpnessBaseline": 0.0,
+        "sharpnessMax": 1.0,
+        "sharpnessMode": 0,
+        "constantSharpnessValue": 0.5
+    }
+}

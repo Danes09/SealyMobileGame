@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 6d3b434d36de84f47b0ec0703ce7fb4f
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Scripts/Outline/SoftBodyOutlineCurve.cs
+  uploadId: 1063262

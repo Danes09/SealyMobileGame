@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: ff0e6d7e769b34ceca80b0391de51c62
+DefaultImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scenes/05 VirtualPurchaseCount.unity
+  uploadId: 996302

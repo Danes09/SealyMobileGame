@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: d3616f719608f3f409a7e0fe16d55911
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/Colorful jellyfish orange_20260619_230126.mesh
+  uploadId: 1063262

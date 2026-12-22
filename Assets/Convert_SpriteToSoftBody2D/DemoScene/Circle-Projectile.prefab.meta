@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: b948c2a36a11d6f448e8cfc810a102d5
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Circle-Projectile.prefab
+  uploadId: 1063262

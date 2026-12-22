@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 4c2a6f5d3a87e1c428432815a13fd935
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scripts/UISceneSwitcher.cs
+  uploadId: 996302

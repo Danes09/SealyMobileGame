@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 35a028864f8daa94396906e785a3dd21
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Circle-Projectile_Explode.prefab
+  uploadId: 1063262

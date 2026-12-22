@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: c7764f62e7db34a0187d2ccabf15a224
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/Editor/HapthickAssetPostProcessor.cs
+  uploadId: 833526

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 9970a40ab2f2b1042b079e3cda2b2e52
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/Circle_20260525_161756.mesh
+  uploadId: 1063262

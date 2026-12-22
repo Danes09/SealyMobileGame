@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 731f1ff724a67418f92809842e18b81c
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/Editor/Hapthicks.Editor.asmdef
+  uploadId: 833526

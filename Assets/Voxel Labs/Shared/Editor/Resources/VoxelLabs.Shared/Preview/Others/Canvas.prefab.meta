@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 0703cbee0718e55489564dbb71d0a7f9
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 340970
+  packageName: 'Ultimate Thumbnails: Instant Asset Previews'
+  packageVersion: 1.2.0
+  assetPath: Assets/Voxel Labs/Shared/Editor/Resources/VoxelLabs.Shared/Preview/Others/Canvas.prefab
+  uploadId: 1032638

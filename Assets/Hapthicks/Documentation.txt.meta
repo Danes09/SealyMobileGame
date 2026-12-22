@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 07f7a8c72872340b992b65c3ac9d2aa9
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/Documentation.txt
+  uploadId: 833526

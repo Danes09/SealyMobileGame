@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 31ce4e03f14274fb9b318912cb3b0538
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/SampleHaptics/LongCurve.hapthick
+  uploadId: 833526

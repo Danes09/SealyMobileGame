@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 1dde5103e3dc06a44b3da5e9caca2036
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Scripts/SpriteSoftBody2D.GPUVisualInterpolation.cs
+  uploadId: 1063262

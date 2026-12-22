@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c7d1a669456f0f943a5a67b8dbb2fd2a
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/Boob Left_20260606_203401.mesh
+  uploadId: 1063262

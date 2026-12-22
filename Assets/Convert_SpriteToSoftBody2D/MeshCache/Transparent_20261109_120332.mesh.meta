@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1eb2a543a8991764e9063e54eeab01f9
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/Transparent_20261109_120332.mesh
+  uploadId: 1063262

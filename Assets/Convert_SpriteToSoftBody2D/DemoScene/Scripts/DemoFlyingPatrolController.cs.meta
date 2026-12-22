@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: f241149694b77b64fb34f2ec2169b00d
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Scripts/DemoFlyingPatrolController.cs
+  uploadId: 1063262

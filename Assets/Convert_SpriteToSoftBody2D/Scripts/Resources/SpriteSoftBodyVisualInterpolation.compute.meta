@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 44433306f7a4e694692ce53b556fca54
+ComputeShaderImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Scripts/Resources/SpriteSoftBodyVisualInterpolation.compute
+  uploadId: 1063262

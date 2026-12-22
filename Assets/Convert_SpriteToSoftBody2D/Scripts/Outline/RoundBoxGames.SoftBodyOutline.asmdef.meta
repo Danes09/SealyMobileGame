@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 1693dc9985832af45973fc1b6e970292
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Scripts/Outline/RoundBoxGames.SoftBodyOutline.asmdef
+  uploadId: 1063262

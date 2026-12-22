@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 0f42c928a61e34e2a90b00819769dada
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/Scripts/Hapthicks.Samples.asmdef
+  uploadId: 833526

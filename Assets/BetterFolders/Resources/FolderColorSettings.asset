@@ -1,0 +1,416 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a42a4179e74325049b4134e3f497d875, type: 3}
+  m_Name: FolderColorSettings
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::BetterFolders.FolderColorSettings
+  modifierKey: 8
+  folderRules:
+  - folderName: Scripts
+    folderColor: {r: 0.7607844, g: 0.25490198, b: 0.04705883, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: e8f773ed12919704f8da008b216e3427, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Scenes
+    folderColor: {r: 0.7254902, g: 0.10980393, b: 0.10980393, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: b1ee8bc0ead99e240b28c5d73f73d9f0, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Resources
+    folderColor: {r: 0.74509805, g: 0.07058824, b: 0.23529413, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: d4d53b421e16a994ab1d527e1b0cae79, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Animations
+    folderColor: {r: 0.015686275, g: 0.47058827, b: 0.34117648, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 366d8dad39e7b434ab46a2befcb635cc, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Audio
+    folderColor: {r: 0.058823533, g: 0.46274513, b: 0.43137258, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 33e5b39249fe5d340bff6571da0853db, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Editor
+    folderColor: {r: 0.054901965, g: 0.454902, b: 0.5647059, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 79f90b3fbb314424dbdf513b120b0f67, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Effects
+    folderColor: {r: 0.011764707, g: 0.41176474, b: 0.6313726, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Fonts
+    folderColor: {r: 0.1137255, g: 0.30588236, b: 0.8470589, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 534866551139bc64bb08511b5254f927, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Materials
+    folderColor: {r: 0.2627451, g: 0.21960786, b: 0.79215693, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 1bff0c181a1576346b36ccf491118dcd, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Models
+    folderColor: {r: 0.427451, g: 0.15686275, b: 0.85098046, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 3d960c6e8b5d2454f9be0242dbf6cde8, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Plugins
+    folderColor: {r: 0.49411768, g: 0.13333334, b: 0.8078432, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: a599a59319e516b4b816455e191c9fe5, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Prefabs
+    folderColor: {r: 0.63529414, g: 0.10980393, b: 0.6862745, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: fb0e68a1a82c3a04c9e5a953987f5d2c, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Shaders
+    folderColor: {r: 0.6313726, g: 0.38431376, b: 0.027450982, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: d873c419420aac34799bf720b977ef71, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Textures
+    folderColor: {r: 0.08235294, g: 0.5019608, b: 0.2392157, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: c08f488b0b28ba14e92b0328544ee472, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Sprites
+    folderColor: {r: 0.3019608, g: 0.48627454, b: 0.058823533, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 36f4fcc33aefd1b43a191bdc79e24a23, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Sprites
+    folderColor: {r: 0.21176472, g: 0.3254902, b: 0.078431375, a: 1}
+    fullPath: 
+    icon: {fileID: 2800000, guid: 36f4fcc33aefd1b43a191bdc79e24a23, type: 3}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Icons
+    folderColor: {r: 0.24705882, g: 0.31764707, b: 0.70980394, a: 1}
+    fullPath: 
+    icon: {fileID: 0}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 5
+  - folderName: BetterFolders
+    folderColor: {r: 0.95686275, g: 0.2627451, b: 0.21176471, a: 1}
+    fullPath: 
+    icon: {fileID: 0}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 1
+  - folderName: Presets
+    folderColor: {r: 0.74509805, g: 0.09411766, b: 0.3647059, a: 1}
+    fullPath: 
+    icon: {fileID: 0}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Settings
+    folderColor: {r: 0.7058824, g: 0.3254902, b: 0.03529412, a: 1}
+    fullPath: 
+    icon: {fileID: 0}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Android
+    folderColor: {r: 0.58431375, g: 0.7568628, b: 0.121568635, a: 1}
+    fullPath: 
+    icon: {fileID: 0}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: iOS
+    folderColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+    fullPath: 
+    icon: {fileID: 0}
+    applyToAllFolders: 1
+    applyColorToSubfolders: 1
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Vefects
+    folderColor: {r: 1, g: 0.85101664, b: 0, a: 1}
+    fullPath: Assets/Vefects
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: vFavorites
+    folderColor: {r: 0.043396115, g: 1, b: 0.45548347, a: 1}
+    fullPath: Assets/vFavorites
+    icon: {fileID: 2800000, guid: 79f90b3fbb314424dbdf513b120b0f67, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Wingman
+    folderColor: {r: 0.043137256, g: 1, b: 0.45490196, a: 1}
+    fullPath: Assets/Wingman
+    icon: {fileID: 2800000, guid: 79f90b3fbb314424dbdf513b120b0f67, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: ShootingSound
+    folderColor: {r: 1, g: 0.47358483, b: 0.8550036, a: 1}
+    fullPath: Assets/ShootingSound
+    icon: {fileID: 2800000, guid: e33b5c48e56d8ab489ec43adfc84291f, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Sherbbs Particle Collection
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/Sherbbs Particle Collection
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Lana Studio
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/Lana Studio
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: JMO Assets
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/JMO Assets
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: InspectorSpriteDrawer
+    folderColor: {r: 0.043137256, g: 1, b: 0.45490196, a: 1}
+    fullPath: Assets/InspectorSpriteDrawer
+    icon: {fileID: 2800000, guid: 79f90b3fbb314424dbdf513b120b0f67, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Low Poly Fire Particles
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/Low Poly Fire Particles
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Mobile Monetization Pro
+    folderColor: {r: 0.33925098, g: 1, b: 0.20784312, a: 1}
+    fullPath: Assets/Mobile Monetization Pro
+    icon: {fileID: 2800000, guid: a599a59319e516b4b816455e191c9fe5, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Travis Game Assets
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/Travis Game Assets
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: RegularImpactsSFX
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/RegularImpactsSFX
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Hierarchy Focused Debug Console
+    folderColor: {r: 0.043137256, g: 1, b: 0.45490196, a: 1}
+    fullPath: Assets/Hierarchy Focused Debug Console
+    icon: {fileID: 2800000, guid: 79f90b3fbb314424dbdf513b120b0f67, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Hovl Studio
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/Hovl Studio
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Hapthicks
+    folderColor: {r: 0.34117648, g: 1, b: 0.20784314, a: 1}
+    fullPath: Assets/Hapthicks
+    icon: {fileID: 2800000, guid: a599a59319e516b4b816455e191c9fe5, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: GUIPackCartoon
+    folderColor: {r: 0, g: 0.61150366, b: 0.98490566, a: 1}
+    fullPath: Assets/GUIPackCartoon
+    icon: {fileID: 2800000, guid: 36f4fcc33aefd1b43a191bdc79e24a23, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Game UI
+    folderColor: {r: 0, g: 0.6117647, b: 0.9843137, a: 1}
+    fullPath: Assets/Game UI
+    icon: {fileID: 2800000, guid: 36f4fcc33aefd1b43a191bdc79e24a23, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: GabrielAguiarProductions
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/GabrielAguiarProductions
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Convert_SpriteToSoftBody2D
+    folderColor: {r: 1, g: 0.013207495, b: 0.5746546, a: 1}
+    fullPath: Assets/Convert_SpriteToSoftBody2D
+    icon: {fileID: 2800000, guid: a599a59319e516b4b816455e191c9fe5, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: CartoonVFX9x
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/CartoonVFX9x
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: CelerisLab
+    folderColor: {r: 1, g: 0.4745098, b: 0.85490197, a: 1}
+    fullPath: Assets/CelerisLab
+    icon: {fileID: 2800000, guid: 33e5b39249fe5d340bff6571da0853db, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Voxel Labs
+    folderColor: {r: 0.043137256, g: 1, b: 0.45490196, a: 1}
+    fullPath: Assets/Voxel Labs
+    icon: {fileID: 2800000, guid: 79f90b3fbb314424dbdf513b120b0f67, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: VFXPACK_FIRE_WALLCOEUR
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/VFXPACK_FIRE_WALLCOEUR
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: VFXPACK_IMPACT_WALLCOEUR_FreeVersion
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/VFXPACK_IMPACT_WALLCOEUR_FreeVersion
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Skyden_Games
+    folderColor: {r: 0, g: 0.6117647, b: 0.9843137, a: 1}
+    fullPath: Assets/Skyden_Games
+    icon: {fileID: 2800000, guid: 36f4fcc33aefd1b43a191bdc79e24a23, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Kyeoms_FX
+    folderColor: {r: 1, g: 0.8509804, b: 0, a: 1}
+    fullPath: Assets/Kyeoms_FX
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: NamuFX
+    folderColor: {r: 0.33773577, g: 0.9962498, b: 1, a: 1}
+    fullPath: Assets/NamuFX
+    icon: {fileID: 2800000, guid: 7778f865d987ec24c82abb17c9355fa4, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
+  - folderName: Ayo Free Toon Water
+    folderColor: {r: 0.3372549, g: 0.99607843, b: 1, a: 1}
+    fullPath: Assets/Ayo Free Toon Water
+    icon: {fileID: 2800000, guid: a599a59319e516b4b816455e191c9fe5, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0

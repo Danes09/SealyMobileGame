@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: 3733c8cee020d124e8ac128c199962b5
+timeCreated: 1460492033
+licenseType: Store
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scripts/ReceiptValidatorClient.cs
+  uploadId: 996302

@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: d6e38f8bfeafac74396b6aa1af04c565
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Scripts/DemoShooter.cs
+  uploadId: 1063262

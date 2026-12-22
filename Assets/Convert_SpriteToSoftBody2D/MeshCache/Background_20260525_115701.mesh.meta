@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 45f5c65e14df4b14d9a7b5022c369a25
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/Background_20260525_115701.mesh
+  uploadId: 1063262

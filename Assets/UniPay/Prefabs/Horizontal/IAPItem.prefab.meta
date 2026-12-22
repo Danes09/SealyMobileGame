@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: df169270c64781340a6acb316d725485
+NativeFormatImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Prefabs/Horizontal/IAPItem.prefab
+  uploadId: 996302

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e0fc9e1aa8b3c004c8b27954d9ad6858
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/CFX_T_Bubble 1_20261126_172731.mesh
+  uploadId: 1063262

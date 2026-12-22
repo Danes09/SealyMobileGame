@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1347e6bf6723c2e458811ffd08ea32f2
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MaterialCache/Circle_20260928_201652_Mat.mat
+  uploadId: 1063262

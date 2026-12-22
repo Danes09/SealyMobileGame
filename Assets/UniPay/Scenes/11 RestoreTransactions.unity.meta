@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: ad265128cd23b4eb181d1c4a3813e5b8
+DefaultImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scenes/11 RestoreTransactions.unity
+  uploadId: 996302

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 7a38f2dd4a52f3c43802f4f88af54bfe
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 341926
+  packageName: Unity Building Block - Leaderboards
+  packageVersion: 1.1
+  assetPath: Assets/Blocks/Common/BlocksPanelSettings.asset
+  uploadId: 819762

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 86b4acc50915f134e99eb75b5c41d952
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 158988
+  packageName: Sprite Shaders Ultimate
+  packageVersion: 7.0
+  assetPath: Assets/Sprite Shaders Ultimate/Scripts/Editor/Resources/SSU/Hints/Gradient.asset
+  uploadId: 1086274

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: b2e5540281844374ba90597d73c76062
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Images/M_Red_t.mat
+  uploadId: 1063262

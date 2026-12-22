@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: d9829e932590b4a8db12cc15f9f58bda
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Scripts/Extensions/Oculus/OculusStoreWrapper.cs
+  uploadId: 996302

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 8150adf599a28b843a5635a028314a18
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MeshCache/2D peach_20260602_110920.mesh
+  uploadId: 1063262

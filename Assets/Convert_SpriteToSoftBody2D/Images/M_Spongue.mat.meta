@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 314c7bf82b27598449cbd5da55b5bc62
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Images/M_Spongue.mat
+  uploadId: 1063262

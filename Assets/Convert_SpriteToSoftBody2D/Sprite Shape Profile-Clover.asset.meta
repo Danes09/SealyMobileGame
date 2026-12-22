@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: f6648ae5375edaf4e93f7d42fae6fe2b
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Sprite Shape Profile-Clover.asset
+  uploadId: 1063262

@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: b127ad4bafb1fe04da7af8cfcab97054
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Scripts/DemoScrollbarMover.cs
+  uploadId: 1063262

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 419d0ef78b149f6418ddd28d5f0bd0ab
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/MaterialCache/mushroom - top_20260909_124048_Mat.mat
+  uploadId: 1063262

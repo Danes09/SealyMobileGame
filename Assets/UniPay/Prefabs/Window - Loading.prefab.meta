@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: cd035aa0e8b36d849ac9d75765cf155e
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 192362
+  packageName: UniPay - In App Purchase (IAP) Billing
+  packageVersion: 6.2.4
+  assetPath: Assets/UniPay/Prefabs/Window - Loading.prefab
+  uploadId: 996302

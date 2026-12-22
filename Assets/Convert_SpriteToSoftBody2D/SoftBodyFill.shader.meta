@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: ac11587545e469c4f89d9480c235dab8
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/SoftBodyFill.shader
+  uploadId: 1063262

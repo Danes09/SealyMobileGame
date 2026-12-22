@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 2dc19e79a69448d4a84ffdae8652eb54
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Scripts/SpriteSoftBody2D.PartialPins.cs
+  uploadId: 1063262

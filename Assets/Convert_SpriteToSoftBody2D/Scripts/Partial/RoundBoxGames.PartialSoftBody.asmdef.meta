@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: b75b522779581fc45bd4a0ac9b1002e5
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Scripts/Partial/RoundBoxGames.PartialSoftBody.asmdef
+  uploadId: 1063262

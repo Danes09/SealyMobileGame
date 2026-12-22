@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78b2425a2284af743826c689403a4924, type: 3}
+  m_Name: _MotionBlur
+  m_EditorClassIdentifier: 
+  m_functionInfo: "// Made with Amplify Shader Editor v1.9.9.12\n// Available at
+    the Unity Asset Store - http://u3d.as/y3X \n/*ASEBEGIN\nVersion=19912\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":2,\"pos\":[-1024,-1712],\"params\":[\"Inherit\",\"False\",\"Property\",\"_MotionBlurFade\",\"Motion
+    Blur: Fade\",\"1\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"1\",\"0\",\"0\",\"1\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":58,\"pos\":[64,-1864],\"params\":[\"Inherit\",\"False\",\"Sample
+    Opposites\",\"-1\",\"\",\"32\",\"2701a75ad31b5e547bda19de250287f0\",\"0\",\"3\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"2\",\"FLOAT2\",\"0,0\",\"False\",\"3\",\"SAMPLER2D\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleAddOpNode,
+    AmplifyShaderEditor\",\"id\":62,\"pos\":[566.5896,-1855.756],\"params\":[\"Inherit\",\"False\",\"4\",\"4\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.StaticSwitch,
+    AmplifyShaderEditor\",\"id\":66,\"pos\":[1336,-2232],\"params\":[\"Inherit\",\"False\",\"Property\",\"_EnableMotionBlur\",\"Enable
+    Motion Blur\",\"0\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"\",\"0\",\"0\",\"0\",\"True\",\"\",\"Toggle\",\"2\",\"Key0\",\"Key1\",\"Create\",\"True\",\"True\",\"All\",\"9\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"COLOR\",\"0,0,0,0\",\"False\",\"3\",\"COLOR\",\"0,0,0,0\",\"False\",\"4\",\"COLOR\",\"0,0,0,0\",\"False\",\"5\",\"COLOR\",\"0,0,0,0\",\"False\",\"6\",\"COLOR\",\"0,0,0,0\",\"False\",\"7\",\"COLOR\",\"0,0,0,0\",\"False\",\"8\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":65,\"pos\":[480,-2288],\"params\":[\"Inherit\",\"False\",\"In
+    Color\",\"5\",\"0\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.LerpOp,
+    AmplifyShaderEditor\",\"id\":67,\"pos\":[1001.234,-2143.082],\"params\":[\"Inherit\",\"False\",\"3\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0,0,0,0\",\"False\",\"2\",\"FLOAT\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleDivideOpNode,
+    AmplifyShaderEditor\",\"id\":63,\"pos\":[800,-1776],\"params\":[\"Inherit\",\"False\",\"2\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"FLOAT\",\"1\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":54,\"pos\":[-584,-1824],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT\",\"0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.Vector2Node,
+    AmplifyShaderEditor\",\"id\":55,\"pos\":[-992,-1896],\"params\":[\"Inherit\",\"False\",\"Property\",\"_MotionBlurOffset\",\"Motion
+    Blur: Offset\",\"2\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"4,0\",\"0,0\",\"0\",\"3\",\"FLOAT2\",\"0\",\"FLOAT\",\"1\",\"FLOAT\",\"2\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":52,\"pos\":[-128,-2032],\"params\":[\"Inherit\",\"False\",\"Sample
+    Opposites\",\"-1\",\"\",\"31\",\"2701a75ad31b5e547bda19de250287f0\",\"0\",\"3\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"2\",\"FLOAT2\",\"0,0\",\"False\",\"3\",\"SAMPLER2D\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":61,\"pos\":[216,-1696],\"params\":[\"Inherit\",\"False\",\"Sample
+    Opposites\",\"-1\",\"\",\"33\",\"2701a75ad31b5e547bda19de250287f0\",\"0\",\"3\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"2\",\"FLOAT2\",\"0,0\",\"False\",\"3\",\"SAMPLER2D\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionNode,
+    AmplifyShaderEditor\",\"id\":70,\"pos\":[264,-1560],\"params\":[\"Inherit\",\"False\",\"Sample
+    Opposites\",\"-1\",\"\",\"34\",\"2701a75ad31b5e547bda19de250287f0\",\"0\",\"3\",\"1\",\"FLOAT2\",\"0,0\",\"False\",\"2\",\"FLOAT2\",\"0,0\",\"False\",\"3\",\"SAMPLER2D\",\"0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.RangedFloatNode,
+    AmplifyShaderEditor\",\"id\":64,\"pos\":[544,-1696],\"params\":[\"Inherit\",\"False\",\"Constant\",\"_SampleCount\",\"Sample
+    Count\",\"2\",\"0\",\"Create\",\"True\",\"0\",\"0\",\"0\",\"False\",\"0\",\"False\",\"Object\",\"-1\",\"\",\"8\",\"0\",\"0\",\"0\",\"0\",\"1\",\"FLOAT\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":7,\"pos\":[-456,-2080],\"params\":[\"Inherit\",\"False\",\"In
+    UV\",\"2\",\"2\",\"False\",\"1\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionInput,
+    AmplifyShaderEditor\",\"id\":6,\"pos\":[-360,-1872],\"params\":[\"Inherit\",\"False\",\"In
+    Texture\",\"10\",\"1\",\"False\",\"1\",\"0\",\"SAMPLER2D\",\"0,0,0,0\",\"False\",\"1\",\"SAMPLER2D\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":69,\"pos\":[32,-1528],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"4,4\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":60,\"pos\":[-120,-1664],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"3,3\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.SimpleMultiplyOpNode,
+    AmplifyShaderEditor\",\"id\":68,\"pos\":[-376,-1760],\"params\":[\"Inherit\",\"False\",\"2\",\"2\",\"0\",\"FLOAT2\",\"0,0\",\"False\",\"1\",\"FLOAT2\",\"2,2\",\"False\",\"1\",\"FLOAT2\",\"0\"]}\n{\"type\":\"AmplifyShaderEditor.FunctionOutput,
+    AmplifyShaderEditor\",\"id\":0,\"pos\":[1752,-2232],\"params\":[\"Inherit\",\"False\",\"True\",\"-1\",\"Out
+    Color\",\"0\",\"False\",\"1\",\"0\",\"COLOR\",\"0,0,0,0\",\"False\",\"1\",\"COLOR\",\"0\"]}\n{\"wire\":[58,1,7,0]}\n{\"wire\":[58,2,68,0]}\n{\"wire\":[58,3,6,0]}\n{\"wire\":[62,0,52,0]}\n{\"wire\":[62,1,58,0]}\n{\"wire\":[62,2,61,0]}\n{\"wire\":[62,3,70,0]}\n{\"wire\":[66,1,65,0]}\n{\"wire\":[66,0,67,0]}\n{\"wire\":[67,0,65,0]}\n{\"wire\":[67,1,63,0]}\n{\"wire\":[67,2,2,0]}\n{\"wire\":[63,0,62,0]}\n{\"wire\":[63,1,64,0]}\n{\"wire\":[54,0,55,0]}\n{\"wire\":[54,1,2,0]}\n{\"wire\":[52,1,7,0]}\n{\"wire\":[52,2,54,0]}\n{\"wire\":[52,3,6,0]}\n{\"wire\":[61,1,7,0]}\n{\"wire\":[61,2,60,0]}\n{\"wire\":[61,3,6,0]}\n{\"wire\":[70,1,7,0]}\n{\"wire\":[70,2,69,0]}\n{\"wire\":[70,3,6,0]}\n{\"wire\":[69,0,54,0]}\n{\"wire\":[60,0,54,0]}\n{\"wire\":[68,0,54,0]}\n{\"wire\":[0,0,66,0]}\nASEEND*/\n//CHKSM=6A4300F1CBE45B1A8F9CE94F326A851B5E9A6C89"
+  m_functionName: 
+  m_description: 
+  m_additionalIncludes:
+    m_additionalIncludes: []
+    m_outsideIncludes: []
+  m_additionalPragmas:
+    m_additionalPragmas: []
+    m_outsidePragmas: []
+  m_additionalDirectives:
+    m_validData: 0
+    m_isDirty: 0
+    m_moduleName: ' Additional Directives'
+    m_independentModule: 1
+    m_customEdited: 0
+    m_additionalDirectives: []
+    m_shaderFunctionDirectives: []
+    m_nativeDirectives: []
+    m_nativeDirectivesIndex: -1
+    m_nativeDirectivesFoldout: 0
+    m_directivesSaveItems: []
+    m_versionMaxExclusive: 1
+  m_nodeCategory: 3
+  m_headerStyle: 0
+  m_headerColor: {r: 1, g: 0.4, b: 0, a: 1}
+  m_customNodeCategory: 
+  m_previewPosition: 0
+  m_hidden: 0
+  m_url: 

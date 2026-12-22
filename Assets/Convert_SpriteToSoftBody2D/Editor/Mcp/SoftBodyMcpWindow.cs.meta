@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 2e32b4dd8e45e8f478d10d86c1dedc52
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Editor/Mcp/SoftBodyMcpWindow.cs
+  uploadId: 1063262

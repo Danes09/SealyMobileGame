@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 41718014e63d9524f9ba3d603e9b1aee
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 7400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Animations/Idle_Demo.anim
+  uploadId: 1063262

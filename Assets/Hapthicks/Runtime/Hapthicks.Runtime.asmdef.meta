@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 51dddf4c5b7ab4d00a3eb720daa7de01
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/Runtime/Hapthicks.Runtime.asmdef
+  uploadId: 833526

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 9a40ab0c875f443e6a1db6934eb7f4d1
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/SampleHaptics/SmoothRise.hapthick
+  uploadId: 833526

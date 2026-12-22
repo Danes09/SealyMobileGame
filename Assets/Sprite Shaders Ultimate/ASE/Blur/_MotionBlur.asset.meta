@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 4f7c3d0c6c598564ba0409a3bd8eb8ac
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 158988
+  packageName: Sprite Shaders Ultimate
+  packageVersion: 7.0
+  assetPath: Assets/Sprite Shaders Ultimate/ASE/Blur/_MotionBlur.asset
+  uploadId: 1086274

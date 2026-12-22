@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: cf3e689c40c25bd47bed26884f11c45f
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/DemoScene/Scripts/DemoGravityWell.cs
+  uploadId: 1063262

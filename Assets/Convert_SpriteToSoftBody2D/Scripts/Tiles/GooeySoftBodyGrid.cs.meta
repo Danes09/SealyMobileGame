@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 9169de04762fccb4d9802fa655fb9877
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/Scripts/Tiles/GooeySoftBodyGrid.cs
+  uploadId: 1063262

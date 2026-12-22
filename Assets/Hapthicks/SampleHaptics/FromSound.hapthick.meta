@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: cd339f35465724ed1893b733dffccb25
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 324866
+  packageName: Hapthicks
+  packageVersion: 1.2.2
+  assetPath: Assets/Hapthicks/SampleHaptics/FromSound.hapthick
+  uploadId: 833526

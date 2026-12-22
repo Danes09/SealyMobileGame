@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: ebe5d380039a9fd4089830dac36d5d46
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 370422
+  packageName: Sprite to Soft Body 2D Converter
+  packageVersion: 1.4
+  assetPath: Assets/Convert_SpriteToSoftBody2D/README.md
+  uploadId: 1063262
