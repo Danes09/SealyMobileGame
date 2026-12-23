@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2503feafb29ce20409277ee627c80530, type: 3}
+  m_Name: SealyUITheme
+  m_EditorClassIdentifier: Assembly-CSharp::SealyUITheme
+  font: {fileID: 11400000, guid: 7be6b5552191721408608efd6a059625, type: 2}
+  buttons:
+  - {fileID: 21300000, guid: 03da769f7cb3f492787dc8e96c5b404e, type: 3}
+  - {fileID: 21300000, guid: f2f4580479a744a0688440b82c21ddd5, type: 3}
+  - {fileID: 21300000, guid: bb40f8af572004e14a9f514f828af95e, type: 3}
+  - {fileID: 21300000, guid: cd6e33ef05ee44c2e8dc45d3ef9dfcb4, type: 3}
+  - {fileID: 21300000, guid: 0cf1c10cfff5c40deb52b730c33de32e, type: 3}
+  - {fileID: 21300000, guid: b4b024c6ca6464483b99578de7edfd49, type: 3}
+  - {fileID: 21300000, guid: 8fae70e9c41ab478596ae383659c8b13, type: 3}
+  - {fileID: 21300000, guid: 5926ecd2aacfa41b8aebfa36b095df81, type: 3}
+  buttonColours:
+  - {r: 0.25, g: 0.62, b: 0.95, a: 1}
+  - {r: 0.33, g: 0.78, b: 0.36, a: 1}
+  - {r: 1, g: 0.6, b: 0.2, a: 1}
+  - {r: 0.6, g: 0.42, b: 0.95, a: 1}
+  - {r: 0.95, g: 0.35, b: 0.35, a: 1}
+  - {r: 0.55, g: 0.58, b: 0.65, a: 1}
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  - {r: 0.3, g: 0.8, b: 0.8, a: 1}
+  circles:
+  - {fileID: 21300000, guid: b9c3df709cdaf4e1f93e80ea5201d9c7, type: 3}
+  - {fileID: 21300000, guid: 2b5437866acef4318859e16d277075d3, type: 3}
+  - {fileID: 21300000, guid: 15d401e52e81d4adcac73afb6235075a, type: 3}
+  - {fileID: 21300000, guid: 4f2c2c1789d214dbbb8e84709f9abcb1, type: 3}
+  - {fileID: 21300000, guid: 747143615396c4e81be43a01f5bfa0e0, type: 3}
+  - {fileID: 21300000, guid: f5997d4636ee94b33bcf0aaf09adbd23, type: 3}
+  - {fileID: 21300000, guid: 16b4fc3c337f7479594d3803b90e548b, type: 3}
+  - {fileID: 21300000, guid: 3709f06624b8746cbb1988814a082799, type: 3}
+  panel: {fileID: 21300000, guid: 2c97eb88716114ba9bdb58a4babc5e3f, type: 3}
+  headline: {fileID: 21300000, guid: f49244ed05d7e4484a65eccd71082527, type: 3}
+  coin: {fileID: 21300000, guid: 407afb697ff434432bb8ecb2742d0545, type: 3}
+  coinBag: {fileID: 21300000, guid: 583f02b89cabe4bb8950b242bfabec48, type: 3}
+  coinChest: {fileID: 21300000, guid: 601f890e5856d402aaf6134937d55250, type: 3}
+  coinPile: {fileID: 21300000, guid: 88eada9b9f9a6476eb3798f54e8d562a, type: 3}
+  lockIcon: {fileID: 21300000, guid: 40d43f4f93971411b8b90a162b8b2dbc, type: 3}
+  star: {fileID: 21300000, guid: 1099c643b0b224d70939088534f67340, type: 3}
+  heart: {fileID: 21300000, guid: 52e2384d4e2324faeb231edf7a0950ff, type: 3}
+  adIcon: {fileID: 21300000, guid: dada7ca4bf0cf473dbdd87eb00e93544, type: 3}
+  close: {fileID: 21300000, guid: 296eb9e672cc340c69f6070f6b31a6bb, type: 3}
+  levelMapBackground: {fileID: 0}
+  penguin: {fileID: 21300000, guid: a1d313c18f16aba448c7200c8215cef9, type: 3}
+  penguin2: {fileID: 21300000, guid: 5a55510199c00944799e90e40345a790, type: 3}
+  crate: {fileID: 21300000, guid: d7425287929e00f498bb49c239b9efcb, type: 3}
+  shrimp: {fileID: 21300000, guid: 702db4a1f256d1a4f9f24da4694a0884, type: 3}
+  waves: {fileID: 21300000, guid: 1b58fed75232e46408c6818295c87c40, type: 3}

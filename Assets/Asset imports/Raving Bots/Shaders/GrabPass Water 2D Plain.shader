@@ -25,7 +25,7 @@ Shader "Water/GrabPass/Water 2D Plain"
 		ZWrite Off
 		Blend One OneMinusSrcAlpha
 		
-		GrabPass { }
+		// GrabPass removed: URP has no GrabPass, and with it the water drew nothing. Refraction is off; the water is a tinted, waving overlay.
 		
 		Pass 
 		{
@@ -34,7 +34,7 @@ Shader "Water/GrabPass/Water 2D Plain"
 			#pragma fragment PlainFrag
 			#pragma target 2.0
 			
-			#pragma multi_compile __ DISABLE_REFRACTION
+			#define DISABLE_REFRACTION 1
 			#include "Water2D.cginc"
 			
 		#if DISABLE_REFRACTION

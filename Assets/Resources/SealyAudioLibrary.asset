@@ -115,6 +115,32 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 8a58a867a9da2cd4d886d3730482223f, type: 3}
     - {fileID: 8300000, guid: 5594ac75f3f90ce43babd9637fcd94a9, type: 3}
     volume: 0.5
+  - name: impact_crate
+    clips:
+    - {fileID: 8300000, guid: 401d47955ab26264ca3fdc23966d1f6a, type: 3}
+    - {fileID: 8300000, guid: 3f3650405c7c04445aa0cdee3469026d, type: 3}
+    - {fileID: 8300000, guid: 0af6526b7c8a42644be8701d00b16b6f, type: 3}
+    - {fileID: 8300000, guid: 23514d35a63c4094383982f07ab53d05, type: 3}
+    volume: 0.8
+  - name: impact_enemy
+    clips:
+    - {fileID: 8300000, guid: a4be7ce821c09684fbbf4b5c4ae587a8, type: 3}
+    - {fileID: 8300000, guid: 03f25ec4d6a3e7748a5cd5f28641f9a9, type: 3}
+    - {fileID: 8300000, guid: d2bca8ed57d36f74da1269e5c60ba549, type: 3}
+    - {fileID: 8300000, guid: 4a6b3b6b6e9095a4fbd21d33eda7ff1d, type: 3}
+    volume: 0.7
+  - name: impact_armour
+    clips:
+    - {fileID: 8300000, guid: 8b58d404874a68e4f8c33ea881c7a458, type: 3}
+    - {fileID: 8300000, guid: 5d233090e1c66cb479167a21509ddb37, type: 3}
+    - {fileID: 8300000, guid: 9f5d0b89d2e43264abbba923c397d754, type: 3}
+    volume: 0.6
+  - name: impact_big
+    clips:
+    - {fileID: 8300000, guid: c01bbab8442e45146be860df82582360, type: 3}
+    - {fileID: 8300000, guid: 879e730a6ca97ae4898f59711107f5eb, type: 3}
+    - {fileID: 8300000, guid: 633ef7ed447959c4b9b34971d144ab6f, type: 3}
+    volume: 0.8
   music:
   - name: menu_theme
     clips:

@@ -387,6 +387,8 @@ public class Juice : MonoBehaviour
 
     public static void BallHitBySealy(BouncingBall ball)
     {
+        SealyHaptics.Tap(0.45f);
+        SquishySealy.Poke(-0.18f);
         if (instance != null)
         {
             Combo = Time.time - instance.lastHitTime < ComboWindow ? Combo + 1 : 1;
@@ -417,6 +419,8 @@ public class Juice : MonoBehaviour
             string word = combo < ComboWords.Length ? ComboWords[combo] : "UNSTOPPABLE!";
             Text(p + Vector3.up * 0.55f, "x" + combo + " " + word, Gold, 0.9f + 0.08f * Mathf.Min(combo, 6));
         }
+
+        Fx(config.fxBallHit, p, 0.8f * power);
 
         var juice = ball.GetComponent<BallJuice>();
         if (juice != null) juice.Hit(power);
@@ -473,6 +477,35 @@ public class Juice : MonoBehaviour
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
 
+    // ------------------------------------------------------------------ asset pack effects
+
+    /// <summary>Plays one of the asset pack particle effects in front of the game, then removes it.</summary>
+    public static void Fx(GameObject prefab, Vector3 position, float scale = 1f)
+    {
+        if (prefab == null || !Ready) return;
+        var go = Instantiate(prefab, new Vector3(position.x, position.y, -1f), prefab.transform.rotation);
+        go.transform.localScale = prefab.transform.localScale * config.fxScale * scale;
+        foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = ps.main;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            if (r != null) r.sortingOrder = 585 + r.sortingOrder;
+        }
+        // The packs' own camera shake and lights fight the game's shake and look odd in 2D.
+        foreach (var light in go.GetComponentsInChildren<Light>(true)) light.enabled = false;
+        foreach (var b in go.GetComponentsInChildren<MonoBehaviour>(true))
+            if (b.GetType().Name.Contains("CameraShake")) b.enabled = false;
+        // Real time, so a paused or slowed game (level intro, hit-stop) still clears them.
+        instance.StartCoroutine(RemoveAfter(go, 3f));
+    }
+
+    private static IEnumerator RemoveAfter(GameObject go, float seconds)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+        if (go != null) Destroy(go);
+    }
+
     public static void BallBounced(BouncingBall ball)
     {
         if (!Ready) return;
@@ -486,38 +519,49 @@ public class Juice : MonoBehaviour
 
     public static void CrateBroken(Vector3 position, float points)
     {
+        SealyHaptics.Tap(0.6f);
         GameAudio.Play("crate_break");
         if (!Ready) return;
         Burst(position, new BurstSettings { sprite = config.chip, count = 12, colourA = new Color(0.72f, 0.46f, 0.22f), colourB = new Color(0.93f, 0.72f, 0.42f), speedMin = 1.5f, speedMax = 4.5f, sizeMin = 0.10f, sizeMax = 0.22f, life = 0.6f, gravity = 1.4f, radius = 0.2f, spin = true });
         Burst(position, new BurstSettings { sprite = config.soft, count = 5, colourA = Color.white, colourB = new Color(1f, 0.95f, 0.8f), speedMin = 0.4f, speedMax = 1.2f, sizeMin = 0.3f, sizeMax = 0.55f, life = 0.3f });
         Shake(0.08f, 0.14f);
+        Fx(config.fxCrateBreak, position);
+        GameAudio.Play("impact_crate", 0.7f);
         if (points > 0f) Text(position + Vector3.up * 0.3f, "+" + (int)points, Gold);
     }
 
     public static void EnemyHit(EnemyManagerScript enemy, bool armour)
     {
+        SealyHaptics.Tap(enemy != null && enemy.IsBoss ? 0.9f : 0.7f, armour ? 0.9f : 0.6f);
         GameAudio.Play("enemy_hit");
         if (!Ready || enemy == null) return;
         Transform root = enemy.mainObject != null ? enemy.mainObject.transform : enemy.transform;
         Flash(root, armour ? new Color(0.55f, 0.8f, 1f) : HurtRed);
         Burst(enemy.transform.position, new BurstSettings { sprite = config.star, count = 7, colourA = Color.white, colourB = armour ? Ice : Gold, speedMin = 2f, speedMax = 4f, sizeMin = 0.12f, sizeMax = 0.24f, life = 0.3f, spin = true });
+        Fx(armour ? config.fxArmourHit : config.fxEnemyHit, enemy.transform.position, enemy.IsBoss ? 1.4f : 1f);
+        GameAudio.Play(armour ? "impact_armour" : "impact_enemy", 0.6f);
         Shake(0.07f, 0.12f);
     }
 
     public static void EnemyDefeated(Vector3 position, float points)
     {
+        SealyHaptics.Buzz(0.12f, 0.8f);
         GameAudio.Play("enemy_die");
         if (!Ready) return;
         Burst(position, new BurstSettings { sprite = config.star, count = 16, colourA = Gold, colourB = Color.white, speedMin = 2.5f, speedMax = 6f, sizeMin = 0.16f, sizeMax = 0.34f, life = 0.65f, gravity = 0.6f, radius = 0.2f, spin = true });
         Burst(position, new BurstSettings { sprite = config.soft, count = 8, colourA = Color.white, colourB = Ice, speedMin = 0.6f, speedMax = 1.8f, sizeMin = 0.4f, sizeMax = 0.8f, life = 0.4f });
         Shake(0.16f, 0.22f);
         HitStop(0.07f);
+        Fx(config.fxEnemyDefeated, position);
+        GameAudio.Play("impact_big", 0.7f);
         if (points > 0f) Text(position + Vector3.up * 0.4f, "+" + (int)points, Gold, 1.3f);
     }
 
     public static void PlayerHurt(Transform player, float amount)
     {
+        SealyHaptics.Buzz(0.2f, 1f);
         if (amount <= 0f) return;
+        SquishySealy.Poke(-0.3f);
         GameAudio.Play("hurt");
         if (!Ready || player == null) return;
         Flash(player, HurtRed, 0.22f);
@@ -528,8 +572,12 @@ public class Juice : MonoBehaviour
 
     public static void PlayerStunned()
     {
+        SealyHaptics.Buzz(0.15f, 0.7f);
+        SquishySealy.Poke(-0.25f);
         GameAudio.Play("stun", 0.8f);
         EventCount++;
+        PlayerManagerScript player = PlayerManagerScript.Instance;
+        if (player != null && Ready) Fx(config.fxStun, player.transform.position + Vector3.up * 0.6f, 0.8f);
     }
 
     /// <summary>A sea mine blew up: the same bang as a bomb.</summary>
@@ -549,25 +597,31 @@ public class Juice : MonoBehaviour
                 Burst(position, new BurstSettings { sprite = config.chip, count = 10, colourA = new Color(0.25f, 0.25f, 0.28f), colourB = new Color(0.5f, 0.5f, 0.55f), speedMin = 2f, speedMax = 6f, sizeMin = 0.08f, sizeMax = 0.16f, life = 0.6f, gravity = 1.2f, spin = true });
                 Shake(0.32f, 0.35f);
                 HitStop(0.06f);
+                Fx(config.fxBomb, position); SealyHaptics.Buzz(0.25f, 1f);
+                GameAudio.Play("impact_big", 0.8f);
                 break;
             case ItemDrop.ITEM_HEAL:
                 GameAudio.Play("heal");
                 Burst(position, new BurstSettings { sprite = config.star, count = 10, colourA = HealGreen, colourB = Color.white, speedMin = 0.8f, speedMax = 2.2f, sizeMin = 0.12f, sizeMax = 0.26f, life = 0.6f, gravity = -0.4f, upward = true, spin = true });
                 Text(position + Vector3.up * 0.4f, "+HP", HealGreen);
+                Fx(config.fxHeal, position);
                 break;
             case ItemDrop.ITEM_ENERGY:
                 GameAudio.Play("pickup");
                 Burst(position, new BurstSettings { sprite = config.star, count = 8, colourA = Gold, colourB = Color.white, speedMin = 1f, speedMax = 2.5f, sizeMin = 0.12f, sizeMax = 0.24f, life = 0.45f, spin = true });
                 Text(position + Vector3.up * 0.4f, "+ENERGY", Gold, 0.85f);
+                Fx(config.fxEnergy, position);
                 break;
             case ItemDrop.ITEM_FOOD:
                 GameAudio.Play("pickup");
                 Burst(position, new BurstSettings { sprite = config.star, count = 8, colourA = new Color(1f, 0.6f, 0.3f), colourB = Color.white, speedMin = 1f, speedMax = 2.5f, sizeMin = 0.12f, sizeMax = 0.24f, life = 0.45f, spin = true });
                 Text(position + Vector3.up * 0.4f, "+FOOD", new Color(1f, 0.7f, 0.4f), 0.85f);
+                Fx(config.fxFood, position);
                 break;
             case ItemDrop.ITEM_POINTS:
                 GameAudio.Play("coin");
                 Burst(position, new BurstSettings { sprite = config.star, count = 10, colourA = Gold, colourB = Color.white, speedMin = 1.5f, speedMax = 3.5f, sizeMin = 0.12f, sizeMax = 0.26f, life = 0.5f, spin = true });
+                Fx(config.fxPoints, position);
                 break;
             case ItemDrop.OBJECT_BUTTON:
                 GameAudio.Play("button_hit");
@@ -592,6 +646,7 @@ public class Juice : MonoBehaviour
         GameAudio.Play("jump", 0.8f);
         if (!Ready) return;
         Burst(position, new BurstSettings { sprite = config.dot, count = 14, colourA = Color.white, colourB = Ice, speedMin = 2f, speedMax = 5f, sizeMin = 0.08f, sizeMax = 0.18f, life = 0.6f, gravity = 1.6f, radius = 0.3f, upward = true });
+        Fx(config.fxSplash, position, 0.9f);
     }
 
     public static void WaterEnter(Vector3 position)
@@ -601,10 +656,14 @@ public class Juice : MonoBehaviour
         if (!Ready) return;
         Burst(position, new BurstSettings { sprite = config.dot, count = 10, colourA = Color.white, colourB = Ice, speedMin = 1.5f, speedMax = 3.5f, sizeMin = 0.08f, sizeMax = 0.16f, life = 0.5f, gravity = 1.6f, radius = 0.3f, upward = true });
         Burst(position + Vector3.down * 0.3f, new BurstSettings { sprite = config.bubble, count = 8, colourA = Color.white, colourB = Ice, speedMin = 0.3f, speedMax = 1f, sizeMin = 0.1f, sizeMax = 0.24f, life = 1.1f, gravity = -0.25f, radius = 0.35f });
+        Fx(config.fxSplash, position);
+        Fx(config.fxRipple, position, 0.8f);
     }
 
     public static void LevelWon()
     {
+        SealyHaptics.Buzz(0.3f, 0.7f);
+        SquishySealy.Poke(0.3f);
         GameAudio.DuckMusic(2.2f);
         GameAudio.Play("win", 1f, 0f);
         EventCount++;
@@ -613,6 +672,7 @@ public class Juice : MonoBehaviour
 
     public static void LevelLost()
     {
+        SealyHaptics.Buzz(0.4f, 1f);
         GameAudio.DuckMusic(2.0f);
         GameAudio.Play("lose", 1f, 0f);
         EventCount++;

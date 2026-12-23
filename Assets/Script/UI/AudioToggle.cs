@@ -8,7 +8,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class AudioToggle : MonoBehaviour
 {
-    public enum Kind { Music, Sound }
+    public enum Kind { Music, Sound, Vibration }
 
     public Kind kind;
     public Image background;
@@ -31,13 +31,14 @@ public class AudioToggle : MonoBehaviour
 
     private bool IsOn
     {
-        get { return kind == Kind.Music ? GameAudio.MusicOn : GameAudio.SoundOn; }
+        get { return kind == Kind.Music ? GameAudio.MusicOn : kind == Kind.Sound ? GameAudio.SoundOn : SealyHaptics.Enabled; }
     }
 
     private void Toggle()
     {
         if (kind == Kind.Music) GameAudio.MusicOn = !GameAudio.MusicOn;
-        else GameAudio.SoundOn = !GameAudio.SoundOn;
+        else if (kind == Kind.Sound) GameAudio.SoundOn = !GameAudio.SoundOn;
+        else SealyHaptics.Enabled = !SealyHaptics.Enabled;
         Refresh();
     }
 

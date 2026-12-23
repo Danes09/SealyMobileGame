@@ -115,6 +115,8 @@ public class FallingCrate : SpawnableItem
 
         if (item != null)
         {
+            // Dropped items do not stay forever: bombs vanish sooner, the rest blink out after 10 seconds.
+            TimedItem.Add(item, tempNumber <= bombChance ? 7f : 10f);
             // Adjust the size of the item that dropped from the crate.
             item.transform.localScale = new Vector3(item.transform.localScale.x * itemScale.x, item.transform.localScale.y * itemScale.y, 1.0f);
         }

@@ -194,6 +194,8 @@ public class EnemyManagerScript : MonoBehaviour
 
         Debug.Log("UPDATE: Enemy took damage.");
         if (enemyHealth > 0) Juice.EnemyHit(this, hitArmour);
+        // Bosses drop a heart when hit, so a long fight can be survived.
+        if ((isMiniBoss || isPolarBear) && enemyHealth > 0) HealPickup.Drop(transform.position);
         CheckDeathStatus();
     }
 }

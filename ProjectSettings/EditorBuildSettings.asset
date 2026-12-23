@@ -12,12 +12,6 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenuScene.unity
     guid: 9839eaf42ada7384e9577242d4fb8b9e
   - enabled: 1
-    path: Assets/Scenes/LevelScene.unity
-    guid: c31248a411eff374aa4d03e5dca889b2
-  - enabled: 0
-    path: Assets/Scenes/TestLevel.unity
-    guid: 2cda990e2423bbf4892e6590ba056729
-  - enabled: 1
     path: Assets/Scenes/GameLevel_C01_L01.unity
     guid: 510577d0f5e521943b1820f38b6b1520
   - enabled: 1
@@ -31,34 +25,34 @@ EditorBuildSettings:
     guid: caf7355b96d6bb6408c6fa32aeb6a0f3
   - enabled: 1
     path: Assets/Scenes/GameLevel_C01_L05.unity
-    guid: 3305704ac02c8ec47927e718af85ec1f
-  - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L06.unity
-    guid: f4a04d2e414498b4a950dc4d452bde21
-  - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L07.unity
-    guid: 8600ae85136897b45ac0ef49f76e9644
-  - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L08.unity
-    guid: 806d79ef1b0cb1848a464e032216fc73
-  - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L09.unity
-    guid: 919ebec2c278e2547bb8cde9b4913788
-  - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L10.unity
-    guid: 4994c8422785e184fbe6998bae28eca4
-  - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L11.unity
-    guid: 354fc9025b1eeb743b523f79f8a7f63e
-  - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L12.unity
     guid: d3fc8b971b08d8a4da5e4b905a996a33
   - enabled: 1
-    path: Assets/Scenes/GameLevel_C01_L13.unity
+    path: Assets/Scenes/GameLevel_C01_L06.unity
+    guid: 806d79ef1b0cb1848a464e032216fc73
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L07.unity
+    guid: 1a74986ea63d4704894c07e0abb16173
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L08.unity
+    guid: 3305704ac02c8ec47927e718af85ec1f
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L09.unity
+    guid: f4a04d2e414498b4a950dc4d452bde21
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L10.unity
+    guid: 8600ae85136897b45ac0ef49f76e9644
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L11.unity
+    guid: 919ebec2c278e2547bb8cde9b4913788
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L12.unity
     guid: 397768610a47dad4ea843af7a9c25796
   - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L13.unity
+    guid: 4994c8422785e184fbe6998bae28eca4
+  - enabled: 1
     path: Assets/Scenes/GameLevel_C01_L14.unity
-    guid: 1a74986ea63d4704894c07e0abb16173
+    guid: 354fc9025b1eeb743b523f79f8a7f63e
   - enabled: 1
     path: Assets/Scenes/GameLevel_C01_L15.unity
     guid: b58b24d8eaa4fbf45b5b257805fb4ede
@@ -66,10 +60,120 @@ EditorBuildSettings:
     path: Assets/Scenes/GameLevel_C01_L16.unity
     guid: 838846bf372549b4ca67b6ec4afbc6d1
   - enabled: 1
+    path: Assets/Scenes/LevelScene.unity
+    guid: c31248a411eff374aa4d03e5dca889b2
+  - enabled: 0
+    path: Assets/Scenes/TestLevel.unity
+    guid: 2cda990e2423bbf4892e6590ba056729
+  - enabled: 1
     path: Assets/Mus/test.unity
     guid: 6504191c9bc05c343997986e3014b3d1
   - enabled: 1
     path: Assets/Scenes/Infinite Level.unity
     guid: b87b027e5b1ab1e4e99fc6236b8c701b
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L17.unity
+    guid: 12646c264af245f7950c2da90f36cf0c
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L18.unity
+    guid: 8b9301d056c845aebd73628c068edeb3
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L19.unity
+    guid: 052464e33cf24b28928ee182c7a46a87
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L20.unity
+    guid: bd1c4680c01f485bb692421357eac2ab
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L21.unity
+    guid: f9d3194471364849a892130ff0d9d530
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L22.unity
+    guid: dd29105188964bbdaf422c09368b7bf0
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L23.unity
+    guid: 415f5be8ffaa4275a24a98afcf604b75
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L24.unity
+    guid: 602e125026964b7180d723c338327930
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L25.unity
+    guid: 6b0a789e6c4041cabd7cbb6887e21284
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L26.unity
+    guid: 95f7d40de2924166af3fa5b92ce87949
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L27.unity
+    guid: 0a6b17e238f046049fe15204ce2aa0c4
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L28.unity
+    guid: ec343bfccf4942388ada7d5ba01d942c
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L29.unity
+    guid: d1ff6fd7fd994f5eaa08db803720766a
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L30.unity
+    guid: c0829e86d76f4dc9aba91386d22c71a9
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L31.unity
+    guid: 320f2962bcca46faa5c80c5a0f6ef4a6
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L32.unity
+    guid: 2e266f00b5c8408da8138184c824aa7c
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L33.unity
+    guid: 3ce6f2ec520e42ea9797327033a516e9
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L34.unity
+    guid: e94cc9c984fb4c1ebba278444859fc50
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L35.unity
+    guid: 04fb54deb60143b0a9a7ec3617765e67
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L36.unity
+    guid: b0b6ded7038c4a1889487756aeeda768
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L37.unity
+    guid: 0cdcc8967bd64e3db3918b994e9b7ced
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L38.unity
+    guid: f3e3c76fd8154d7884dd931ae9a829c5
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L39.unity
+    guid: e6ba05c8dfb74b66b80437fd20acc098
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L40.unity
+    guid: a3256d78b72a49698130e459d6e65763
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L41.unity
+    guid: 9fe75fb7a27343358bed543aa730e958
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L42.unity
+    guid: a43b2958a01645468c429b9a73a88a86
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L43.unity
+    guid: 0c7a5e6a4ae543f98779e8cc7e16f229
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L44.unity
+    guid: 898f712355874b92bbf643bbb1b7a2ab
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L45.unity
+    guid: a99b3878f24840b9adb59f21f2f7f2da
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L46.unity
+    guid: a775c3d4165e4fddae4f3bd8b846ebcd
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L47.unity
+    guid: 3900ebf76b0147da92ee7c829cc4976b
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L48.unity
+    guid: 88fb94e8804340dabec07322f955fffc
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L49.unity
+    guid: 63149ef1302149a5a6a55de63c4dd36f
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_C01_L50.unity
+    guid: c2dd021b69184af389c6cdfd27b83e2c
+  - enabled: 1
+    path: Assets/Scenes/GameLevel_Survival.unity
+    guid: db09b66213da4739aea1b83aa7e60acd
   m_configObjects: {}
-  m_UseUCBPForAssetBundles: 0

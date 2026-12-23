@@ -79,6 +79,7 @@ public class GameUIManagerScript : MonoBehaviour
 
         UpdateGameEndPointsUI();
         gameOverPanel.SetActive(true);
+        SurvivalMode.Lost();
         Juice.LevelLost();
     }
     public void DisplayWinUI()

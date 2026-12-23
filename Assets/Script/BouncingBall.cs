@@ -315,6 +315,7 @@ public class BouncingBall : MonoBehaviour
 		StopSealShovingBall();
 		if (GetComponent<BallAimGuide>() == null) gameObject.AddComponent<BallAimGuide>();
 		if (GetComponent<BallLandingMarker>() == null) gameObject.AddComponent<BallLandingMarker>();
+		if (GetComponent<BallSkin>() == null) gameObject.AddComponent<BallSkin>();
 	}
 
 	//! Sealy weighs 10000 times more than the ball and is moved by code, not by physics. When Sealy landed on the ball,

@@ -30,10 +30,11 @@ public class ShopScript : MonoBehaviour
         Refresh();
     }
 
+    // The menu's shop button opens the new code-built shop (skins, trails, coins, boosts).
     public void OpenShop()
     {
-        shopUI.SetActive(true);
-        Refresh();
+        if (shopUI != null) shopUI.SetActive(false);
+        SealyShop.Open();
     }
 
     public void CloseShop()

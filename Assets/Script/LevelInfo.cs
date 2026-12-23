@@ -1,35 +1,70 @@
 /// <summary>
-/// The name of each level, shown on the banner when the level starts.
+/// The name of each level, shown on the banner when the level starts and on the world map.
 /// Add a line here when a new level scene (GameLevel_C01_LNN) is added.
-/// Levels 1-3 teach swimming and leaping with stars, 4-11 ramp up to the first bosses, 12-16 are the harder "dusk" set.
+/// Levels are grouped by place (see LevelAreas): the pond 1-4, outside the house 5-7, the aquarium 8-13, Antarctica 14-16.
 /// </summary>
 public static class LevelInfo
 {
     private static readonly string[] Titles =
     {
         "",                    // no level 0
-        "FIRST LEAP",          // 1  touch stars: swim, then leap
-        "STAR TRAIL",          // 2  a zig-zag of stars under and over the water
-        "MOVING STARS",        // 3  stars that slide side to side
-        "CRATE BREAKER",       // 4  hit falling crates
-        "FIRST PENGUIN",       // 5  one penguin, then two
-        "PENGUIN PAIR",        // 6  two penguins, then two with armour
-        "FEED TUF",            // 7  hit penguins for food, feed Tuf
-        "POP THE BALLOONS",    // 8  free Secelia from the balloon cage
-        "PENGUIN SQUAD",       // 9  four penguins, then two tough ones
-        "SPEAR CAPTAIN",       // 10 first boss
-        "POLAR BEAR",          // 11 big boss
-        "CRATE STORM",         // 12
-        "HUNGRY TUF",          // 13
-        "BALLOON CHASE",       // 14
-        "CAPTAIN'S REVENGE",   // 15
-        "POLAR KING",          // 16 last level
+        "FIRST LEAP",          // 1  pond: touch stars, swim then leap
+        "STAR TRAIL",          // 2  pond: a zig-zag of stars under and over the water
+        "MOVING STARS",        // 3  pond: stars that slide side to side
+        "CRATE BREAKER",       // 4  pond: hit falling crates
+        "CRATE STORM",         // 5  outside the house
+        "POP THE BALLOONS",    // 6  outside the house: free Secelia from the balloon cage
+        "BALLOON CHASE",       // 7  outside the house
+        "FIRST PENGUIN",       // 8  aquarium: one penguin, then two
+        "PENGUIN PAIR",        // 9  aquarium: two penguins, then two with armour
+        "FEED TUF",            // 10 aquarium: hit penguins for food, feed Tuf
+        "PENGUIN SQUAD",       // 11 aquarium: four penguins, then two tough ones
+        "HUNGRY TUF",          // 12 aquarium
+        "SPEAR CAPTAIN",       // 13 aquarium boss
+        "POLAR BEAR",          // 14 Antarctica boss
+        "CAPTAIN'S REVENGE",   // 15 Antarctica boss
+        "POLAR KING",          // 16 Antarctica's last level
+        // Levels 17-50 are copies of levels 1-16 (base level in brackets), made harder by LevelRecipes.
+        "SANDY STARS",         // 17 beach (3)
+        "BEACH CRATES",        // 18 beach (4)
+        "MINE SWEEPER",        // 19 beach (5)
+        "BEACH PATROL",        // 20 beach (8)
+        "SURF PENGUINS",       // 21 beach (9)
+        "BEACH BALLOONS",      // 22 beach (6)
+        "TIDE SQUAD",          // 23 beach (11)
+        "CAPTAIN ON THE SAND", // 24 beach boss (13)
+        "TOY STARS",           // 25 toy town (2)
+        "TOY BOX STORM",       // 26 toy town (5)
+        "BALLOON PARADE",      // 27 toy town (7)
+        "TIN PENGUINS",        // 28 toy town (9)
+        "TUF'S TOY PARTY",     // 29 toy town (10)
+        "TOY SOLDIERS",        // 30 toy town (11)
+        "HUNGRY AGAIN",        // 31 toy town (12)
+        "BIG BEAR PARADE",     // 32 toy town boss (14)
+        "DEEP CRATES",         // 33 deep sea (4)
+        "BUBBLE CAGE",         // 34 deep sea (6)
+        "DEEP PATROL",         // 35 deep sea (8)
+        "JELLY BALLOONS",      // 36 deep sea (7)
+        "DEEP FEAST",          // 37 deep sea (10)
+        "ANGLER SQUAD",        // 38 deep sea (11)
+        "STARVING TUF",        // 39 deep sea (12)
+        "MINE FIELD",          // 40 deep sea (5)
+        "SUNKEN CAPTAIN",      // 41 deep sea boss (15)
+        "SNOW PATROL",         // 42 north pole (9)
+        "ICE BALLOONS",        // 43 north pole (6)
+        "BLIZZARD CHASE",      // 44 north pole (7)
+        "FROST SQUAD",         // 45 north pole (11)
+        "FROZEN FEAST",        // 46 north pole (12)
+        "ICE CAPTAIN",         // 47 north pole boss (13)
+        "GREAT BEAR",          // 48 north pole boss (14)
+        "CAPTAIN'S LAST STAND",// 49 north pole boss (15)
+        "KING OF THE POLE",    // 50 final boss (16)
     };
 
-    /// <summary>Boss levels get a BOSS tag on their level button.</summary>
+    /// <summary>Boss levels get a BOSS tag on the map.</summary>
     public static bool IsBoss(int level)
     {
-        return level == 10 || level == 11 || level == 15 || level == 16;
+        return (level >= 13 && level <= 16) || level == 24 || level == 32 || level == 41 || level >= 47;
     }
 
     public static int Count { get { return Titles.Length - 1; } }
