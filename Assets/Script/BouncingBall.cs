@@ -149,20 +149,61 @@ public class BouncingBall : MonoBehaviour
 		passSealCollider = null;
 	}
 
+	public const float HitCooldown = 0.6f;
+	private readonly System.Collections.Generic.Dictionary<EnemyManagerScript, float> lastEnemyHit = new System.Collections.Generic.Dictionary<EnemyManagerScript, float>();
+	private int recentEnemyHits;
+	private float recentSince;
+
+	//! Many enemy hits in a short time means the ball is bouncing around up among the enemies:
+	//! send it straight back down toward Sealy.
+	private void SendDownIfTrappedUp()
+	{
+		if (Time.time - recentSince > 1.5f) { recentSince = Time.time; recentEnemyHits = 0; return; }
+		if (recentEnemyHits < 4) return;
+		recentEnemyHits = 0;
+		recentSince = Time.time;
+		var seal = PlayerManagerScript.Instance;
+		Vector2 target = seal != null ? (Vector2)seal.transform.position : rb2d.position + Vector2.down * 5f;
+		Vector2 dir = (target - rb2d.position).normalized;
+		if (dir.y > -0.5f) dir = new Vector2(dir.x, -0.5f).normalized;
+		rb2d.linearVelocity = dir * initialMoveSpeed * 0.8f;
+		UnstickCount++;
+	}
+
 	public void CollidedWithDamageable(Collision2D collision)
 	{
 		Bounce(collision.contacts[0].normal);
 
 		if (collision.gameObject.tag == "Enemy")
 		{
-			// Damage the enemy if hits enemy. Enemy layer is Damagable.
-			collision.gameObject.GetComponent<EnemyManagerScript>().EnemyIsHit(1);
+			// Damage the enemy, but each enemy only once every HitCooldown seconds: a ball caught between
+			// enemies used to hit them again and again (endless combo, stuck at the top).
+			var enemy = collision.gameObject.GetComponent<EnemyManagerScript>();
+			float last;
+			bool fresh = enemy != null && (!lastEnemyHit.TryGetValue(enemy, out last) || Time.time - last >= HitCooldown);
+			if (fresh)
+			{
+				lastEnemyHit[enemy] = Time.time;
+				enemy.EnemyIsHit(PowerUps.BallDamage);
+				recentEnemyHits++;
+			}
 
-			// Bounce off the enemy like a mirror at a steady, softer speed, so it comes back toward Sealy.
-			// It used to get a tiny 0.5 push and just drop.
-			Vector2 rebound = Vector2.Reflect(lastVelocity.normalized, collision.contacts[0].normal);
-			if (rebound.sqrMagnitude < 0.01f) rebound = ((Vector2)this.transform.position - (Vector2)collision.transform.position).normalized;
-			if (rebound.y < 0.2f) rebound = new Vector2(rebound.x, 0.2f);
+			// After an enemy the ball always heads back DOWN toward Sealy (it used to be forced upward,
+			// so under a boss it kept flying back into it).
+			Vector2 away = (Vector2)transform.position - (Vector2)collision.collider.bounds.center;
+			Vector2 rebound;
+			if (transform.position.y > collision.collider.bounds.center.y)
+			{
+				// On top of the enemy: roll off the side it is on, then down.
+				float side = Mathf.Abs(away.x) > 0.05f ? Mathf.Sign(away.x) : (Random.value < 0.5f ? -1f : 1f);
+				rebound = new Vector2(side * 0.8f, -0.6f);
+			}
+			else
+			{
+				rebound = Vector2.Reflect(lastVelocity.normalized, collision.contacts[0].normal);
+				if (rebound.sqrMagnitude < 0.01f) rebound = away.normalized;
+				if (rebound.y > -0.45f) rebound = new Vector2(rebound.x, -0.45f);
+			}
 			rb2d.linearVelocity = rebound.normalized * initialMoveSpeed * enemyRebound;
             damageCollider.enabled = true;
 
@@ -269,6 +310,18 @@ public class BouncingBall : MonoBehaviour
 			return;
 
 		stillTime = 0f;
+		// Resting on a ledge: roll off its nearest edge (pushing down only bounced it back up onto it).
+		int n = rb2d.GetContacts(contactsBuffer);
+		for (int i = 0; i < n; i++)
+		{
+			var c = contactsBuffer[i].collider;
+			if (c == null || c.bounds.center.y > rb2d.position.y) continue;
+			float toLeft = rb2d.position.x - c.bounds.min.x, toRight = c.bounds.max.x - rb2d.position.x;
+			float edge = toLeft < toRight ? -1f : 1f;
+			rb2d.linearVelocity = new Vector2(edge * 0.95f, 0.3f).normalized * initialMoveSpeed * 0.5f;
+			UnstickCount++;
+			return;
+		}
 		Rect area;
 		float centre = PlayArea.TryGet(out area) ? area.center.x : 0f;
 		float side = Mathf.Abs(rb2d.position.x - centre) > 0.3f ? -Mathf.Sign(rb2d.position.x - centre) : 0f;
@@ -349,6 +402,29 @@ public class BouncingBall : MonoBehaviour
 		lastVelocity = rb2d.linearVelocity;
 		KeepInPlayArea();
 		UnstickIfResting();
+		SendDownIfTrappedUp();
+		RollOffEnemyHead();
+	}
+
+	//! A ball sitting on top of an enemy (it can't hit it again yet) rolls off the side and drops.
+	private readonly ContactPoint2D[] contactsBuffer = new ContactPoint2D[8];
+	private float onEnemyTime;
+	private void RollOffEnemyHead()
+	{
+		int n = rb2d.GetContacts(contactsBuffer);
+		Collider2D under = null;
+		for (int i = 0; i < n; i++)
+		{
+			var c = contactsBuffer[i].collider;
+			if (c != null && c.CompareTag("Enemy") && rb2d.position.y > c.bounds.center.y) { under = c; break; }
+		}
+		if (under == null || rb2d.linearVelocity.y < -2f) { onEnemyTime = 0f; return; }
+		onEnemyTime += Time.fixedDeltaTime;
+		if (onEnemyTime < 0.3f) return;
+		onEnemyTime = 0f;
+		float side = rb2d.position.x >= under.bounds.center.x ? 1f : -1f;
+		rb2d.linearVelocity = new Vector2(side * 0.8f, -0.6f).normalized * initialMoveSpeed * 0.6f;
+		UnstickCount++;
 	}
 
 	//! Safety net: the ball should never be under the water surface. If anything pushes it there, pop it back out.

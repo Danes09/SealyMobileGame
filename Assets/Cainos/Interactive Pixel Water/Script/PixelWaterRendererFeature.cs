@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
-using static UnityEngine.Rendering.VirtualTexturing.Debugging;
+// (removed: unused, breaks the Android build) using static UnityEngine.Rendering.VirtualTexturing.Debugging;
 
 namespace Cainos.InteractablePixelWater
 {

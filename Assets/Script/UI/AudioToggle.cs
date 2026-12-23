@@ -8,7 +8,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class AudioToggle : MonoBehaviour
 {
-    public enum Kind { Music, Sound, Vibration }
+    public enum Kind { Music, Sound, Vibration, Christmas }
 
     public Kind kind;
     public Image background;
@@ -31,13 +31,20 @@ public class AudioToggle : MonoBehaviour
 
     private bool IsOn
     {
-        get { return kind == Kind.Music ? GameAudio.MusicOn : kind == Kind.Sound ? GameAudio.SoundOn : SealyHaptics.Enabled; }
+        get { return kind == Kind.Music ? GameAudio.MusicOn : kind == Kind.Sound ? GameAudio.SoundOn : kind == Kind.Christmas ? SeasonEvent.Enabled : SealyHaptics.Enabled; }
     }
 
     private void Toggle()
     {
         if (kind == Kind.Music) GameAudio.MusicOn = !GameAudio.MusicOn;
         else if (kind == Kind.Sound) GameAudio.SoundOn = !GameAudio.SoundOn;
+        else if (kind == Kind.Christmas)
+        {
+            // Turning the Christmas look on or off reloads the screen so snow, lights and music change at once.
+            SeasonEvent.Enabled = !SeasonEvent.Enabled;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            return;
+        }
         else SealyHaptics.Enabled = !SealyHaptics.Enabled;
         Refresh();
     }

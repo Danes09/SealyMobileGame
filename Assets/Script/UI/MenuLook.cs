@@ -113,6 +113,16 @@ public static class MenuLook
 
         SeasonEvent.DecorateMenu(world, home.transform);
         SurvivalButton(home.transform);
+        SeasonEvent.AddSettingsRow();
+
+        // ARMOURY opens the power-up shop (replaces the old empty panel).
+        var armouryButton = home.transform.Find("Armoury");
+        var ab = armouryButton != null ? armouryButton.GetComponent<UnityEngine.UI.Button>() : null;
+        if (ab != null)
+        {
+            ab.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+            ab.onClick.AddListener(ArmouryScreen.Open);
+        }
     }
 
     private static RectTransform Stretch(RectTransform rt, Transform parent)
@@ -123,13 +133,19 @@ public static class MenuLook
         return rt;
     }
 
-    /// <summary>A SURVIVAL button one step under ARMOURY (same size). Opens after level 4.</summary>
+    /// <summary>A SURVIVAL button right under PLAY (same size and font as SHOP); SHOP and ARMOURY move
+    /// one step down. Opens after level 4.</summary>
     private static void SurvivalButton(Transform home)
     {
         var shop = home.Find("Shop") as RectTransform;
         var armoury = home.Find("Armoury") as RectTransform;
         if (shop == null || armoury == null || home.Find("Survival") != null) return;
-        Vector2 at = armoury.anchoredPosition + (armoury.anchoredPosition - shop.anchoredPosition);
+        Vector2 step = armoury.anchoredPosition - shop.anchoredPosition;
+        Vector2 at = shop.anchoredPosition;                       // PLAY, SURVIVAL, SHOP, ARMOURY
+        shop.anchoredPosition += step;
+        armoury.anchoredPosition += step;
+        var shopLabel = shop.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+        float fontSize = shopLabel != null ? shopLabel.fontSize : 44f;
         UnityEngine.UI.Button button = null;
         button = SealyUI.Button(home, "SURVIVAL", at, armoury.sizeDelta, new Color(0.6f, 0.4f, 0.9f), () =>
         {
@@ -137,8 +153,19 @@ public static class MenuLook
             var label = button.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             if (label != null) label.text = "FINISH LEVEL " + SurvivalMode.UnlockAfterLevel;
             GameAudio.Play("ui_back", 0.9f, 0f);
-        }, 44f);
+        }, fontSize);
         button.name = "Survival";
+        var survivalLabel = button.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+        if (survivalLabel != null && shopLabel != null)
+        {
+            survivalLabel.enableAutoSizing = shopLabel.enableAutoSizing;
+            survivalLabel.fontSizeMin = shopLabel.fontSizeMin;
+            survivalLabel.fontSizeMax = shopLabel.fontSizeMax;
+            survivalLabel.fontSize = shopLabel.fontSize;
+            survivalLabel.font = shopLabel.font;
+            survivalLabel.fontSharedMaterial = shopLabel.fontSharedMaterial;
+            survivalLabel.characterSpacing = shopLabel.characterSpacing;
+        }
         var rt = (RectTransform)button.transform;
         rt.anchorMin = armoury.anchorMin; rt.anchorMax = armoury.anchorMax; rt.pivot = armoury.pivot;
         rt.anchoredPosition = at;

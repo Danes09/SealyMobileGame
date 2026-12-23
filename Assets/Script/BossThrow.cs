@@ -23,6 +23,7 @@ public class TimedItem : MonoBehaviour
         var t = go.GetComponent<TimedItem>();
         if (t == null) t = go.AddComponent<TimedItem>();
         t.lifetime = lifetime;
+        t.blinkFor = Mathf.Min(2f, lifetime * 0.4f);
     }
 
     private void Start()
@@ -61,6 +62,7 @@ public static class BossThrow
         Vector2 dir = ((Vector2)(PlayerManagerScript.Instance.transform.position - boss.position)).normalized;
         if (dir == Vector2.zero) dir = Vector2.down;
 
+        BossLife.WindUp(boss, WarnTime);
         var go = new GameObject("ThrowWarning");
         var line = go.AddComponent<LineRenderer>();
         if (lineMaterial == null)
@@ -89,7 +91,7 @@ public static class BossThrow
             yield return null;
         }
         Object.Destroy(go);
-        if (boss != null) throwIt(dir);
+        if (boss != null) { BossLife.Lunge(boss); throwIt(dir); }
     }
 
     /// <summary>Spawns a projectile flying along dir, smaller than before, and fixes the grey cannonball look.</summary>
@@ -105,6 +107,8 @@ public static class BossThrow
             sr.sprite = CannonballFor(sr.sprite);
             sr.color = Color.white;
         }
+        ItemSize.Fit(p, 0.8f);
+        if (prefab.name.Contains("Bomb")) TimedItem.Add(p, 3f);
         var proj = p.GetComponent<ProjectileScript>();
         if (proj != null) proj.SetupProjectile(life, speed, damage);
         return p;
@@ -190,5 +194,25 @@ public class HealPickup : MonoBehaviour
         PlayerManagerScript.Instance.HealFromItem();
         Juice.ItemCollected(ItemDrop.ITEM_HEAL, transform.position);
         Destroy(gameObject);
+    }
+}
+
+/// <summary>Keeps pickups, crates and thrown things at a sensible size next to Sealy.</summary>
+public static class ItemSize
+{
+    /// <summary>Shrinks the object (never grows it) so its picture is at most `max` world units across.</summary>
+    public static void Fit(GameObject go, float max)
+    {
+        if (go == null) return;
+        bool any = false;
+        var b = new Bounds(go.transform.position, Vector3.zero);
+        foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (sr.sprite == null) continue;
+            if (!any) { b = sr.bounds; any = true; } else b.Encapsulate(sr.bounds);
+        }
+        if (!any) return;
+        float size = Mathf.Max(b.size.x, b.size.y);
+        if (size > max) go.transform.localScale *= max / size;
     }
 }

@@ -54,6 +54,8 @@ public class WorldMap : MonoBehaviour
     private float toastTime;
     private RectTransform current;
     private GameObject popup;
+    // Banners and level names are moved on top of the path stones and bubbles once the map is built.
+    private readonly List<Transform> onTop = new List<Transform>();
 
     public static bool IsOpen { get { return open != null; } }
 
@@ -122,7 +124,7 @@ public class WorldMap : MonoBehaviour
             Decorate(band, area, area.style, Mathf.Min(top, height) - bottom);
             Life(band, area.style, Mathf.Min(top, height) - bottom);
             if (i > 0) Ledge(content, area, bottom);
-            Piece(content, new Vector2(10f, bottom + 100f - 24f), new Vector2(770f, 134f), new Color(0f, 0f, 0f, 0.22f), false);
+            onTop.Add(Piece(content, new Vector2(10f, bottom + 100f - 24f), new Vector2(770f, 134f), new Color(0f, 0f, 0f, 0.22f), false).transform);
             var banner = SealyUI.Box(content, "Banner", new Vector2(0f, bottom + 100f), new Vector2(760f, 130f), area.ground);
             Bottom(banner.rectTransform, bottom + 100f);
             var bannerSprite = SealyUITheme.Current != null ? SealyUITheme.Current.ButtonFor(BannerColours[Mathf.Min(i, BannerColours.Length - 1)]) : null;
@@ -135,6 +137,7 @@ public class WorldMap : MonoBehaviour
             }
             SealyUI.Label(banner.transform, area.name, new Vector2(0f, 16f), 60f, Color.white, 740f);
             SealyUI.Label(banner.transform, area.subtitle.ToUpper(), new Vector2(0f, -38f), 32f, Color.white, 740f);
+            onTop.Add(banner.transform);
         }
 
         // Dotted path between the bubbles.
@@ -150,6 +153,9 @@ public class WorldMap : MonoBehaviour
         int highest = LevelProgress.HighestUnlocked;
         for (int level = 1; level <= LevelInfo.Count; level++)
             if (positions.ContainsKey(level)) Node(level, positions[level], highest);
+        var layer = SealyUI.Rect(content, "OnTop", Vector2.zero, Vector2.zero);
+        layer.anchorMin = Vector2.zero; layer.anchorMax = Vector2.one; layer.sizeDelta = Vector2.zero;
+        foreach (var o in onTop) if (o != null) o.SetParent(layer, true);
 
         // Top bar.
         // Top: a soft fade instead of a hard black bar, so the map shows through. Stuck to the top edge on any screen.
@@ -414,8 +420,17 @@ public class WorldMap : MonoBehaviour
         var rt = (RectTransform)b.transform;
         Bottom(rt, at);
         if (lockPic) SealyUI.Icon(rt, theme.lockIcon, new Vector2(0f, 4f), 80f);
-        if (boss) SealyUI.Label(rt, "BOSS", new Vector2(0f, -95f), 30f, new Color(1f, 0.86f, 0.3f), 200f);
-        SealyUI.Label(rt, LevelInfo.TitleOf(level), new Vector2(at.x > 0 ? -250f : 250f, 0f), 38f, Color.white, 320f);
+        if (boss)
+        {
+            var tag = SealyUI.Box(rt, "BossTag", new Vector2(0f, -98f), new Vector2(110f, 46f), new Color(0.75f, 0.12f, 0.15f, 0.95f));
+            SealyUI.Label(tag.transform, "BOSS", Vector2.zero, 28f, new Color(1f, 0.9f, 0.4f), 110f);
+            onTop.Add(tag.transform);
+        }
+        // Level name on a dark pill so it reads on light snow and ice too.
+        var title = LevelInfo.TitleOf(level);
+        var pill = SealyUI.Box(rt, "TitlePill", new Vector2(at.x > 0 ? -250f : 250f, 0f), new Vector2(Mathf.Min(320f, 40f + title.Length * 19f), title.Length > 15 ? 96f : 58f), new Color(0.04f, 0.12f, 0.3f, 0.6f));
+        SealyUI.Label(pill.transform, title, Vector2.zero, 34f, Color.white, 300f);
+        onTop.Add(pill.transform);
         if (isCurrent)
         {
             current = rt;

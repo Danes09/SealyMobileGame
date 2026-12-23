@@ -151,6 +151,9 @@ public class BossBar : MonoBehaviour
 
     private void Update()
     {
+        // Hidden while the game is paused or over, so it never shows on top of the pause card.
+        var cv = GetComponent<Canvas>();
+        if (cv != null) cv.enabled = Time.timeScale > 0f;
         float dt = Time.unscaledDeltaTime;
         FindBoss(dt);
 
@@ -226,7 +229,7 @@ public class BossBar : MonoBehaviour
         return v.x > -0.1f && v.x < 1.1f && v.y > -0.05f && v.y < 1.05f;
     }
 
-    private static string NameOf(EnemyManagerScript e)
+    public static string NameOf(EnemyManagerScript e)
     {
         int level = LevelProgress.CurrentLevelNumber();
         if (e.isPolarBear) return level == 14 || level == 32 ? "POLAR BEAR" : level == 48 ? "GREAT BEAR" : "POLAR KING";

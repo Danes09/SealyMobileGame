@@ -26,7 +26,9 @@ public class BallJuice : MonoBehaviour
 
         float width = sprite != null ? Mathf.Min(sprite.bounds.size.x, sprite.bounds.size.y) * 0.7f : 0.3f;
 
-        trail = gameObject.AddComponent<TrailRenderer>();
+        // A copied ball (MULTI-BALL) already has the trail.
+        trail = GetComponent<TrailRenderer>();
+        if (trail == null) trail = gameObject.AddComponent<TrailRenderer>();
         trail.time = 0.22f;
         trail.startWidth = width;
         trail.endWidth = 0f;

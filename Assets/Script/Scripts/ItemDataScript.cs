@@ -10,11 +10,14 @@ public class ItemDataScript : MonoBehaviour
     {
         if (itemType != ItemDrop.OBJECT_BUTTON)
         {
-            Destroy(this.gameObject, 10.0f);
             // The item's body is on the parent; this script runs on the child that holds the collider.
             Rigidbody2D body = GetComponentInParent<Rigidbody2D>();
             if (body != null && body.GetComponent<ItemFloat>() == null)
                 body.gameObject.AddComponent<ItemFloat>().type = itemType;
+            // The whole item (picture and all) goes away: bombs after 3 s, the rest after 8 s, blinking first.
+            var root = body != null ? body.gameObject : gameObject;
+            if (root.GetComponent<TimedItem>() == null) TimedItem.Add(root, itemType == ItemDrop.ITEM_BOMB ? 3f : 8f);
+            ItemSize.Fit(root, 0.6f);
         }
     }
 
