@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Makes bosses feel alive: they breathe, sway and hop while idle, wind up (lean back, shake,
 /// glow red) before every throw, lunge when they throw, flinch when hit, and get ANGRY below
-/// half health (redder, faster). The polar bear boss uses the polar bear picture (the Polar King
-/// wears a crown). Some late levels bring in extra bosses next to the first one.
+/// half health (redder, faster). The polar bear boss is the team's own armoured bear from the concept
+/// sheet: it stands calmly and throws its arms up to roar and to throw (the Polar King has the horned helmet). Some late levels bring in extra bosses next to the first one.
 /// </summary>
 public class BossLife : MonoBehaviour
 {
@@ -66,6 +66,8 @@ public class BossLife : MonoBehaviour
         float oldFeet = sprite.sprite != null ? sprite.bounds.min.y : transform.position.y;
         float grow = king ? 1.35f : 1.2f;
         sprite.sprite = pic;              // pivot at the feet
+        idlePose = pic;
+        roarPose = king ? null : Load("Bosses/polar_bear_roar");
         sprite.color = Color.white;
         float s = oldHeight * grow / pic.bounds.size.y;
         body.localScale = new Vector3(body.localScale.x < 0f ? -s : s, s, 1f);
@@ -73,11 +75,22 @@ public class BossLife : MonoBehaviour
         // Hit box follows the new, taller body.
         Bounds b = sprite.bounds;
         Vector2 local = transform.InverseTransformPoint(b.center);
-        Vector2 size = new Vector2(b.size.x * 0.7f / Mathf.Abs(transform.lossyScale.x), b.size.y * 0.9f / Mathf.Abs(transform.lossyScale.y));
+        Vector2 size = new Vector2(b.size.x * 0.55f / Mathf.Abs(transform.lossyScale.x), b.size.y * 0.9f / Mathf.Abs(transform.lossyScale.y));
         var capsule = GetComponent<CapsuleCollider2D>();
         if (capsule != null) { capsule.offset = local; capsule.size = size; capsule.direction = CapsuleDirection2D.Vertical; }
         var box = GetComponent<BoxCollider2D>();
         if (box != null) { box.offset = local; box.size = size; }
+    }
+
+    private Sprite idlePose, roarPose;
+
+    // Arms up and mouth open while roaring, winding up, throwing or being hit.
+    private void Pose()
+    {
+        if (idlePose == null || roarPose == null) return;
+        bool roar = Time.unscaledTime < roarUntil || Time.time < windUntil || Time.time < lungeUntil + 0.25f || Time.time < hitUntil;
+        var want = roar ? roarPose : idlePose;
+        if (sprite.sprite != want) sprite.sprite = want;
     }
 
     private static Sprite Load(string path)
@@ -360,6 +373,7 @@ public class BossLife : MonoBehaviour
             colour = Color.Lerp(colour, new Color(1f, 0.45f, 0.4f), 0.5f * wave);
         }
 
+        Pose();
         body.localScale = scale;
         body.localPosition = basePos + offset;
         body.localRotation = Quaternion.Euler(0f, 0f, angle);

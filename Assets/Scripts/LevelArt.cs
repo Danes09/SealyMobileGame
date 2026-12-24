@@ -13,6 +13,8 @@ public class LevelArt : ScriptableObject
     public Sprite snowLedge;
     public Sprite snowLedgeSmall;
     public Sprite[] crateBreak;
+    /// <summary>The team's "Value & Timer Display UI" ring, used for running power-ups.</summary>
+    public GameObject timerRing;
 
     private static LevelArt loaded;
     public static LevelArt Get { get { return loaded != null ? loaded : (loaded = Resources.Load<LevelArt>("LevelArt")); } }

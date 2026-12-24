@@ -20,6 +20,9 @@ namespace Cainos.InteractablePixelWater
         [Tooltip("Downsample for capturing the behind water content to a texture. Increase this value will improve performance but lower visual quality"), Range(1, 8)]
         public int downsample = 1;
 
+        /// <summary>Set by the game (LevelWater) while no water is on screen, so menus don't pay for the extra pass.</summary>
+        public static bool Skip;
+
         private PixelWaterRenderPass pixelWaterRenderPass;
 
         //initializes the render feature and creates the render pass
@@ -31,6 +34,7 @@ namespace Cainos.InteractablePixelWater
         //adds the render pass to the URP render pipeline
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
+            if (Skip && Application.isPlaying) return;
             renderer.EnqueuePass(pixelWaterRenderPass);
         }
     }

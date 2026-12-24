@@ -304,14 +304,49 @@ public class GameManagerScript : MonoBehaviour
 
     // Turns this run's points into saved coins (1 point = 1 coin) when the level ends.
     // Only the first call banks anything; later calls return the same amount.
+    // After a CONTINUE only the points earned since then are added, so no coin is paid twice.
     public int BankCoins()
     {
         if (!coinsBanked)
         {
             coinsBanked = true;
-            coinsEarned = (int)PlayerManagerScript.Instance.playerTotalPoints;
-            PlayerSave.AddCoins(coinsEarned);
+            int total = Mathf.Max(coinsEarned, (int)PlayerManagerScript.Instance.playerTotalPoints);
+            PlayerSave.AddCoins(total - coinsEarned);
+            coinsEarned = total;
         }
+        return coinsEarned;
+    }
+
+    /// <summary>One CONTINUE (for watching an ad) per try at a level.</summary>
+    public bool CanContinue { get { return !continueUsed && !levelWon; } }
+    /// <summary>The win coins can be doubled once (for watching an ad).</summary>
+    public bool CanDoubleCoins { get { return levelWon && !coinsDoubled && coinsEarned > 0; } }
+    private bool continueUsed = false;
+    private bool coinsDoubled = false;
+
+    // Reward of the game-over ad: carry on from the same spot with full health and a short shield.
+    public void ContinueAfterAd()
+    {
+        if (!CanContinue) return;
+        continueUsed = true;
+        coinsBanked = false;
+        PlayerManagerScript.Instance.Revive();
+        SurvivalMode.Continue();
+        GameUIManagerScript.Instance.gameOverPanel.SetActive(false);
+        gamePaused = false;
+        Time.timeScale = 1f;
+        PowerUps.FreeShield();
+        Juice.Text(PlayerManagerScript.Instance.transform.position + Vector3.up * 1.1f, "BACK IN!", new Color(0.45f, 1f, 0.55f), 1.2f);
+        GameAudio.Play("unlock", 1f, 0f);
+    }
+
+    // Reward of the win ad: pays this level's coins a second time. Returns the new total.
+    public int DoubleCoinsAfterAd()
+    {
+        if (!CanDoubleCoins) return coinsEarned;
+        coinsDoubled = true;
+        PlayerSave.AddCoins(coinsEarned);
+        coinsEarned *= 2;
         return coinsEarned;
     }
 

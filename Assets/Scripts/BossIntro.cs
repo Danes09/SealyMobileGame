@@ -44,6 +44,9 @@ public class BossIntro : MonoBehaviour
     private IEnumerator Run(Camera cam, EnemyManagerScript boss, SpriteRenderer sprite)
     {
         Time.timeScale = 0f;
+        // A hit flash that was playing would freeze in front of the boss for the whole intro.
+        foreach (var fx in FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None))
+            if (fx.sortingOrder >= 400) fx.forceRenderingOff = true;
 
         // Black bars and the name card.
         var canvas = SealyUI.Screen("BossIntro", 95);

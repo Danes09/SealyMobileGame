@@ -153,6 +153,13 @@ public class PlayerManagerScript : MonoBehaviour
 
     #region Public Functions
 
+    // Back to full health and energy (after watching an ad on the game-over screen).
+    public void Revive()
+    {
+        playerHealth = storedHealth;
+        playerEnergy = storedEnergy;
+    }
+
     public void TakeDamageFromCrates()
     {
         if (!isInvulnerable)

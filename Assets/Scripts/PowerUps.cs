@@ -1,13 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 /// <summary>
-/// Power-ups the player buys in the ARMOURY (coins) and uses during a level from the buttons on the
-/// right edge of the screen. Each use costs one charge. Everyone starts with one free charge of each.
+/// Power-ups the player buys in the ARMOURY (coins) and uses during a level: the POWER button in
+/// the corner opens the list and slows time while choosing (see PowerMenu). Each use costs one charge. Everyone starts with one free charge of each.
 ///   SHIELD      6 s: nothing hurts Sealy (a bubble shows it)
 ///   MULTI-BALL  10 s: two extra balls
 ///   FRIEND      12 s: a friend seal swims to the ball and knocks it at the enemies
@@ -87,6 +85,20 @@ public static class PowerUps
     private static readonly Dictionary<Kind, float> until = new Dictionary<Kind, float>();
 
     public static bool IsOn(Kind k) { float t; return until.TryGetValue(k, out t) && Time.time < t; }
+    /// <summary>Seconds left of a running power-up (0 when it is off).</summary>
+    public static float Left(Kind k) { float t; return until.TryGetValue(k, out t) ? Mathf.Max(0f, t - Time.time) : 0f; }
+    /// <summary>How long each power-up lasts. Dash and Heal happen at once.</summary>
+    public static float Duration(Kind k)
+    {
+        switch (k)
+        {
+            case Kind.Shield: return 6f;
+            case Kind.Friend: return 12f;
+            case Kind.Dash: return 1f;
+            case Kind.Heal: return 0.5f;
+            default: return 10f;
+        }
+    }
     public static float BallDamage { get { return IsOn(Kind.PowerBall) ? 2f : 1f; } }
 
     /// <summary>Uses one charge of a power-up now. False if there is none or it is already running.</summary>
@@ -96,18 +108,17 @@ public static class PowerUps
         var player = PlayerManagerScript.Instance;
         if (player == null) return false;
         var info = Find(k);
+        float seconds = Duration(k);
+        if (k == Kind.Dash && Runner.NearestEnemy(player.transform.position) == null) return false;
+        until[k] = Time.time + seconds;
         switch (k)
         {
-            case Kind.Shield: until[k] = Time.time + 6f; Runner.Instance.StartCoroutine(Runner.Instance.Shield(6f)); break;
-            case Kind.MultiBall: until[k] = Time.time + 10f; Runner.Instance.MultiBall(10f); break;
-            case Kind.Friend: until[k] = Time.time + 12f; Runner.Instance.StartCoroutine(Runner.Instance.Friend(12f)); break;
-            case Kind.Dash:
-                if (Runner.NearestEnemy(player.transform.position) == null) return false;
-                until[k] = Time.time + 1f; Runner.Instance.StartCoroutine(Runner.Instance.Dash()); break;
-            case Kind.AimBall: until[k] = Time.time + 10f; break;
-            case Kind.PowerBall: until[k] = Time.time + 10f; Runner.Instance.StartCoroutine(Runner.Instance.Glow(10f)); break;
+            case Kind.Shield: Runner.Instance.StartCoroutine(Runner.Instance.Shield(seconds)); break;
+            case Kind.MultiBall: Runner.Instance.MultiBall(seconds); break;
+            case Kind.Friend: Runner.Instance.StartCoroutine(Runner.Instance.Friend(seconds)); break;
+            case Kind.Dash: Runner.Instance.StartCoroutine(Runner.Instance.Dash()); break;
+            case Kind.PowerBall: Runner.Instance.StartCoroutine(Runner.Instance.Glow(seconds)); break;
             case Kind.Heal:
-                until[k] = Time.time + 0.5f;
                 player.EditPlayerHealth(true, 60f);
                 Juice.ItemCollected(ItemDrop.ITEM_HEAL, player.transform.position);
                 break;
@@ -117,6 +128,14 @@ public static class PowerUps
         GameAudio.Play("unlock", 0.9f, 0f);
         SealyHaptics.Tap(0.6f);
         return true;
+    }
+
+    /// <summary>A shield that costs no charge (after CONTINUE, so Sealy is not hit again at once).</summary>
+    public static void FreeShield()
+    {
+        if (Runner.Instance == null || IsOn(Kind.Shield)) return;
+        until[Kind.Shield] = Time.time + Duration(Kind.Shield);
+        Runner.Instance.StartCoroutine(Runner.Instance.Shield(Duration(Kind.Shield)));
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -133,47 +152,14 @@ public static class PowerUps
         new GameObject("PowerUps").AddComponent<Runner>();
     }
 
-    /// <summary>Runs power-up effects and draws the power-up buttons during a level.</summary>
+    /// <summary>Runs power-up effects during a level (the button and list are in PowerMenu).</summary>
     public class Runner : MonoBehaviour
     {
         public static Runner Instance;
-        private readonly Dictionary<Kind, (Image back, TextMeshProUGUI count)> buttons = new Dictionary<Kind, (Image, TextMeshProUGUI)>();
-        private Canvas canvas;
-
         private void Awake() { Instance = this; }
         private void OnDestroy() { if (Instance == this) Instance = null; }
 
-        private void Start()
-        {
-            canvas = SealyUI.Screen("PowerBar", 30);
-            int slot = 0;
-            foreach (var info in All)
-            {
-                var i = info;
-                var b = SealyUI.Button(canvas.transform, "", Vector2.zero, new Vector2(118f, 118f), info.colour, () => Use(i.kind), 30f, true);
-                var rt = (RectTransform)b.transform;
-                rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
-                rt.anchoredPosition = new Vector2(-78f, 330f + slot * 132f);
-                var icon = Icon(info.kind);
-                if (icon != null) SealyUI.Icon(rt, icon, new Vector2(0f, 4f), 74f);
-                var badge = SealyUI.Box(rt, "Count", new Vector2(40f, -40f), new Vector2(54f, 44f), new Color(0.05f, 0.1f, 0.25f, 0.9f));
-                var count = SealyUI.Label(badge.transform, "", Vector2.zero, 28f, Color.white, 60f);
-                buttons[info.kind] = (b.GetComponent<Image>(), count);
-                slot++;
-            }
-        }
-
-        private void Update()
-        {
-            if (canvas != null) canvas.enabled = Time.timeScale > 0f;
-            foreach (var kv in buttons)
-            {
-                int n = Charges(kv.Key);
-                kv.Value.count.text = n.ToString();
-                bool ready = n > 0 && !IsOn(kv.Key);
-                if (kv.Value.back != null) kv.Value.back.color = ready ? Color.white : new Color(0.5f, 0.5f, 0.55f, 0.75f);
-            }
-        }
+        private void Start() { new GameObject("PowerMenu").AddComponent<PowerMenu>(); }
 
         private void FixedUpdate()
         {

@@ -158,6 +158,12 @@ public class SurvivalMode : MonoBehaviour
         GameAudio.Play("splash", 0.7f, 0f);
     }
 
+    /// <summary>The run goes on after an ad: the clock and waves start again from where they stopped.</summary>
+    public static void Continue()
+    {
+        if (current != null) current.over = false;
+    }
+
     /// <summary>Called when Sealy runs out of health: saves the best run.</summary>
     public static void Lost()
     {

@@ -26,6 +26,13 @@ public class UIBob : MonoBehaviour
         phase = Random.value * 6f;
     }
 
+    /// <summary>Moves the spot it floats around.</summary>
+    public void Shift(Vector2 by)
+    {
+        if (rect != null) basePosition += by;   // before Awake the new place is picked up there
+        ((RectTransform)transform).anchoredPosition += by;
+    }
+
     private void OnDisable()
     {
         rect.anchoredPosition = basePosition;

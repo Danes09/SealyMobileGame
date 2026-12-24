@@ -6,6 +6,13 @@ using UnityEngine.SceneManagement;
 // The steps the self-test plays. Rewritten for each check. Waits are in real seconds.
 public partial class SealySelfTest
 {
+    private static void ClaimAd()
+    {
+        var claim = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+            .FirstOrDefault(b => { var t = b.GetComponentInChildren<TMPro.TextMeshProUGUI>(); return t != null && t.text == "CLAIM REWARD"; });
+        if (claim != null) claim.onClick.Invoke();
+    }
+
     IEnumerator Script()
     {
         yield return 3.0;
@@ -31,6 +38,58 @@ public partial class SealySelfTest
         var sr = FindFirstObjectByType<UnityEngine.UI.ScrollRect>();
         if (sr != null) { sr.verticalNormalizedPosition = 0.3f; yield return 0.4; Shot("map_mid"); }
         WorldMap.Close();
+
+        // Ads: CONTINUE after losing, 2X COINS after winning.
+        Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(9)); yield return 2.5;
+        {
+            var hero = PlayerManagerScript.Instance; var game = GameManagerScript.Instance;
+            game.gameEndCondition = 999;
+            float full = hero.playerHealth;
+            hero.playerTotalPoints = 40; int coins0 = PlayerSave.Coins;
+            hero.EditPlayerHealth(false, 99999f); yield return 1.8;
+            Check(game != null && GameObject.Find("AdContinue") != null && Time.timeScale == 0f, "game over offers WATCH AD: CONTINUE");
+            Check(PlayerSave.Coins == coins0 + 40, "losing pays the 40 coins once");
+            Shot("ad_lose");
+            GameObject.Find("AdContinue").GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return 1.0;
+            Check(SealyAds.Showing && hero.playerHealth <= 0f, "no revive before the ad ends");
+            Shot("ad_playing");
+            yield return 5.0; ClaimAd(); yield return 0.5;
+            Check(!GameUIManagerScript.Instance.gameOverPanel.activeSelf && Time.timeScale > 0.9f && hero.playerHealth >= full - 0.5f, "ad continues the level with full health (" + hero.playerHealth + "/" + full + ")");
+            Check(hero.isInvulnerable, "short shield after continuing");
+            Shot("ad_continued");
+            yield return 6.5;
+            Check(!hero.isInvulnerable, "that shield ends");
+            hero.playerTotalPoints = 55;
+            hero.EditPlayerHealth(false, 99999f); yield return 1.8;
+            Check(GameUIManagerScript.Instance.gameOverPanel.activeSelf && GameObject.Find("AdContinue") == null, "only one continue per try");
+            Check(PlayerSave.Coins == coins0 + 55, "coins after a continue are not paid twice (" + (PlayerSave.Coins - coins0) + ")");
+            Shot("ad_lose_again");
+
+            Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(9)); yield return 2.5;
+            PlayerManagerScript.Instance.playerTotalPoints = 70; coins0 = PlayerSave.Coins;
+            GameManagerScript.Instance.WinLevel(); yield return 1.8;
+            Check(GameObject.Find("AdDouble") != null && PlayerSave.Coins == coins0 + 70, "win offers WATCH AD: 2X COINS");
+            System.Func<float> trophyGap = () => ((RectTransform)GameObject.Find("Trophy").transform).anchoredPosition.y - ((RectTransform)GameObject.Find("PointsLabel").transform).anchoredPosition.y;
+            Check(trophyGap() > 150f, "trophy sits above POINTS (" + trophyGap().ToString("0") + ")");
+            Shot("ad_win");
+            GameObject.Find("AdDouble").GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return 6.0;
+            ClaimAd(); yield return 1.8;
+            Check(PlayerSave.Coins == coins0 + 140 && GameObject.Find("AdDouble") == null, "ad doubles the win coins once (+" + (PlayerSave.Coins - coins0) + ")");
+            Check(trophyGap() > 150f && trophyGap() < 190f, "trophy still in place after doubling (" + trophyGap().ToString("0") + ")");
+            Shot("ad_win_doubled");
+
+            Time.timeScale = 1f; SceneManager.LoadScene(SurvivalMode.SceneName); yield return 2.5;
+            PlayerManagerScript.Instance.EditPlayerHealth(false, 99999f); yield return 1.0;
+            Check(GameObject.Find("AdContinue") != null, "survival offers CONTINUE");
+            if (GameObject.Find("AdContinue") != null)
+            {
+                GameObject.Find("AdContinue").GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return 6.0;
+                ClaimAd(); yield return 0.3;
+                var pill = GameObject.Find("WavePill").GetComponentInChildren<TMPro.TextMeshProUGUI>();
+                string clock = pill.text; yield return 2.2;
+                Check(pill.text != clock, "survival clock runs on after CONTINUE (" + clock + " then " + pill.text + ")");
+            }
+        }
 
         // Boss level: bear art, idle life, warning, pause hides boss bar.
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(16)); yield return 2.5;
@@ -74,8 +133,11 @@ public partial class SealySelfTest
         Check(bossSprite != null && bossSprite.sprite != null && bossSprite.sprite.texture.name.Contains("polar"), "Polar King uses the bear picture (" + (bossSprite != null && bossSprite.sprite != null ? bossSprite.sprite.texture.name : "none") + ")");
         yield return 1.0;
         float x0 = pb != null ? pb.transform.position.x : 0f;
-        yield return 2.5;
-        Check(pb != null && Mathf.Abs(pb.transform.position.x - x0) > 0.2f, "bear walks on its ledge (moved " + (pb != null ? Mathf.Abs(pb.transform.position.x - x0).ToString("0.00") : "-") + ")");
+        // The furthest it gets from the start: it may turn round and be back near it at the end.
+        float walked = 0f;
+        double walkEnd = Now + 2.5;
+        while (Now < walkEnd) { if (pb != null) walked = Mathf.Max(walked, Mathf.Abs(pb.transform.position.x - x0)); yield return 0.0; }
+        Check(walked > 0.2f, "bear walks on its ledge (moved " + walked.ToString("0.00") + ")");
         Check(GameObject.Find("Platform (bear walk)") != null, "long snowy ledge for the bear");
         if (pb != null)
         {
@@ -90,6 +152,7 @@ public partial class SealySelfTest
         while (Now < until && GameObject.Find("ThrowWarning") == null) yield return 0.0;
         yield return 0.5;
         Shot("boss_windup");
+        Note("frame rate on the boss floor: " + (1f / Mathf.Max(0.0001f, Time.smoothDeltaTime)).ToString("0"));
         GameManagerScript.Instance.PauseToggle(); yield return 0.4;
         var bar = FindFirstObjectByType<BossBar>();
         Check(bar == null || !bar.GetComponent<Canvas>().enabled, "boss bar hidden while paused");
@@ -104,6 +167,45 @@ public partial class SealySelfTest
 
         // Power-ups.
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(9)); yield return 2.5;
+        if (PlayerManagerScript.Instance != null) { PlayerManagerScript.Instance.isInvulnerable = true; PlayerManagerScript.Instance.playerHealth = 9999; }
+        foreach (var info in PowerUps.All) if (PowerUps.Charges(info.kind) < 2) PowerUps.AddCharges(info.kind, 2);
+        GameManagerScript.Instance.gameEndCondition = 999;   // test only: the level must not end during these checks
+        Shot("power_closed");
+        float stepBefore = Time.fixedDeltaTime;
+        var menu = PowerMenu.Instance;
+        Check(menu != null && GameObject.Find("PowerButton") != null, "one POWER button on screen");
+        double normal = Now + 4;
+        while (Now < normal && !Mathf.Approximately(Time.timeScale, 1f)) yield return 0.0;
+        if (menu != null)
+        {
+            var powerButton = GameObject.Find("PowerButton").GetComponent<UnityEngine.UI.Button>();
+            powerButton.onClick.Invoke(); yield return 0.7;
+            Check(menu.IsOpen && Mathf.Approximately(Time.timeScale, PowerMenu.SlowTime), "POWER button opens the list and slows time (" + Time.timeScale.ToString("0.00") + ")");
+            Check(PowerUps.All.All(i => GameObject.Find("Power " + i.kind) != null), "all 7 power-ups are listed");
+            Shot("power_open");
+            GameObject.Find("Power Shield").GetComponentsInChildren<UnityEngine.UI.Button>().Last().onClick.Invoke(); yield return 0.5;
+            Check(!menu.IsOpen && PowerUps.IsOn(PowerUps.Kind.Shield), "picking SHIELD uses it and closes the list");
+            Check(Time.timeScale > 0.9f && Mathf.Approximately(Time.fixedDeltaTime, stepBefore), "time is normal again (" + Time.timeScale.ToString("0.00") + ", step " + Time.fixedDeltaTime.ToString("0.000") + ")");
+            Check(GameObject.Find("PowerBar").GetComponentsInChildren<TimerManagerUI>().Length == 1, "a timer ring shows the shield");
+            Shot("power_ring");
+            yield return 1.0;
+            menu.Open(); yield return 0.3;
+            GameManagerScript.Instance.PauseToggle(); yield return 0.3;
+            Check(!menu.IsOpen && Time.timeScale == 0f, "pausing closes the list and stays paused");
+            GameManagerScript.Instance.PauseToggle(); yield return 0.3;
+            Check(Mathf.Approximately(Time.timeScale, 1f) && Mathf.Approximately(Time.fixedDeltaTime, stepBefore), "normal speed after the pause");
+            menu.Open();
+            double opened = Now;
+            while (Now < opened + 9 && menu.IsOpen) yield return 0.0;
+            double openFor = Now - opened;
+            float scaleThen = Time.timeScale;
+            yield return 0.3;
+            Check(!menu.IsOpen && openFor > 5 && openFor < 7 && Time.timeScale > 0.9f, "the list closes by itself after 6 s (" + openFor.ToString("0.0") + " s, time " + scaleThen.ToString("0.00") + " then " + Time.timeScale.ToString("0.00") + ")");
+            double shieldEnd = Now + 8;
+            while (Now < shieldEnd && PowerUps.IsOn(PowerUps.Kind.Shield)) yield return 0.0;
+            yield return 0.2;
+            Check(GameObject.Find("Timer Shield") == null, "the ring goes away when the shield ends");
+        }
         if (PlayerManagerScript.Instance != null) PlayerManagerScript.Instance.playerHealth = 50;
         foreach (var k in new[] { PowerUps.Kind.Shield, PowerUps.Kind.MultiBall, PowerUps.Kind.Friend, PowerUps.Kind.PowerBall, PowerUps.Kind.AimBall, PowerUps.Kind.Heal })
         {
@@ -115,6 +217,7 @@ public partial class SealySelfTest
         Check(GameObject.Find("FriendSeal") != null, "friend seal appears");
         Check(GameObject.Find("PowerBar") != null, "power-up buttons on screen");
         yield return 1.5;
+        Check(FindObjectsByType<TimerManagerUI>(FindObjectsSortMode.None).Length == 5, "5 running power-ups show 5 rings (" + FindObjectsByType<TimerManagerUI>(FindObjectsSortMode.None).Length + ")");
         Shot("powerups");
         if (PowerUps.Charges(PowerUps.Kind.Dash) <= 0) PowerUps.AddCharges(PowerUps.Kind.Dash, 1);
         bool anyEnemy = PowerUps.Runner.NearestEnemy(Vector3.zero) != null;
@@ -123,11 +226,29 @@ public partial class SealySelfTest
         yield return 0.25;
         Shot("dash");
         yield return 11.0;
-        Check(FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).Length == 1, "extra balls gone after 10 s");
+        Check(FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).Length == 1, "extra balls gone after 10 s (" + FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).Length + " balls, time " + Time.timeScale.ToString("0.00") + ")");
 
         // Layouts.
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(8)); yield return 2.0;
         Shot("L08_middle");
+        // Living water: there, no physics of its own, and it ripples.
+        var living = GameObject.Find("Water (living)");
+        Check(living != null && !living.GetComponent<Collider2D>().enabled, "living water is in the level, looks only");
+        Check(!FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Any(w => (w.name.StartsWith("WaterBody") || w.name == "WaterSurface") && !w.forceRenderingOff), "old flat water is hidden");
+        Check(FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(w => w.name.StartsWith("Water 2D")).All(w => w.forceRenderingOff), "old water mesh is hidden");
+        float ballLine; bool hasLine = PlayArea.TryWaterTop(out ballLine);
+        Check(living != null && hasLine && Mathf.Abs(living.GetComponent<Cainos.InteractivePixelWater.PixelWater>().TopPos - ballLine) < 0.05f, "water line is where the ball bounces");
+        double rippleWait = Now + 12;
+        while (Now < rippleWait && LevelWater.Ripples == 0) yield return 0.0;
+        yield return 0.12;
+        Check(LevelWater.Ripples > 0, "water ripples when something lands in it (" + LevelWater.Ripples + ")");
+        Shot("water_ripple");
+        for (int area = 0; area < 3; area++)
+        {
+            int lv = new[] { 2, 21, 33 }[area];
+            Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(lv)); yield return 5.0;
+            Shot("water_L" + lv.ToString("00"));
+        }
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(45)); yield return 2.0;
         int crowd = FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None).Count(e => !e.IsBoss);
         Check(crowd >= 8, "level 45 has a crowd of penguins (" + crowd + ")");
@@ -136,6 +257,26 @@ public partial class SealySelfTest
         LevelArt.CrateBreak(Vector3.zero, 1f); yield return 0.1;
         Check(GameObject.Find("CrateBreak") != null, "crate break animation plays");
         Shot("L45_crowd");
+
+        // The ordinary polar bear: calm pose, and the roar pose in its intro.
+        Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(32)); yield return 2.5;
+        if (PlayerManagerScript.Instance != null) { PlayerManagerScript.Instance.isInvulnerable = true; PlayerManagerScript.Instance.playerHealth = 9999; }
+        GameManagerScript.Instance.gameEndCondition = 999;
+        for (int fb = 0; fb < 20 && !FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None).Any(e => e.IsBoss); fb++)
+        {
+            GameManagerScript.Instance.AddGameEndPoints(1);
+            yield return 0.4;
+        }
+        double bearIntro = Now + 10;
+        while (Now < bearIntro && GameObject.Find("BossIntro") == null) yield return 0.0;
+        yield return 1.0;
+        var bearPic = FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None).Where(e => e.isPolarBear).SelectMany(e => e.GetComponentsInChildren<SpriteRenderer>()).FirstOrDefault(r => r.name == "EnemySprite");
+        Check(bearPic != null && bearPic.sprite.texture.name == "polar_bear_roar", "bear roars with its arms up (" + (bearPic != null ? bearPic.sprite.texture.name : "no bear") + ")");
+        Shot("bear_roar");
+        bearIntro = Now + 8;
+        while (Now < bearIntro && (GameObject.Find("BossIntro") != null || Time.timeScale < 0.5f)) yield return 0.0;
+        yield return 1.5;
+        Shot("bear_calm");
 
         // Several bosses.
         // Level 14: the penguins under the boss stay after the intro (they used to vanish).

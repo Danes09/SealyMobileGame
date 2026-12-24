@@ -23,3 +23,4 @@ MonoBehaviour:
   - {fileID: -8854030126220952226, guid: 0cbf20ccc6f760840997e02b686bc63e, type: 3}
   - {fileID: -6374928955010676837, guid: 0cbf20ccc6f760840997e02b686bc63e, type: 3}
   - {fileID: -1095938472973484878, guid: 0cbf20ccc6f760840997e02b686bc63e, type: 3}
+  timerRing: {fileID: 4856355790608434154, guid: 22888d68fbf5b4746ab6eb708563d642, type: 3}

@@ -3,6 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// The win and game-over panels. When shown, counts the points and the coins earned up from zero.
+/// Also adds the rewarded-ad button: CONTINUE on game over, 2X COINS on a win (each once per try).
 /// </summary>
 public class ResultPanel : MonoBehaviour
 {
@@ -29,6 +30,71 @@ public class ResultPanel : MonoBehaviour
         done = false;
         lastDrawnCoins = -1;
         Draw(0f);
+        ShowAdButton();
+    }
+
+    // ---------------------------------------------------------------- watch an ad for a reward
+
+    private const float AdSpace = 160f;   // the card grows by this to make room for the button
+    private GameObject adButton;
+
+    private void ShowAdButton()
+    {
+        HideAdButton();
+        var game = GameManagerScript.Instance;
+        var ui = GameUIManagerScript.Instance;
+        if (game == null || ui == null || coinsText == null) return;
+        bool lost = ui.gameOverPanel != null && transform.IsChildOf(ui.gameOverPanel.transform);
+        if (lost ? !game.CanContinue : !game.CanDoubleCoins) return;
+
+        var coinRow = (RectTransform)coinsText.transform.parent;
+        var card = (RectTransform)coinRow.parent;
+        Grow(card, AdSpace);
+        // Win: between the coins and NEXT LEVEL. Game over: between the coins and TRY AGAIN.
+        float y = coinRow.anchoredPosition.y - coinRow.rect.height * 0.5f - 22f - 70f;
+        var b = SealyUI.Button(card, lost ? "WATCH AD: CONTINUE" : "WATCH AD: 2X COINS", new Vector2(0f, y),
+            new Vector2(620f, 140f), new Color(0.6f, 0.42f, 0.95f), () => Watch(lost), 50f);
+        adButton = b.gameObject;
+        adButton.name = lost ? "AdContinue" : "AdDouble";
+    }
+
+    private void HideAdButton()
+    {
+        if (adButton == null) return;
+        Grow((RectTransform)adButton.transform.parent, -AdSpace);
+        adButton.SetActive(false);
+        Destroy(adButton);
+        adButton = null;
+    }
+
+    // Makes the card taller; what hangs from its middle moves with the top half.
+    private static void Grow(RectTransform card, float by)
+    {
+        card.sizeDelta += new Vector2(0f, by);
+        foreach (RectTransform child in card)
+        {
+            if (!Mathf.Approximately(child.anchorMin.y, 0.5f) || !Mathf.Approximately(child.anchorMax.y, 0.5f)) continue;
+            var move = new Vector2(0f, by * 0.5f);
+            var bob = child.GetComponent<UIBob>();
+            if (bob != null) bob.Shift(move);
+            else child.anchoredPosition += move;
+        }
+    }
+
+    private void Watch(bool lost)
+    {
+        SealyAds.ShowRewarded(lost ? "continue" : "double_coins", () =>
+        {
+            var game = GameManagerScript.Instance;
+            if (game == null) return;
+            if (lost) { HideAdButton(); game.ContinueAfterAd(); return; }
+            coins = game.DoubleCoinsAfterAd();
+            HideAdButton();
+            // Count up again, to the doubled number.
+            time = delay;
+            done = false;
+            GameAudio.Play("unlock", 1f, 0f);
+        });
     }
 
     private void Update()
