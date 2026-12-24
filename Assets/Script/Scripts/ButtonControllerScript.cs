@@ -16,9 +16,31 @@ public class ButtonControllerScript : MonoBehaviour
             CheckControlStatus();
     }
 
+    private float nextCheck;
+
+    // The green finish button only shows once the floor is cleared: enough points AND no enemy
+    // (boss, captain or penguin) still standing. It used to show behind a living boss.
+    private static bool EnemiesLeft()
+    {
+        // Only the enemies on this floor (on screen) count: a penguin left behind on a lower floor
+        // must not block the finish.
+        var cam = Camera.main;
+        foreach (var e in FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None))
+        {
+            if (e.enemyHealth <= 0f || !e.gameObject.activeInHierarchy) continue;
+            if (cam == null) return true;
+            Vector3 v = cam.WorldToViewportPoint(e.transform.position);
+            if (v.x > -0.1f && v.x < 1.1f && v.y > -0.05f && v.y < 1.1f) return true;
+        }
+        return false;
+    }
+
     void CheckControlStatus()
     {
-        if (GameManagerScript.Instance.playerGameEndPoints >= pointsToActvivateButton)
+        if (GameManagerScript.Instance == null || GameManagerScript.Instance.playerGameEndPoints < pointsToActvivateButton) return;
+        if (Time.unscaledTime < nextCheck) return;
+        nextCheck = Time.unscaledTime + 0.25f;
+        if (!EnemiesLeft())
         {
             if (objectsToDisable.Count > 0)
             {
@@ -28,6 +50,8 @@ public class ButtonControllerScript : MonoBehaviour
 
             isActivated = true;
             button.SetActive(true);
+            Juice.Ring(button.transform.position, 1.2f, 0.4f, new Color(0.5f, 1f, 0.5f));
+            GameAudio.Play("coin", 1f, 0f);
         }
     }
 }

@@ -187,13 +187,15 @@ public class EnemyManagerScript : MonoBehaviour
             enemyHealth = enemyHealth - damage;
         }
 
-        if (isMiniBoss)
-            this.GetComponent<MiniBossScript>().StartleMiniBoss();
-        if (isPolarBear)
-            this.GetComponent<PolarBearScript>().StartlePolarBear();
+        var mini = isMiniBoss ? GetComponent<MiniBossScript>() : null;
+        if (mini != null) mini.StartleMiniBoss();
+        var bear = isPolarBear ? GetComponent<PolarBearScript>() : null;
+        if (bear != null) bear.StartlePolarBear();
 
         Debug.Log("UPDATE: Enemy took damage.");
         if (enemyHealth > 0) Juice.EnemyHit(this, hitArmour);
+        // Bosses drop a heart when hit, so a long fight can be survived.
+        if ((isMiniBoss || isPolarBear) && enemyHealth > 0) { HealPickup.Drop(transform.position); BossLife.Hit(transform); }
         CheckDeathStatus();
     }
 }

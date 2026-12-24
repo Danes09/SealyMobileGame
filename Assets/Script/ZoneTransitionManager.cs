@@ -32,8 +32,14 @@ public class ZoneTransitionManager : MonoBehaviour
 		StartCoroutine(DoTransitionSequence(transitionCompleteAction));
 	}
 
+	// One floor change at a time: points earned during a change used to start a second one on top,
+	// which could leave the ball frozen in the air.
+	private bool busy;
+
 	private IEnumerator DoTransitionSequence(System.Action transitionCompleteAction = null)
     {
+		while (busy) yield return null;
+		busy = true;
 
         ZoneTransitionStarted?.Invoke();
 		TapReceiver.gameInputBlocked = true;
@@ -50,6 +56,7 @@ public class ZoneTransitionManager : MonoBehaviour
 		playerMovement.AfterTransition();
 		TapReceiver.gameInputBlocked = false;
         
+        busy = false;
         transitionCompleteAction?.Invoke();
 	}
 

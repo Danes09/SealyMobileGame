@@ -382,7 +382,8 @@ public class GameManagerScript : MonoBehaviour
     public void ReplayGame()
     {
         Time.timeScale = 1;
-        SceneManager.LoadScene(gameLevelName);
+        // Replay this very scene (levels 17-50 are copies, so the saved name could point at the original).
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
     public void RestartGame()
     {

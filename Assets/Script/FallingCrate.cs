@@ -27,6 +27,7 @@ public class FallingCrate : SpawnableItem
     private void Start()
     {
         Destroy(this.gameObject, 5.0f);
+        ItemSize.Fit(gameObject, 0.9f);   // crates no bigger than Sealy
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -115,6 +116,8 @@ public class FallingCrate : SpawnableItem
 
         if (item != null)
         {
+            // Dropped items do not stay forever: bombs vanish sooner, the rest blink out after 10 seconds.
+            TimedItem.Add(item, tempNumber <= bombChance ? 3f : 8f);
             // Adjust the size of the item that dropped from the crate.
             item.transform.localScale = new Vector3(item.transform.localScale.x * itemScale.x, item.transform.localScale.y * itemScale.y, 1.0f);
         }
@@ -122,6 +125,8 @@ public class FallingCrate : SpawnableItem
         // Only destroy after spawning item.
         PlayerManagerScript.Instance.GainPointsFromCrates();
         Juice.CrateBroken(transform.position, PlayerManagerScript.Instance.pointsGainedFromCrates);
+        var crateSprite = GetComponentInChildren<SpriteRenderer>();
+        LevelArt.CrateBreak(crateSprite != null ? crateSprite.bounds.center : transform.position, crateSprite != null ? crateSprite.bounds.size.x * 1.1f : 1f);
         Destroy(this.gameObject);
     }
 }

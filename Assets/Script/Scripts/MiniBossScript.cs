@@ -25,18 +25,13 @@ public class MiniBossScript : MonoBehaviour
     void ThrowSpear()
     {
         if (spearCooldown > 0.0f)
-            spearCooldown -= Time.deltaTime;
-        else if (spearCooldown <= 0.0f)
         {
-            Vector3 dir = PlayerManagerScript.Instance.transform.position - transform.position;
-            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-            GameObject spear = Instantiate(projectileSpear, this.transform.position, Quaternion.identity);
-
-            spear.transform.rotation = Quaternion.AngleAxis(angle - 90.0f, Vector3.forward);
-            spear.GetComponent<ProjectileScript>().SetupProjectile(destroySpearTimer, spearSpeed, damageToPlayer);
-
-            spearCooldown = shootRate;
+            spearCooldown -= Time.deltaTime;
+            return;
         }
+        // Red warning line first, then the spear flies along it.
+        spearCooldown = shootRate + BossThrow.WarnTime;
+        StartCoroutine(BossThrow.WarnThenThrow(transform, dir => BossThrow.Launch(projectileSpear, transform.position, dir, destroySpearTimer, spearSpeed, damageToPlayer)));
     }
 
     public void StartleMiniBoss()

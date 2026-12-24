@@ -14,10 +14,10 @@ public class MainMenuManagerScript : MonoBehaviour
     }
 
     // MenuPanel is optional: leave it empty when the level list opens as a pop-up over the menu.
+    // Play opens the world map (the old level list stays hidden).
     public void Play()
     {
-        if (MenuPanel != null) MenuPanel.SetActive(false);
-        PlayButton.SetActive(true);
+        WorldMap.Open();
     }
     public void BackPlay()
     {

@@ -28,6 +28,8 @@ public class SeaMine : MonoBehaviour
     public float startDelay = 3.5f;
     [Tooltip("The mine pulses red when Sealy is closer than this.")]
     public float warnRadius = 1.6f;
+    [Tooltip("Seconds a mine drifts before it fizzles out (blinking for the last second), so mines never pile up.")]
+    public float aliveSeconds = 6f;
 
     /// <summary>True while the mine is blown up and waiting to come back.</summary>
     public bool Hidden { get { return hiddenFor > 0f; } }
@@ -46,6 +48,7 @@ public class SeaMine : MonoBehaviour
     private float phase;
     private float hiddenFor;
     private float fadeIn = 1f;
+    private float alive;
 
     private void Awake()
     {
@@ -58,7 +61,7 @@ public class SeaMine : MonoBehaviour
 
         if (startDelay > 0f)
         {
-            hiddenFor = startDelay;
+            hiddenFor = startDelay + Random.Range(0f, 4f);   // mines in one level come in one at a time
             sprite.enabled = false;
         }
     }
@@ -76,6 +79,15 @@ public class SeaMine : MonoBehaviour
         }
 
         fadeIn = Mathf.Min(1f, fadeIn + dt);
+        alive += dt;
+        if (alive >= aliveSeconds)
+        {
+            // Time is up: the mine fizzles out harmlessly and comes back later somewhere else.
+            Juice.Ring(transform.position, 0.8f, 0.35f, new Color(1f, 1f, 1f, 0.8f));
+            hiddenFor = Mathf.Max(0.1f, respawnSeconds);
+            sprite.enabled = false;
+            return;
+        }
 
         // A new mine holds still at the wall while it fades in, so the player sees it coming.
         if (fadeIn >= 1f) x += direction * speed * dt;
@@ -92,6 +104,7 @@ public class SeaMine : MonoBehaviour
         float warn = distance < warnRadius ? 0.5f + 0.5f * Mathf.Sin(Time.time * 16f) : 0f;
         Color colour = Color.Lerp(baseColour, WarnRed, warn);
         colour.a = baseColour.a * fadeIn;
+        if (aliveSeconds - alive < 1f && Mathf.Repeat(alive * 10f, 1f) < 0.45f) colour.a *= 0.2f;   // blink before it goes
         sprite.color = colour;
         transform.localScale = baseScale * (1f + 0.12f * warn);
 
@@ -125,6 +138,7 @@ public class SeaMine : MonoBehaviour
         direction = fromRight ? -1f : 1f;
         transform.position = new Vector3(x, SurfaceY() - depth, transform.position.z);
         fadeIn = 0f;
+        alive = 0f;
         Color colour = baseColour;
         colour.a = 0f;
         sprite.color = colour;

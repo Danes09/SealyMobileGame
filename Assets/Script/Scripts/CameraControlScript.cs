@@ -27,6 +27,8 @@ public class CameraControlScript : MonoBehaviour
     private Vector3 lerpedPlayerPos;
     private Vector3 lerpedBoundaryPos;
     private int currentLevelProgression = 0;
+    /// <summary>Survival keeps the camera on the first floor, where the penguins are.</summary>
+    [System.NonSerialized] public bool holdPosition;
 
     // Values are checked from line to line in the scene itself.
     private float cameraHeight = 10.0f;
@@ -40,7 +42,7 @@ public class CameraControlScript : MonoBehaviour
 
     public void CheckReqForProgression(int gameEndPoints)
     {
-        if (currentLevelProgression >= levelLayers.Count)
+        if (holdPosition || currentLevelProgression >= levelLayers.Count)
             return;
 
         if (levelLayers[currentLevelProgression].endPointsToProgress == gameEndPoints)

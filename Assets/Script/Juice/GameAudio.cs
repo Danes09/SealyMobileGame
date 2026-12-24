@@ -102,6 +102,12 @@ public class GameAudio : MonoBehaviour
     private void PickMusicFor(string sceneName)
     {
         bool isLevel = sceneName.StartsWith("GameLevel") || sceneName.StartsWith("Infinite");
+        // Christmas event: Jingle Bells on the menu and world map.
+        if (!isLevel && SeasonEvent.IsChristmas)
+        {
+            var xmas = Resources.Load<AudioClip>("Audio/xmas_theme");
+            if (xmas != null) { PlayClip("xmas_theme", xmas); return; }
+        }
         PlayMusic(isLevel ? "level_theme" : "menu_theme");
     }
 
@@ -119,6 +125,17 @@ public class GameAudio : MonoBehaviour
 
         instance.currentMusic = name;
         instance.musicSource.clip = entry.clips[0];
+        instance.ApplyMusicVolume();
+        instance.musicSource.Play();
+    }
+
+    /// <summary>Plays a music clip that is not in the library (seasonal tracks).</summary>
+    public static void PlayClip(string name, AudioClip clip)
+    {
+        if (instance == null || clip == null) return;
+        if (instance.currentMusic == name && instance.musicSource.isPlaying) { instance.ApplyMusicVolume(); return; }
+        instance.currentMusic = name;
+        instance.musicSource.clip = clip;
         instance.ApplyMusicVolume();
         instance.musicSource.Play();
     }
