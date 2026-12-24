@@ -414,3 +414,11 @@ MonoBehaviour:
     applyColorToSubfolders: 0
     applyIconToSubfolders: 0
     materialColor: 0
+  - folderName: Cainos
+    folderColor: {r: 0.3372549, g: 0.99607843, b: 1, a: 1}
+    fullPath: Assets/Cainos
+    icon: {fileID: 2800000, guid: a599a59319e516b4b816455e191c9fe5, type: 3}
+    applyToAllFolders: 0
+    applyColorToSubfolders: 0
+    applyIconToSubfolders: 0
+    materialColor: 0
