@@ -120,6 +120,7 @@ public class PowerMenu : MonoBehaviour
     public void Open()
     {
         if (IsOpen || Time.timeScale <= 0f) return;
+        KickAim.Cancel();   // it slows time too: hand back normal speed first
         // A hit's short freeze (0.05) is not the game's real speed: go back to normal after it.
         before = Time.timeScale >= 0.4f ? Time.timeScale : 1f;
         normalStep = Time.fixedDeltaTime;

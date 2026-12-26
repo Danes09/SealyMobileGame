@@ -13,9 +13,39 @@ public partial class SealySelfTest
         if (claim != null) claim.onClick.Invoke();
     }
 
-    IEnumerator Script()
+    private static ParticleSystem[] TailBubbles()
     {
+        return FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Where(p => p.transform.parent == null && p.name.Contains("Bubbles Whirl")).ToArray();
+    }
+
+    private static UnityEngine.UI.Button ShopButton(string text)
+    {
+        return FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+            .FirstOrDefault(b => b.GetComponentInChildren<TMPro.TextMeshProUGUI>() != null && b.GetComponentInChildren<TMPro.TextMeshProUGUI>().text == text);
+    }
+
+    private static UnityEngine.UI.Button AimBuyButton()
+    {
+        return FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+            .FirstOrDefault(b => b.transform.parent.name == "Card" && b.transform.parent.GetComponentsInChildren<TMPro.TextMeshProUGUI>().Any(t => t.text == "LONGER\nAIM"));
+    }
+
+    // Parts that do not depend on each other: run one with -sealyPart, or several copies of the game at once.
+    // Only "menu" may earn coins and only "power" may use power-ups: copies share the saved game.
+    IEnumerator Script(string part)
+    {
+        bool all = part == null || part == "all";
         yield return 3.0;
+        if (all || part == "menu") yield return MenuAndAds();
+        if (all || part == "boss") yield return BossFloor();
+        if (all || part == "power") yield return PowerMenuAndPowers();
+        if (all || part == "look") yield return Looks();
+        if (all || part == "bosses") yield return SeveralBosses();
+        if (all || part == "aim") yield return AimScript();
+    }
+
+    IEnumerator MenuAndAds()
+    {
         SceneManager.LoadScene("MainMenuScene"); yield return 3.0;
         Shot("menu");
         var homeButtons = new[] { "Survival", "Shop", "Armoury" }.Select(n => GameObject.Find(n)).ToArray();
@@ -34,6 +64,32 @@ public partial class SealySelfTest
         ArmouryScreen.Open(); yield return 0.6;
         Shot("armoury");
         ArmouryScreen.Close();
+
+        // Shop, BOOST: buy the longer aim range. The saved coins and upgrades are put back afterwards.
+        {
+            int coins = PlayerSave.Coins, aim = PlayerSave.AimUpgrade, prices = KickAim.UpgradePrices.Sum();
+            PlayerSave.SetAimUpgrade(0);
+            PlayerSave.AddCoins(prices);
+            SealyShop.Open(); yield return 0.4;
+            ShopButton("BOOST").onClick.Invoke(); yield return 0.4;
+            Shot("shop_boost");
+            float reach = KickAim.Reach;
+            int taps = 0;
+            string steps = reach.ToString("0.00");
+            while (taps < 10)
+            {
+                var buy = AimBuyButton();
+                if (buy == null || !buy.interactable) break;
+                buy.onClick.Invoke(); taps++;
+                steps += " " + KickAim.Reach.ToString("0.00");
+                yield return 0.2;
+            }
+            Check(taps == KickAim.UpgradePrices.Length && PlayerSave.Coins == coins, "the shop sells " + taps + " aim upgrades for " + prices + " coins (coins " + coins + " -> " + PlayerSave.Coins + ")");
+            Check(Mathf.Abs(reach - KickAim.FirstReach) < 0.01f && KickAim.Reach > reach && KickAim.Reach < 1.9f, "aim range grows to a maximum (" + steps + ")");
+            Shot("shop_boost_max");
+            SealyShop.Close();
+            PlayerSave.SetAimUpgrade(aim);
+        }
         WorldMap.Open(); yield return 1.0;
         var sr = FindFirstObjectByType<UnityEngine.UI.ScrollRect>();
         if (sr != null) { sr.verticalNormalizedPosition = 0.3f; yield return 0.4; Shot("map_mid"); }
@@ -91,6 +147,10 @@ public partial class SealySelfTest
             }
         }
 
+    }
+
+    IEnumerator BossFloor()
+    {
         // Boss level: bear art, idle life, warning, pause hides boss bar.
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(16)); yield return 2.5;
         if (PlayerManagerScript.Instance != null) { PlayerManagerScript.Instance.isInvulnerable = true; PlayerManagerScript.Instance.playerHealth = 9999; }
@@ -165,6 +225,10 @@ public partial class SealySelfTest
         Shot("pause");
         GameManagerScript.Instance.PauseToggle(); yield return 0.3;
 
+    }
+
+    IEnumerator PowerMenuAndPowers()
+    {
         // Power-ups.
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(9)); yield return 2.5;
         if (PlayerManagerScript.Instance != null) { PlayerManagerScript.Instance.isInvulnerable = true; PlayerManagerScript.Instance.playerHealth = 9999; }
@@ -228,6 +292,66 @@ public partial class SealySelfTest
         yield return 11.0;
         Check(FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).Length == 1, "extra balls gone after 10 s (" + FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).Length + " balls, time " + Time.timeScale.ToString("0.00") + ")");
 
+    }
+
+    IEnumerator Looks()
+    {
+        // "STARS LEFT" stays under the bars on a phone with a camera hole (here: the top 6% of the screen is not safe).
+        Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(1)); yield return 2.0;
+        {
+            var goal = GameUIManagerScript.Instance.playerboxleftui;
+            var safe = (RectTransform)GameHud.Instance.GetComponentInChildren<SafeArea>(true).transform;
+            safe.anchorMax = new Vector2(1f, 0.94f); yield return 0.3;
+            var bar = new Vector3[4]; ((RectTransform)GameHud.Instance.energyFill.parent).GetWorldCorners(bar);
+            goal.ForceMeshUpdate();
+            float top = goal.transform.TransformPoint(goal.textBounds.max).y;
+            Check(goal.isActiveAndEnabled && top < bar[0].y, "\"" + goal.text + "\" is under the energy bar with a camera hole (" + (bar[0].y - top).ToString("0") + " px)");
+            Shot("goal_line");
+        }
+
+        // The team's effects: bubbles from Sealy's tail while swimming, and a trail behind falling crates.
+        foreach (int lv in new[] { 1, 9 })
+        {
+            Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(lv)); yield return 2.5;
+            Calm();
+            var swimmer = PlayerMovement.FindMain();
+            Rect room; PlayArea.TryGet(out room);
+            float line; PlayArea.TryWaterTop(out line);
+            swimmer.ReleaseMoveInput();
+            swimmer.transform.position = new Vector3(room.center.x - 1.2f, line - 2.5f, swimmer.transform.position.z);
+            yield return 1.0;
+            int still = TailBubbles().Length, most = 0, dots = 0; float farthest = 0f;
+            double swim = Now + 1.6;
+            bool pictured = false;
+            while (Now < swim)
+            {
+                swimmer.SetMoveInput(Now < swim - 0.8 ? new Vector2(1f, -0.2f) : new Vector2(-1f, -0.2f));
+                yield return 0.0;
+                var now = TailBubbles();
+                most = Mathf.Max(most, now.Length);
+                dots = Mathf.Max(dots, now.Sum(p => p.GetComponentsInChildren<ParticleSystem>().Sum(q => q.particleCount)));
+                if (now.Length > 0) farthest = Mathf.Max(farthest, now.Min(p => Vector2.Distance(p.transform.position, swimmer.transform.position)));
+                if (!pictured && Now > swim - 0.95) { pictured = true; Shot("tail_L" + lv.ToString("00")); }
+            }
+            swimmer.ReleaseMoveInput();
+            Check(most > 0 && farthest < 1.2f, "level " + lv + ": bubbles from Sealy's tail while swimming (resting " + still + ", most at once " + most + " effects, " + dots + " particles)");
+        }
+        {
+            Rect room; PlayArea.TryGet(out room);
+            float line; PlayArea.TryWaterTop(out line);
+            foreach (var kind in Resources.FindObjectsOfTypeAll<FallingCrate>().Where(c => !c.gameObject.scene.IsValid()).ToArray())
+            {
+                var falling = Instantiate(kind.gameObject, new Vector3(room.center.x + 0.9f, line + 4.2f, 0f), Quaternion.identity);
+                yield return 0.5;
+                var tail = falling != null ? falling.GetComponentInChildren<TrailRenderer>() : null;
+                if (kind.name == "Crate") Check(tail != null && tail.positionCount > 2, "a falling crate leaves a trail (" + (tail != null ? tail.positionCount : 0) + " points)");
+                else Note(kind.name + " trail: " + (tail != null));
+                Shot("trail_" + kind.name);
+                if (falling != null) Destroy(falling);
+                yield return 0.1;
+            }
+        }
+
         // Layouts.
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(8)); yield return 2.0;
         Shot("L08_middle");
@@ -236,8 +360,17 @@ public partial class SealySelfTest
         Check(living != null && !living.GetComponent<Collider2D>().enabled, "living water is in the level, looks only");
         Check(!FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Any(w => (w.name.StartsWith("WaterBody") || w.name == "WaterSurface") && !w.forceRenderingOff), "old flat water is hidden");
         Check(FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(w => w.name.StartsWith("Water 2D")).All(w => w.forceRenderingOff), "old water mesh is hidden");
-        float ballLine; bool hasLine = PlayArea.TryWaterTop(out ballLine);
-        Check(living != null && hasLine && Mathf.Abs(living.GetComponent<Cainos.InteractivePixelWater.PixelWater>().TopPos - ballLine) < 0.05f, "water line is where the ball bounces");
+        // A crate broken early makes the level move up, and the water with it: measure once it stands still.
+        float ballLine = 0f, lineOff = 99f, firstOff = -1f; bool hasLine = false;
+        double lineWait = Now + 5;
+        while (Now < lineWait && lineOff >= 0.05f)
+        {
+            hasLine = PlayArea.TryWaterTop(out ballLine);
+            if (living != null && hasLine) lineOff = Mathf.Abs(living.GetComponent<Cainos.InteractivePixelWater.PixelWater>().TopPos - ballLine);
+            if (firstOff < 0f) firstOff = lineOff;
+            yield return 0.0;
+        }
+        Check(living != null && hasLine && lineOff < 0.05f, "water line is where the ball bounces (off by " + lineOff.ToString("0.000") + ", at first " + firstOff.ToString("0.000") + ")");
         double rippleWait = Now + 12;
         while (Now < rippleWait && LevelWater.Ripples == 0) yield return 0.0;
         yield return 0.12;
@@ -278,6 +411,10 @@ public partial class SealySelfTest
         yield return 1.5;
         Shot("bear_calm");
 
+    }
+
+    IEnumerator SeveralBosses()
+    {
         // Several bosses.
         // Level 14: the penguins under the boss stay after the intro (they used to vanish).
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(14)); yield return 2.5;
@@ -309,7 +446,7 @@ public partial class SealySelfTest
         Shot("L14_boss");
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(50)); yield return 2.5;
         if (PlayerManagerScript.Instance != null) { PlayerManagerScript.Instance.isInvulnerable = true; PlayerManagerScript.Instance.playerHealth = 9999; }
-        pb = FindObjectsByType<PolarBearScript>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
+        var pb = FindObjectsByType<PolarBearScript>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
         // Play up to the real boss floor: earn points the way the game does until the boss shows up.
         GameManagerScript.Instance.gameEndCondition = 999;
         // Earn points the way the game does until the boss floor's boss is out (max 20 points).

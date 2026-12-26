@@ -159,7 +159,11 @@ public static class PowerUps
         private void Awake() { Instance = this; }
         private void OnDestroy() { if (Instance == this) Instance = null; }
 
-        private void Start() { new GameObject("PowerMenu").AddComponent<PowerMenu>(); }
+        private void Start()
+        {
+            new GameObject("PowerMenu").AddComponent<PowerMenu>();
+            new GameObject("KickAim").AddComponent<KickAim>();
+        }
 
         private void FixedUpdate()
         {

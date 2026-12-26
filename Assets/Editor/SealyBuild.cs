@@ -35,6 +35,20 @@ public static class SealyBuild
         if (report.summary.result == BuildResult.Succeeded) EditorUtility.RevealInFinder(ApkPath);
     }
 
+    [MenuItem("Sealy Bounce/Build/Android APK for every phone (32 + 64-bit, slow)")]
+    public static void BuildAndroidEveryPhoneFromMenu()
+    {
+        BuildReport report = BuildAndroid(true);
+        if (report.summary.result == BuildResult.Succeeded) EditorUtility.RevealInFinder(ApkPath);
+    }
+
+    // Command line: the same as BuildAndroidBatch, for every phone.
+    public static void BuildAndroidEveryPhoneBatch()
+    {
+        BuildReport report = BuildAndroid(true);
+        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+    }
+
     // Entry point for the command line: Unity.exe -batchmode -quit -buildTarget Android -executeMethod SealyBuild.BuildAndroidBatch
     public static void BuildAndroidBatch()
     {
@@ -44,16 +58,18 @@ public static class SealyBuild
 
     /// <summary>
     /// A test APK to sideload on a phone, signed with Unity's debug key (not for the Play Store).
-    /// IL2CPP with 32- and 64-bit ARM, so it installs on new 64-bit-only phones too.
+    /// 64-bit phones only by default: the 32-bit version means compiling all the code a second time.
+    /// everyPhone adds 32-bit for old phones (use it for the release).
     /// </summary>
-    private static BuildReport BuildAndroid()
+    private static BuildReport BuildAndroid(bool everyPhone = false)
     {
         var android = UnityEditor.Build.NamedBuildTarget.Android;
         string oldId = PlayerSettings.GetApplicationIdentifier(android);
         if (string.IsNullOrEmpty(oldId) || oldId.Contains("DefaultCompany"))
             PlayerSettings.SetApplicationIdentifier(android, "com.musidevgames.sealybounce");
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
-        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+        AndroidArchitecture oldPhones = PlayerSettings.Android.targetArchitectures;
+        PlayerSettings.Android.targetArchitectures = everyPhone ? AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 : AndroidArchitecture.ARM64;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         EditorUserBuildSettings.buildAppBundle = false;
 
@@ -65,6 +81,7 @@ public static class SealyBuild
             options = BuildOptions.None,
         };
         BuildReport report = BuildPipeline.BuildPlayer(options);
+        PlayerSettings.Android.targetArchitectures = oldPhones;   // only for this build
         BuildSummary summary = report.summary;
         Debug.Log("SEALY BUILD " + summary.result + ": " + summary.outputPath + ", " + (summary.totalSize / (1024 * 1024)) + " MB, "
                   + summary.totalErrors + " errors, " + summary.totalWarnings + " warnings, " + summary.totalTime.TotalSeconds.ToString("0") + " s");

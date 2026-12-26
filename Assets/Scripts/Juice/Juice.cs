@@ -480,9 +480,9 @@ public class Juice : MonoBehaviour
     // ------------------------------------------------------------------ asset pack effects
 
     /// <summary>Plays one of the asset pack particle effects in front of the game, then removes it.</summary>
-    public static void Fx(GameObject prefab, Vector3 position, float scale = 1f)
+    public static GameObject Fx(GameObject prefab, Vector3 position, float scale = 1f)
     {
-        if (prefab == null || !Ready) return;
+        if (prefab == null || !Ready) return null;
         var go = Instantiate(prefab, new Vector3(position.x, position.y, -1f), prefab.transform.rotation);
         go.transform.localScale = prefab.transform.localScale * config.fxScale * scale;
         foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
@@ -498,6 +498,7 @@ public class Juice : MonoBehaviour
             if (b.GetType().Name.Contains("CameraShake")) b.enabled = false;
         // Real time, so a paused or slowed game (level intro, hit-stop) still clears them.
         instance.StartCoroutine(RemoveAfter(go, 3f));
+        return go;
     }
 
     private static IEnumerator RemoveAfter(GameObject go, float seconds)
@@ -570,6 +571,8 @@ public class Juice : MonoBehaviour
         if (amount < 1000f) Text(player.position + Vector3.up * 0.7f, "-" + (int)amount, HurtRed, 1.1f);
     }
 
+    private static GameObject stunStars;
+
     public static void PlayerStunned()
     {
         SealyHaptics.Buzz(0.15f, 0.7f);
@@ -577,7 +580,11 @@ public class Juice : MonoBehaviour
         GameAudio.Play("stun", 0.8f);
         EventCount++;
         PlayerManagerScript player = PlayerManagerScript.Instance;
-        if (player != null && Ready) Fx(config.fxStun, player.transform.position + Vector3.up * 0.6f, 0.8f);
+        if (player == null || !Ready) return;
+        // The stars circle over Sealy's head and go wherever Sealy goes until the dizziness is over.
+        if (stunStars != null) Destroy(stunStars);
+        stunStars = Fx(config.fxStun, player.transform.position + Vector3.up * 0.6f, 0.8f);
+        if (stunStars != null) stunStars.AddComponent<StunStars>().player = player.GetComponent<PlayerMovement>();
     }
 
     /// <summary>A sea mine blew up: the same bang as a bomb.</summary>

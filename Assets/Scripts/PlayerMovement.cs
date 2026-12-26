@@ -83,6 +83,9 @@ public class PlayerMovement : MonoBehaviour
 
 	//! Sealy can be steered whenever not stunned: swimming in the water, or left/right and dive in the air
 	public bool CanSteer => !stunned;
+	public bool Stunned => stunned;
+	/// <summary>True while Sealy is leaping above the water.</summary>
+	public bool InAir => inAir;
 
 	//! Stick's sideways push while in the air, and whether it is pulled down to dive
 	private float airInputX;

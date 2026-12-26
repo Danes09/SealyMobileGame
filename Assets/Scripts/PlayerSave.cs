@@ -7,6 +7,8 @@ public static class PlayerSave
 {
     private const string CoinsKey = "sealy.coins";
     private const string HealthUpgradeKey = "sealy.healthUpgrade";
+    private const string AimUpgradeKey = "sealy.aimUpgrade";
+    private static int aimUpgrade = -1;   // read once: slow aim asks for it every frame
 
     public static int Coins
     {
@@ -17,6 +19,23 @@ public static class PlayerSave
     public static int HealthUpgrade
     {
         get { return Mathf.Max(0, PlayerPrefs.GetInt(HealthUpgradeKey, 0)); }
+    }
+
+    /// <summary>How many times the slow-motion aim range was upgraded in the shop.</summary>
+    public static int AimUpgrade
+    {
+        get
+        {
+            if (aimUpgrade < 0) aimUpgrade = Mathf.Max(0, PlayerPrefs.GetInt(AimUpgradeKey, 0));
+            return aimUpgrade;
+        }
+    }
+
+    public static void SetAimUpgrade(int value)
+    {
+        aimUpgrade = Mathf.Max(0, value);
+        PlayerPrefs.SetInt(AimUpgradeKey, aimUpgrade);
+        PlayerPrefs.Save();
     }
 
     public static void AddCoins(int amount)
@@ -45,6 +64,8 @@ public static class PlayerSave
     {
         PlayerPrefs.DeleteKey(CoinsKey);
         PlayerPrefs.DeleteKey(HealthUpgradeKey);
+        PlayerPrefs.DeleteKey(AimUpgradeKey);
+        aimUpgrade = 0;
         PlayerPrefs.Save();
     }
 }

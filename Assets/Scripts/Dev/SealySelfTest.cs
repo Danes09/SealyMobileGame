@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Developer self-test inside the built game. Does nothing unless the game is started with
-///   SealyBounce.exe -batchmode -sealyTest "C:\some\folder"
+///   SealyBounce.exe -batchmode -sealyTest "C:\some\folder" [-sealyPart menu|boss|power|look|bosses|aim]
 /// Then it plays the steps in SealySelfTest.Script.cs, writes results.txt and screenshots
 /// to that folder and quits. With -batchmode no window is shown.
 /// </summary>
@@ -27,6 +27,9 @@ public partial class SealySelfTest : MonoBehaviour
         if (dir == null) return;
         Application.logMessageReceived += OnLog;
         Application.runInBackground = true;
+        // As fast as a phone, not 1000 pictures a second: truer, and several parts can run at once.
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = 60;
         var go = new GameObject("SealySelfTest");
         DontDestroyOnLoad(go);
         go.AddComponent<SealySelfTest>();
@@ -41,7 +44,7 @@ public partial class SealySelfTest : MonoBehaviour
 
     IEnumerator Start()
     {
-        var steps = Flatten(Script());
+        var steps = Flatten(Script(Arg("-sealyPart")));
         while (true)
         {
             bool more;

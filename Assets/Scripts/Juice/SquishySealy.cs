@@ -20,6 +20,15 @@ public class SquishySealy : MonoBehaviour
     private static SquishySealy instance;
     private readonly List<Transform> visuals = new List<Transform>();
     private readonly List<Vector3> baseScales = new List<Vector3>();
+    private readonly List<Vector3> basePositions = new List<Vector3>();
+    private readonly List<Quaternion> baseTurns = new List<Quaternion>();
+
+    /// <summary>How Sealy strikes an aimed ball, picked from where the ball is sent.</summary>
+    public enum Move { Header, TailSpin, FlipSlam }
+    private const float StrikeTime = 0.36f;
+    private float strikeAge = StrikeTime;
+    private Move strike;
+    private Vector2 strikeReach, strikeAim;
     private Rigidbody2D body;
     private Vector2 lastVelocity;
     private float squash, squashSpeed, stretch;
@@ -28,6 +37,43 @@ public class SquishySealy : MonoBehaviour
     public static void Poke(float amount)
     {
         if (instance != null) instance.squashSpeed += amount * 14f;
+    }
+
+    /// <summary>
+    /// Sealy lunges at the ball and hits it: a header for a shot going up, a tail spin for a shot to the side,
+    /// a flip and slam for a shot going down. Returns the move used.
+    /// </summary>
+    public static Move Strike(Vector2 toBall, Vector2 aim)
+    {
+        float up = aim.normalized.y;
+        Move move = up > 0.75f ? Move.Header : up > -0.25f ? Move.TailSpin : Move.FlipSlam;
+        if (instance == null) return move;
+        instance.strike = move;
+        instance.strikeAge = 0f;
+        instance.strikeAim = aim.normalized;
+        instance.strikeReach = toBall.normalized * Mathf.Clamp(toBall.magnitude - 0.55f, 0f, 0.8f);
+        Poke(move == Move.Header ? 0.3f : -0.25f);
+        return move;
+    }
+
+    private void Strike(float dt)
+    {
+        strikeAge += dt;
+        float t = Mathf.Clamp01(strikeAge / StrikeTime);
+        // Out fast, back slower.
+        float reach = Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.55f));
+        float side = strikeAim.x >= 0f ? 1f : -1f, turn;
+        if (strike == Move.Header) turn = Mathf.Clamp(Vector2.SignedAngle(transform.up, strikeAim), -70f, 70f) * reach;
+        else if (strike == Move.TailSpin) turn = -side * 360f * (1f - (1f - t) * (1f - t));
+        else turn = -side * 180f * reach;
+        Vector3 offset = transform.InverseTransformVector(strikeReach * reach);
+        bool done = t >= 1f;
+        for (int i = 0; i < visuals.Count; i++)
+        {
+            if (visuals[i] == null) continue;
+            visuals[i].localPosition = done ? basePositions[i] : basePositions[i] + offset;
+            visuals[i].localRotation = done ? baseTurns[i] : Quaternion.Euler(0f, 0f, turn) * baseTurns[i];
+        }
     }
 
     private void Awake()
@@ -41,6 +87,8 @@ public class SquishySealy : MonoBehaviour
             if (child.GetComponent<Collider2D>() != null) continue;
             visuals.Add(child);
             baseScales.Add(child.localScale);
+            basePositions.Add(child.localPosition);
+            baseTurns.Add(child.localRotation);
         }
         if (body != null) lastVelocity = body.linearVelocity;
     }
@@ -78,5 +126,7 @@ public class SquishySealy : MonoBehaviour
         var factor = new Vector3(1f - s * 0.6f, 1f + s, 1f);
         for (int i = 0; i < visuals.Count; i++)
             if (visuals[i] != null) visuals[i].localScale = Vector3.Scale(baseScales[i], factor);
+
+        if (strikeAge < StrikeTime) Strike(dt);
     }
 }

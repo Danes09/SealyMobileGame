@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Small layout fixes applied when a level loads: the pause card's MUSIC / SOUND / VIBRATE
-/// buttons are spread evenly around the card's middle (they sat off to the right).
+/// buttons are spread evenly around the card's middle (they sat off to the right), and the
+/// "STARS LEFT" line moves down with the bars on phones with a camera hole (the bars covered it).
 /// </summary>
 public static class HudFixes
 {
@@ -22,7 +23,21 @@ public static class HudFixes
         var groups = Object.FindObjectsByType<AudioToggle>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Where(t => t.gameObject.scene == scene && t.transform.parent is RectTransform)
             .GroupBy(t => t.transform.parent);
+        KeepGoalUnderBars();
         foreach (var g in groups) Centre(g.Select(t => (RectTransform)t.transform).ToList(), (RectTransform)g.Key);
+    }
+
+    // The bars live in the phone's safe area, the goal line did not.
+    private static void KeepGoalUnderBars()
+    {
+        var ui = Object.FindFirstObjectByType<GameUIManagerScript>(FindObjectsInactive.Include);
+        var hud = Object.FindFirstObjectByType<GameHud>(FindObjectsInactive.Include);
+        var safe = hud != null ? hud.GetComponentInChildren<SafeArea>(true) : null;
+        if (ui == null || ui.playerboxleftui == null || safe == null) return;
+        var line = ui.playerboxleftui.rectTransform;
+        if (line.IsChildOf(safe.transform)) return;
+        line.SetParent(safe.transform, false);
+        line.SetAsFirstSibling();   // behind the pause and win cards
     }
 
     private static void Centre(List<RectTransform> row, RectTransform card)

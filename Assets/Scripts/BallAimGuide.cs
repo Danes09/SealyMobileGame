@@ -46,6 +46,8 @@ public class BallAimGuide : MonoBehaviour
         bool show = sealy != null && sealy.isActiveAndEnabled && ball.enabled && !TapReceiver.gameInputBlocked
             && Vector2.Distance(sealy.transform.position, transform.position) < ShowDistance;
         alpha = Mathf.MoveTowards(alpha, show ? 1f : 0f, Time.deltaTime * 6f);
+        // A chosen target has its own path (KickAim).
+        if (KickAim.ShowsPathFor(ball)) alpha = 0f;
 
         if (alpha <= 0f)
         {

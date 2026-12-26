@@ -81,8 +81,60 @@ public class BouncingBall : MonoBehaviour
 		bounceFromWater = false;
 	}
 
+	//! Every ball in play, for scripts that look for the nearest one.
+	public static readonly System.Collections.Generic.List<BouncingBall> All = new System.Collections.Generic.List<BouncingBall>();
+	public Vector2 Velocity { get { return rb2d.linearVelocity; } }
+	public bool IsLoose { get { return rb2d.bodyType == RigidbodyType2D.Dynamic && rb2d.simulated; } }
+
+	private const float KickPassSeconds = 0.3f;
+	private float kickPassUntil;
+	private readonly System.Collections.Generic.List<Collider2D> kickPassBall = new System.Collections.Generic.List<Collider2D>();
+	private readonly System.Collections.Generic.List<Collider2D> kickPassSeal = new System.Collections.Generic.List<Collider2D>();
+
+	//! An aimed strike (KickAim): the ball leaves with exactly this speed and direction. It passes through Sealy for a
+	//! moment, so Sealy's own body is never in the way of the shot.
+	public void Kick(Vector2 velocity, PlayerMovement sealy)
+	{
+		currentBounceCount = 0;
+		damageCollider.enabled = true;
+		rb2d.linearVelocity = velocity;
+		lastVelocity = velocity;
+		travelDir = velocity.normalized;
+
+		EndKickPass();
+		kickPassUntil = Time.time + KickPassSeconds;
+		kickPassBall.AddRange(GetComponentsInChildren<Collider2D>());
+		kickPassSeal.AddRange(sealy.GetComponentsInChildren<Collider2D>());
+		SetKickPass(true);
+
+		PlayerManagerScript.Instance.BounceBallEnergy();
+		Juice.BallHitBySealy(this);
+	}
+
+	private void SetKickPass(bool pass)
+	{
+		foreach (var a in kickPassBall)
+			foreach (var b in kickPassSeal)
+				if (a != null && b != null) Physics2D.IgnoreCollision(a, b, pass);
+	}
+
+	private void EndKickPass()
+	{
+		SetKickPass(false);
+		kickPassBall.Clear();
+		kickPassSeal.Clear();
+	}
+
+	private void OnEnable() { All.Add(this); }
+
 	public void CollidedWithSeal(Collision2D collision)
 	{
+		// Held in slow motion for an aimed strike: the touch waits until the player has chosen.
+		if (KickAim.Holds(this)) { KickAim.TouchedWhileHeld(); return; }
+		if (Time.time < kickPassUntil) return;
+		// A leaping Sealy does not bounce the ball away at once: the touch starts the slow-motion aim.
+		if (KickAim.StartOnTouch(this)) return;
+
 		PlayerMovement sealy = collision.transform.GetComponentInParent<PlayerMovement>();
 		HitBySeal(collision.transform.position, sealy != null ? sealy.MoveVelocity : Vector2.zero);
 		LetSealPass(collision.otherCollider, collision.collider);
@@ -390,6 +442,8 @@ public class BouncingBall : MonoBehaviour
 
 	private void OnDisable()
 	{
+		All.Remove(this);
+		EndKickPass();
 		EndSealPass();
 	}
 
@@ -397,6 +451,8 @@ public class BouncingBall : MonoBehaviour
 	{
 		if (passBallCollider != null && Time.time >= passUntil)
 			EndSealPass();
+		if (kickPassBall.Count > 0 && Time.time >= kickPassUntil)
+			EndKickPass();
 
 		RescueFromWater();
 		lastVelocity = rb2d.linearVelocity;

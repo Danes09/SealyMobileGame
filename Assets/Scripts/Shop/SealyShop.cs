@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The shop, built in code: tabs for ball skins, ball trails, Sealy colours, coins (in-app purchases and
-/// rewarded ads) and boosts (extra health). Opened by ShopScript.OpenShop from the menu's shop button.
+/// rewarded ads) and boosts (extra health, longer aim). Opened by ShopScript.OpenShop from the menu's shop button.
 /// </summary>
 public class SealyShop : MonoBehaviour
 {
@@ -134,6 +134,7 @@ public class SealyShop : MonoBehaviour
         else
         {
             cards.Add(HealthCard);
+            cards.Add(AimCard);
         }
 
         const float w = 310f, h = 400f, gap = 16f;
@@ -305,22 +306,38 @@ public class SealyShop : MonoBehaviour
         var shop = FindFirstObjectByType<ShopScript>();
         int max = shop != null ? shop.maxHealth : 100, price = shop != null ? shop.healthPrice : 100, per = shop != null ? shop.healthPerPurchase : 5;
         int owned = PlayerSave.HealthUpgrade;
+        UpgradeCard(at, "EXTRA\nHEALTH", new Color(1f, 0.45f, 0.45f), "+" + owned + " / +" + max, "", owned >= max ? 0 : price,
+            () => PlayerSave.SetHealthUpgrade(Mathf.Min(max, owned + per)), "+" + per + " MAX HEALTH!");
+    }
+
+    // The slow-motion aim starts while the ball is farther away. Each step costs more.
+    private void AimCard(Vector2 at)
+    {
+        int owned = Mathf.Min(PlayerSave.AimUpgrade, KickAim.UpgradePrices.Length), max = KickAim.UpgradePrices.Length;
+        UpgradeCard(at, "LONGER\nAIM", new Color(1f, 0.84f, 0.25f), owned + " / " + max, "SLOW AIM STARTS SOONER", owned >= max ? 0 : KickAim.UpgradePrices[owned],
+            () => PlayerSave.SetAimUpgrade(owned + 1), "LONGER AIM RANGE!");
+    }
+
+    // price 0: everything is bought.
+    private void UpgradeCard(Vector2 at, string title, Color colour, string have, string about, int price, System.Action give, string thanks)
+    {
         var card = Card(at, false);
-        SealyUI.Label(card, "EXTRA\nHEALTH", new Vector2(0f, 100f), 50f, new Color(1f, 0.45f, 0.45f), 290f);
-        SealyUI.Label(card, "+" + owned + " / +" + max, new Vector2(0f, -30f), 40f, Color.white, 290f);
+        SealyUI.Label(card, title, new Vector2(0f, 100f), 50f, colour, 290f);
+        SealyUI.Label(card, have, new Vector2(0f, about == "" ? -30f : -10f), 40f, Color.white, 290f);
+        if (about != "") SealyUI.Label(card, about, new Vector2(0f, -65f), 24f, new Color(0.85f, 0.95f, 1f), 290f);
         var b = SealyUI.Button(card, price + " COINS", new Vector2(0f, -145f), new Vector2(270f, 90f), Blue, () =>
         {
-            if (PlayerSave.HealthUpgrade >= max) return;
+            if (price <= 0) return;
             if (PlayerSave.TrySpend(price))
             {
-                PlayerSave.SetHealthUpgrade(Mathf.Min(max, PlayerSave.HealthUpgrade + per));
+                give();
                 GameAudio.Play("buy", 1f, 0f);
-                Toast("+" + per + " MAX HEALTH!", new Color(1f, 0.86f, 0.3f));
+                Toast(thanks, new Color(1f, 0.86f, 0.3f));
             }
             else { GameAudio.Play("ui_locked", 0.8f, 0f); Toast("NOT ENOUGH COINS", new Color(1f, 0.5f, 0.5f)); }
             Refresh();
         }, 36f);
-        if (owned >= max) SealyUI.SetButton(b, "MAX", Orange, false);
+        if (price <= 0) SealyUI.SetButton(b, "MAX", Orange, false);
     }
 }
 

@@ -114,6 +114,7 @@ public static class MenuLook
         SeasonEvent.DecorateMenu(world, home.transform);
         SurvivalButton(home.transform);
         SeasonEvent.AddSettingsRow();
+        AddSlowAimRow();
 
         // ARMOURY opens the power-up shop (replaces the old empty panel).
         var armouryButton = home.transform.Find("Armoury");
@@ -122,6 +123,40 @@ public static class MenuLook
         {
             ab.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
             ab.onClick.AddListener(ArmouryScreen.Open);
+        }
+    }
+
+    /// <summary>A SLOW AIM row (AIR, ALWAYS, OFF) in the free space above MUSIC, copied from the VIBRATE row.</summary>
+    private static void AddSlowAimRow()
+    {
+        AudioToggle vib = null, sound = null, music = null;
+        foreach (var t in Object.FindObjectsByType<AudioToggle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (t.kind == AudioToggle.Kind.SlowAim) return;
+            if (t.kind == AudioToggle.Kind.Vibration && t.transform.parent.Find("VibrateRowLabel") != null) vib = t;
+        }
+        if (vib == null) return;
+        var card = vib.transform.parent;
+        foreach (var t in card.GetComponentsInChildren<AudioToggle>(true))
+        {
+            if (t.kind == AudioToggle.Kind.Sound) sound = t;
+            if (t.kind == AudioToggle.Kind.Music) music = t;
+        }
+        if (sound == null || music == null) return;
+        // One row above MUSIC.
+        var move = new Vector3(0f, 2f * music.transform.position.y - sound.transform.position.y - vib.transform.position.y, 0f);
+        foreach (var from in new[] { vib.transform, card.Find("VibrateRowLabel"), card.Find("VibrateRowIcon") })
+        {
+            if (from == null) continue;
+            var copy = Object.Instantiate(from.gameObject, card);
+            copy.transform.position = from.position + move;
+            var toggle = copy.GetComponent<AudioToggle>();
+            if (toggle != null) { toggle.kind = AudioToggle.Kind.SlowAim; copy.name = "SlowAimToggle"; copy.SetActive(false); copy.SetActive(true); continue; }
+            var text = copy.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (text != null) { text.text = "SLOW AIM"; copy.name = "SlowAimRowLabel"; continue; }
+            copy.name = "SlowAimRowIcon";
+            var img = copy.GetComponentInChildren<UnityEngine.UI.Image>(true);
+            if (img != null) { img.sprite = PowerUps.Icon(PowerUps.Kind.AimBall); img.color = Color.white; img.preserveAspect = true; }
         }
     }
 
