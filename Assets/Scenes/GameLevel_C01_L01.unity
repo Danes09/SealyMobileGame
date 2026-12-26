@@ -2438,6 +2438,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 14272958811832415, guid: cc3aae08fc70a2f4f9c502c2b7c7dd3a, type: 3}
+      propertyPath: minSpeed
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 14272958811832415, guid: cc3aae08fc70a2f4f9c502c2b7c7dd3a, type: 3}
+      propertyPath: particlePrefab
+      value: 
+      objectReference: {fileID: 100000, guid: 18204b98237ccb540808f2cd2d78c2c8, type: 3}
     - target: {fileID: 192888865119870281, guid: cc3aae08fc70a2f4f9c502c2b7c7dd3a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -6342,7 +6350,7 @@ PrefabInstance:
       objectReference: {fileID: 1074259117}
     - target: {fileID: 2851742400433870660, guid: f01ba9bc16f03554bb0227d6ad3a99c8, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -49.000122
+      value: -49
       objectReference: {fileID: 0}
     - target: {fileID: 2851742401600999043, guid: f01ba9bc16f03554bb0227d6ad3a99c8, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
