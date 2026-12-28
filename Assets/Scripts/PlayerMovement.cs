@@ -110,12 +110,13 @@ public class PlayerMovement : MonoBehaviour
 	/// <summary>Sealy's speed in the water (zero in the air).</summary>
 	public Vector2 SwimVelocity { get { return swimVelocity; } }
 	/// <summary>Full swimming speed, and the upward speed Sealy needs to leap out of the water (for the speed dial).</summary>
-	public float TopSpeed { get { return movementSpeed; } }
+	public float TopSpeed { get { return movementSpeed * Seals.SwimSpeed; } }
 	public float LeapSpeed { get { return launchSpeed; } }
 
-	// A straight shot to a chosen spot (Secelia's abilities), in the water, in the air or from one into the other.
+	// A straight shot to a chosen spot (Secelia's abilities, Tuf's body slam), in the water, in the air or from one into the other.
 	private Vector2 dashVelocity;
 	private float dashLeft;
+	private bool dashFlat;
 	/// <summary>True while Sealy shoots straight to a spot; the stick and gravity wait.</summary>
 	public bool Dashing { get; private set; }
 
@@ -443,7 +444,7 @@ public class PlayerMovement : MonoBehaviour
 
 		if (pushing)
 		{
-			swimVelocity = Vector2.MoveTowards(swimVelocity, currentDirection * movementSpeed, swimAccel * dt);
+			swimVelocity = Vector2.MoveTowards(swimVelocity, currentDirection * TopSpeed, swimAccel * dt);
 		}
 		else
 		{
@@ -520,8 +521,9 @@ public class PlayerMovement : MonoBehaviour
 
 	/// <summary>
 	/// Shoots straight towards a spot, at most `reach` far. A dizzy Sealy wakes up first. False if there is nowhere to go.
+	/// Flat: lying on one side instead of head first (Tuf's body slam).
 	/// </summary>
-	public bool Dash(Vector2 target, float speed, float reach)
+	public bool Dash(Vector2 target, float speed, float reach, bool flat = false)
 	{
 		Vector2 way = target - (Vector2)transform.position;
 		if (!isActiveAndEnabled || way.sqrMagnitude < 0.01f)
@@ -538,6 +540,7 @@ public class PlayerMovement : MonoBehaviour
 		}
 
 		Dashing = true;
+		dashFlat = flat;
 		dashVelocity = way.normalized * speed;
 		dashLeft = Mathf.Min(way.magnitude, reach);
 		floating = false;
@@ -554,7 +557,7 @@ public class PlayerMovement : MonoBehaviour
 		dashLeft -= step;
 		transform.Translate(dashVelocity.normalized * step, Space.World);
 		rd2d.linearVelocity = Vector2.zero;
-		FaceAlong(dashVelocity, 30f);
+		FaceAlong(dashFlat ? Vector2.right : dashVelocity, 30f);
 
 		float over = transform.position.y - SurfaceY();
 		if (!inAir && over > 0.05f && dashVelocity.y > 0f)
@@ -570,6 +573,8 @@ public class PlayerMovement : MonoBehaviour
 		{
 			EndDash();
 			Land();
+			// A belly landing stops at the top, still flat, and then turns upright; a dive swims on.
+			if (dashFlat) swimVelocity = Vector2.down * 0.4f;
 			return;
 		}
 
@@ -592,7 +597,7 @@ public class PlayerMovement : MonoBehaviour
 		}
 		else
 		{
-			swimVelocity = Vector2.ClampMagnitude(dashVelocity, movementSpeed);
+			swimVelocity = Vector2.ClampMagnitude(dashVelocity, dashFlat ? 0.4f : movementSpeed);
 		}
 	}
 

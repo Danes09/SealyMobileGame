@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Purchasing;
 
 /// <summary>
-/// In-app purchases with Unity IAP 5: coin packs, the Golden pack (golden ball, trail and Sealy) and Secelia (before level 6 is done).
+/// In-app purchases with Unity IAP 5: coin packs, the Golden pack (golden ball, trail and Sealy), Secelia and Tuf (before they are free).
 /// The product ids must match the ones made in Google Play Console / App Store Connect.
 /// When no store is connected (editor, Windows test build, dev mode), purchases are simulated as TEST purchases.
 /// </summary>
@@ -15,6 +15,7 @@ public static class SealyIAP
     public const string CoinsBig = "com.musidevgames.sealybounce.coins_big";
     public const string GoldenPack = "com.musidevgames.sealybounce.golden_pack";
     public const string Secelia = "com.musidevgames.sealybounce.seal_secelia";
+    public const string Tuf = "com.musidevgames.sealybounce.seal_tuf";
 
     public class Pack
     {
@@ -31,6 +32,7 @@ public static class SealyIAP
         new Pack { id = CoinsBig, name = "TREASURE", coins = 8000, fallbackPrice = "$5.99" },
         new Pack { id = GoldenPack, name = "GOLDEN PACK", coins = 0, consumable = false, fallbackPrice = "$1.99" },
         new Pack { id = Secelia, name = "SECELIA", coins = 0, consumable = false, inShop = false, fallbackPrice = "$1.99" },
+        new Pack { id = Tuf, name = "TUF", coins = 0, consumable = false, inShop = false, fallbackPrice = "$1.99" },
     };
 
     private static StoreController store;
@@ -85,7 +87,9 @@ public static class SealyIAP
     /// <summary>True when a one-time pack was already bought.</summary>
     public static bool Owns(Pack pack)
     {
-        return !pack.consumable && (pack.id == GoldenPack ? OwnsGolden : pack.id == Secelia && Seals.Bought(Seals.Kind.Secelia));
+        if (pack.consumable) return false;
+        var seal = Seals.All.Find(s => s.productId == pack.id);
+        return pack.id == GoldenPack ? OwnsGolden : seal != null && Seals.Bought(seal.kind);
     }
 
     /// <summary>Buys a pack. The callback says if it worked, and a message for the player.</summary>
@@ -127,7 +131,8 @@ public static class SealyIAP
         var pack = Packs.Find(p => p.id == id);
         if (pack == null) return;
         if (pack.coins > 0) PlayerSave.AddCoins(pack.coins);
-        if (id == Secelia) Seals.Give(Seals.Kind.Secelia);
+        var seal = Seals.All.Find(s => s.productId == id);
+        if (seal != null) Seals.Give(seal.kind);
         if (id == GoldenPack)
         {
             PlayerPrefs.SetInt("sealy.iap.golden", 1);

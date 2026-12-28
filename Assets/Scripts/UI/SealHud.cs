@@ -1,17 +1,18 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Secelia's abilities on screen: two round buttons (quick escape in the air, in the water) and a small air leap badge
-/// (that one needs no button) in a column above the speed dial. A dark clock runs out while an ability gets ready, a bright
+/// The chosen seal's abilities on screen: two round buttons and a small badge for the one that needs no button
+/// (Secelia's air leap, Tuf's crate throw), in a column above the speed dial. A dark clock runs out while an ability gets ready, a bright
 /// ring while an escape is on. The first time, a line of help says which button and where to tap; it comes back in every level
 /// until the player has done it once.
 /// </summary>
 public class SealHud : MonoBehaviour
 {
     private const float GuideFor = 9f;              // seconds each line of help stays
-    private const float GuideLow = 610f, GuideHigh = 1260f;     // high while she chooses underwater, so it does not cover her
+    private const float GuideLow = 610f, GuideHigh = 1260f, GuideThrow = 1062f;     // high while she chooses underwater, so it does not cover her
 
     public static SealHud Instance { get; private set; }
     /// <summary>The line of help on screen, or "" (for the self-test).</summary>
@@ -29,7 +30,8 @@ public class SealHud : MonoBehaviour
         public Vector2 home;
     }
 
-    private Slot[] slots;
+    private readonly List<Slot> slots = new List<Slot>(), buttons = new List<Slot>();   // from the bottom up
+    private Seals.Ability[] mine;
     private Canvas canvas;
     private RectTransform guide;
     private Image guideIcon;
@@ -49,12 +51,14 @@ public class SealHud : MonoBehaviour
     {
         canvas = SealyUI.Screen("SealBar", 29);     // under the power-up list
         float up = SafeArea.BottomInset;
-        slots = new[]
+        mine = Seals.Find(Seals.Current).abilities;
+        for (int i = mine.Length - 1; i >= 0; i--)
         {
-            Make(Seals.Ability.EscapeWater, new Vector2(112f, 372f + up), 136f, true),
-            Make(Seals.Ability.EscapeAir, new Vector2(112f, 540f + up), 136f, true),
-            Make(Seals.Ability.AirLeap, new Vector2(112f, 686f + up), 100f, false),
-        };
+            bool press = Seals.HasButton(mine[i]);
+            var s = press ? Make(mine[i], new Vector2(112f, 372f + buttons.Count * 168f + up), 136f, true) : Make(mine[i], new Vector2(112f, 686f + up), 100f, false);
+            slots.Add(s);
+            if (press) buttons.Add(s);
+        }
 
         var pill = SealyUI.Box(canvas.transform, "SealGuide", Vector2.zero, new Vector2(760f, 124f), new Color(0.05f, 0.1f, 0.25f, 0.88f));
         guide = pill.rectTransform;
@@ -113,8 +117,8 @@ public class SealHud : MonoBehaviour
         var play = SealAbilities.Instance;
         if (canvas == null || play == null) return;
         canvas.enabled = Time.timeScale > 0f;
-        if (Input.GetKeyDown(KeyCode.Q)) Tap(slots[1]);
-        if (Input.GetKeyDown(KeyCode.R)) Tap(slots[0]);
+        if (Input.GetKeyDown(KeyCode.Q)) Tap(buttons[1]);
+        if (Input.GetKeyDown(KeyCode.R)) Tap(buttons[0]);
 
         Seals.Ability? next = Next();
         var cam = Camera.main;
@@ -146,26 +150,29 @@ public class SealHud : MonoBehaviour
         Teach(play, next, inAir);
     }
 
-    // Learn one thing at a time: the leap, then the escape in the air, then the one in the water.
-    private static Seals.Ability? Next()
+    // Learn one thing at a time, in the order of the seal's list.
+    private Seals.Ability? Next()
     {
-        foreach (var info in Seals.Abilities) if (!Seals.Learned(info.ability)) return info.ability;
+        foreach (var a in mine) if (!Seals.Learned(a)) return a;
         return null;
     }
 
     private void Teach(SealAbilities play, Seals.Ability? next, bool inAir)
     {
         string say = "";
-        Seals.Ability about = next ?? Seals.Ability.AirLeap;
+        Seals.Ability about = next ?? mine[0];
         if (play.Choosing)
         {
             // Always said: time is slow and the player has to do something now.
-            about = inAir ? Seals.Ability.EscapeAir : Seals.Ability.EscapeWater;
-            say = "TAP WHERE TO JUMP!";
+            about = play.Throwing ? Seals.Ability.CrateThrow : inAir ? Seals.Ability.EscapeAir : Seals.Ability.EscapeWater;
+            say = play.Throwing ? "TAP AN ENEMY TO THROW IT!" : "TAP WHERE TO JUMP!";
         }
-        else if (next.HasValue && Time.time > startAt)
+        else if (next.HasValue && Time.time > startAt && !play.SlamShowing)
         {
             if (next == Seals.Ability.AirLeap) say = "Leap, then TAP ABOVE THE WATER: Secelia shoots there!";
+            else if (next == Seals.Ability.BodySlam) say = "Tap this button: Tuf slams the water. The wave hits enemies near him!";
+            else if (next == Seals.Ability.HeavyHit) say = play.Left(next.Value) > 0f ? "It is on! Hit an enemy with the ball." : "Tap this button: for a few seconds the ball hurts more!";
+            else if (next == Seals.Ability.CrateThrow) say = "Let a crate touch Tuf. It does no damage, and you can THROW IT!";
             else if (play.Left(next.Value) > 0f) say = "It is on! If something hits you now, TAP WHERE TO JUMP.";
             else if (play.Wait(next.Value) <= 0f)
                 say = next == Seals.Ability.EscapeAir ? "Tap this button, then leap. A hit in the air does no damage!" : "Tap this button in the water. Mines, bombs and crates do no damage!";
@@ -179,7 +186,7 @@ public class SealHud : MonoBehaviour
         }
         bool show = say != "" && Time.unscaledTime < hideAt && !(PowerMenu.Instance != null && PowerMenu.Instance.IsOpen);
         if (guide.gameObject.activeSelf != show) guide.gameObject.SetActive(show);
-        if (show) guide.anchoredPosition = new Vector2(80f, (play.Choosing && !inAir ? GuideHigh : GuideLow) + SafeArea.BottomInset);
+        if (show) guide.anchoredPosition = new Vector2(80f, (play.Choosing && !inAir ? (play.Throwing ? GuideThrow : GuideHigh) : GuideLow) + SafeArea.BottomInset);
         if (show) guide.localScale = Vector3.one * (play.Choosing ? 1f + 0.03f * Mathf.Sin(Time.unscaledTime * 12f) : 1f);
     }
 

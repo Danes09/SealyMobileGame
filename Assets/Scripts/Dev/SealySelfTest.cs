@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Developer self-test inside the built game. Does nothing unless the game is started with
-///   SealyBounce.exe -batchmode -sealyTest "C:\some\folder" [-sealyPart menu|boss|power|look|bosses|aim|phone|seal]
+///   SealyBounce.exe -batchmode -sealyTest "C:\some\folder" [-sealyPart menu|boss|power|look|bosses|aim|phone|seal|tuf]
 /// Then it plays the steps in SealySelfTest.Script.cs, writes results.txt and screenshots
 /// to that folder and quits. With -batchmode no window is shown.
 /// </summary>

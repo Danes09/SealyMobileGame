@@ -27,7 +27,8 @@ public class ProjectileScript : MonoBehaviour
     public void DealDamage(Collision2D collision)
     {
         PlayerMovement player = collision.gameObject.GetComponentInParent<PlayerMovement>();
-        if (player)
+        // Switched off already: it touched two parts of the seal at once, and hurts only once.
+        if (player && gameObject.activeSelf)
         {
             // Secelia's quick escape: no damage, and she picks where to jump.
             if (SealAbilities.Dodge(transform.position))

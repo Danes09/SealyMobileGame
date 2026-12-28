@@ -6,11 +6,13 @@ using UnityEngine;
 ///   SEALY    all-rounder: slow-motion aim lasts longer
 ///   SECELIA  leaps a little higher; air leap, quick escape in the air, quick escape underwater.
 ///            Free after level 6, or bought earlier (one purchase).
+///   TUF      takes less damage, swims slower and uses more energy; body slam, heavy hit, crate throw.
+///            Free after level 10 (where Tuf is fed), or bought earlier.
 /// What the abilities do in a level is in SealAbilities; the choosing screen is SealScreen.
 /// </summary>
 public static class Seals
 {
-    public enum Kind { Sealy, Secelia }
+    public enum Kind { Sealy, Secelia, Tuf }
 
     public class Info
     {
@@ -21,7 +23,7 @@ public static class Seals
         public Ability[] abilities;
     }
 
-    public enum Ability { AirLeap, EscapeAir, EscapeWater }
+    public enum Ability { AirLeap, EscapeAir, EscapeWater, BodySlam, HeavyHit, CrateThrow }
     /// <summary>What an upgrade improves: how long it lasts, how strong it is, how fast it is ready again.</summary>
     public enum Track { Longer, Stronger, Faster }
 
@@ -48,6 +50,9 @@ public static class Seals
         new Info { kind = Kind.Secelia, name = "SECELIA", style = "QUICK LEAPER", passive = "LEAPS A LITTLE HIGHER", picture = "secelia",
             colour = new Color(1f, 0.55f, 0.7f), freeAfterLevel = 6, productId = SealyIAP.Secelia,
             abilities = new[] { Ability.AirLeap, Ability.EscapeAir, Ability.EscapeWater } },
+        new Info { kind = Kind.Tuf, name = "TUF", style = "HEAVY HITTER", passive = "TAKES LESS DAMAGE, SWIMS SLOWER", picture = "tuf",
+            colour = new Color(0.85f, 0.6f, 0.38f), freeAfterLevel = 10, productId = SealyIAP.Tuf,
+            abilities = new[] { Ability.BodySlam, Ability.HeavyHit, Ability.CrateThrow } },
     };
 
     public static readonly List<AbilityInfo> Abilities = new List<AbilityInfo>
@@ -61,6 +66,23 @@ public static class Seals
             about = "Hit in the air? No damage: tap where to jump.", upgrades = Escape() },
         new AbilityInfo { ability = Ability.EscapeWater, name = "QUICK ESCAPE: WATER", icon = "escape_water", colour = new Color(0.3f, 0.8f, 0.8f),
             about = "The same against mines, bombs and crates in the water.", upgrades = Escape() },
+        new AbilityInfo { ability = Ability.BodySlam, name = "BODY SLAM", icon = "body_slam", colour = new Color(1f, 0.6f, 0.2f),
+            about = "Jump and crash down: the wave hits enemies near Tuf.",
+            upgrades = new[] {
+                new Upgrade { track = Track.Longer, prices = new[] { 100, 200, 300, 400 }, first = 3.2f, step = 0.4f, now = "REACH {0:0.0}", more = "+0.4" },
+                new Upgrade { track = Track.Stronger, prices = new[] { 300, 600 }, first = 1f, step = 1f, now = "DAMAGE {0:0}", more = "+1" },
+                new Upgrade { track = Track.Faster, prices = new[] { 100, 200, 300, 400 }, first = 12f, step = -1.5f, now = "READY IN {0:0.#}s", more = "-1.5s" } } },
+        new AbilityInfo { ability = Ability.HeavyHit, name = "HEAVY HIT", icon = "heavy_hit", colour = new Color(0.6f, 0.4f, 0.9f),
+            about = "The ball hurts more. Swimming uses more energy.",
+            upgrades = new[] {
+                new Upgrade { track = Track.Longer, prices = new[] { 100, 200, 300, 400 }, first = 6f, step = 1f, now = "LASTS {0:0}s", more = "+1s" },
+                new Upgrade { track = Track.Stronger, prices = new[] { 300, 600 }, first = 1f, step = 1f, now = "DAMAGE +{0:0}", more = "+1" },
+                new Upgrade { track = Track.Faster, prices = new[] { 100, 200, 300, 400 }, first = 20f, step = -2.5f, now = "READY IN {0:0.#}s", more = "-2.5s" } } },
+        new AbilityInfo { ability = Ability.CrateThrow, name = "CRATE THROW", icon = "crate_throw", colour = new Color(0.25f, 0.62f, 0.95f),
+            about = "A crate hits Tuf? No damage: tap to throw it back.",
+            upgrades = new[] {
+                new Upgrade { track = Track.Stronger, prices = new[] { 300, 600 }, first = 2f, step = 1f, now = "DAMAGE {0:0}", more = "+1" },
+                new Upgrade { track = Track.Faster, prices = new[] { 100, 200, 300, 400 }, first = 10f, step = -1.5f, now = "READY IN {0:0.#}s", more = "-1.5s" } } },
     };
 
     private static Upgrade[] Escape()
@@ -95,6 +117,11 @@ public static class Seals
     }
 
     public static bool Is(Kind k) { return Current == k; }
+
+    /// <summary>True when the seal in play has this ability.</summary>
+    public static bool Has(Ability a) { return System.Array.IndexOf(Find(Current).abilities, a) >= 0; }
+    /// <summary>Abilities with a button. The others start by themselves: a tap in the air, a crate that hits.</summary>
+    public static bool HasButton(Ability a) { return a != Ability.AirLeap && a != Ability.CrateThrow; }
 
     public static void Choose(Kind k)
     {
@@ -141,6 +168,10 @@ public static class Seals
     public static float LeapBoost { get { return Is(Kind.Secelia) ? 1.1f : 1f; } }
     /// <summary>Real seconds to choose a target in slow motion.</summary>
     public static float AimSeconds { get { return Is(Kind.Sealy) ? 2.2f : 1.6f; } }
+    /// <summary>Tuf: every hit hurts less, swimming is slower and everything costs more energy.</summary>
+    public static float DamageTaken { get { return Is(Kind.Tuf) ? 0.7f : 1f; } }
+    public static float SwimSpeed { get { return Is(Kind.Tuf) ? 0.85f : 1f; } }
+    public static float EnergyUse { get { return Is(Kind.Tuf) ? 1.5f : 1f; } }
 
     // ------------------------------------------------------------------ ability upgrades (coins)
 

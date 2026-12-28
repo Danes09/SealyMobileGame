@@ -11,7 +11,7 @@ using UnityEngine.UI;
 // It changes the saved game (coins, progress, upgrades) and puts everything back, so it runs alone.
 public partial class SealySelfTest
 {
-    private static readonly string[] SealKeys = { "sealy.seal", "sealy.seal.owned.Secelia", "sealy.seal.seen.Secelia", "sealy.highestUnlockedLevel", "sealy.devModeOn", "sealy.coins", "sealy.kickaim.seen" };
+    private static readonly string[] SealKeys = { "sealy.seal", "sealy.seal.owned.Secelia", "sealy.seal.seen.Secelia", "sealy.seal.owned.Tuf", "sealy.seal.seen.Tuf", "sealy.highestUnlockedLevel", "sealy.devModeOn", "sealy.coins", "sealy.kickaim.seen" };
 
     private static Button Named(string name)
     {
@@ -93,6 +93,7 @@ public partial class SealySelfTest
         // ---------------------------------------------------------------- the choosing screen
         Seals.TestPick = null;
         PlayerPrefs.SetInt("sealy.seal", 0); PlayerPrefs.SetInt("sealy.seal.owned.Secelia", 0); PlayerPrefs.SetInt("sealy.seal.seen.Secelia", 0);
+        PlayerPrefs.SetInt("sealy.seal.owned.Tuf", 0); PlayerPrefs.SetInt("sealy.seal.seen.Tuf", 0);
         DevMode.On = false; LevelProgress.SetHighestUnlocked(4);
         Time.timeScale = 1f; SceneManager.LoadScene("MainMenuScene"); yield return 2.0;
         Check(!Seals.IsUnlocked(Seals.Kind.Secelia) && Seals.NewlyEarned() == null, "before level 6 is done Secelia is locked");
@@ -135,6 +136,36 @@ public partial class SealySelfTest
         yield return 2.0;
         Check(SceneManager.GetActiveScene().name == LevelProgress.SceneNameFor(7) && Seals.Is(Seals.Kind.Secelia) && FindFirstObjectByType<SealLook>() != null, "PLAY starts level 7 with Secelia");
         Check(Seals.NewlyEarned() == null, "the NEW screen comes only once");
+
+        // Tuf: free after level 10, or bought.
+        SceneManager.LoadScene("MainMenuScene"); yield return 1.5;
+        LevelProgress.SetHighestUnlocked(10);
+        Check(!Seals.IsUnlocked(Seals.Kind.Tuf) && Seals.NewlyEarned() == null, "before level 10 is done Tuf is locked");
+        SealScreen.Open(LevelProgress.SceneNameFor(10), "LEVEL 10: " + LevelInfo.TitleOf(10)); yield return 0.4;
+        card = Named("Card Tuf"); if (card != null) card.onClick.Invoke();
+        yield return 0.4;
+        Check(Named("SealBuy") != null && Named("SealPlay") == null && Named("Upgrade BodySlam Longer") != null && !Named("Upgrade BodySlam Longer").interactable, "locked Tuf can be looked at and bought");
+        Shot("tuf_locked");
+        DevMode.On = true; bought = null;
+        SealyIAP.Buy(SealyIAP.Packs.Find(p => p.id == SealyIAP.Tuf), (ok, m) => bought = ok);
+        DevMode.On = false;
+        Check(bought == true && Seals.IsUnlocked(Seals.Kind.Tuf) && !Seals.Bought(Seals.Kind.Secelia) && SealyIAP.Owns(SealyIAP.Packs.Find(p => p.id == SealyIAP.Tuf)), "buying opens Tuf, and only Tuf");
+        SealScreen.Close(); yield return 0.2;
+        PlayerPrefs.SetInt("sealy.seal.owned.Tuf", 0); PlayerPrefs.SetInt("sealy.seal.seen.Tuf", 0); PlayerPrefs.SetInt("sealy.coins", 700);
+        LevelProgress.SetHighestUnlocked(11);
+        Check(Seals.NewlyEarned() != null && Seals.NewlyEarned().kind == Seals.Kind.Tuf, "finishing level 10 opens Tuf for free");
+        SealScreen.Open(LevelProgress.SceneNameFor(11), "LEVEL 11: " + LevelInfo.TitleOf(11)); yield return 0.5;
+        Shot("tuf_new");
+        foreach (var n in new[] { "Upgrade BodySlam Longer", "Upgrade HeavyHit Stronger", "Upgrade CrateThrow Faster" }) { var b = Named(n); if (b != null) b.onClick.Invoke(); yield return 0.2; }
+        Check(PlayerSave.Coins == 200 && Seals.Value(Seals.Ability.BodySlam, Seals.Track.Longer) > 3.5f && Seals.Value(Seals.Ability.HeavyHit, Seals.Track.Stronger) > 1.9f && Seals.Value(Seals.Ability.CrateThrow, Seals.Track.Faster) < 8.6f,
+            "Tuf's upgrades cost coins: 700 -> " + PlayerSave.Coins);
+        foreach (var i in Seals.Abilities) foreach (var u in i.upgrades) Seals.SetLevel(i.ability, u.track, 9);
+        Check(Seals.Value(Seals.Ability.BodySlam, Seals.Track.Longer) < 4.9f && Seals.Value(Seals.Ability.BodySlam, Seals.Track.Faster) > 5.9f && Seals.Value(Seals.Ability.HeavyHit, Seals.Track.Stronger) < 3.1f && Seals.Value(Seals.Ability.CrateThrow, Seals.Track.Faster) > 3.9f,
+            "Tuf's upgrades stop at their maximum");
+        foreach (var i in Seals.Abilities) foreach (var u in i.upgrades) Seals.SetLevel(i.ability, u.track, 0);
+        go = Named("SealPlay"); if (go != null) go.onClick.Invoke();
+        yield return 2.0;
+        Check(Seals.Is(Seals.Kind.Tuf) && SealAbilities.Instance != null && FindFirstObjectByType<SealLook>() != null, "PLAY starts level 11 with Tuf");
 
         // ---------------------------------------------------------------- look and leap
         Seals.TestPick = Seals.Kind.Sealy;
@@ -319,7 +350,7 @@ public partial class SealySelfTest
             Check(!seal.InAir && seal.CanSteer, "and swims on normally");
         }
         else Check(false, "a mine could be tried");
-        Check(Seals.Abilities.All(i => Seals.Learned(i.ability)), "all three guides are finished after one use each");
+        Check(Seals.Find(Seals.Kind.Secelia).abilities.All(Seals.Learned), "all three guides are finished after one use each");
         yield return 0.5;
         Check(SealHud.Instance.Guide == "", "and no guide shows any more");
 

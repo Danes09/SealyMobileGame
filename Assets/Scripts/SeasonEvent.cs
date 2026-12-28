@@ -145,7 +145,7 @@ public static class SeasonEvent
             : new Vector3(b.center.x + b.size.x * 0.04f, b.center.y + b.size.y * 0.36f, 0f);
         if (sealy.name == SealLook.BodyName)
         {
-            // Secelia's body is one long picture with the head on top: the hat sits on the very top of it.
+            // Secelia's and Tuf's body is one long picture with the head on top: the hat sits on the very top of it.
             go.transform.localScale = Vector3.one * (b.size.x * 0.62f / 1.28f);
             go.transform.localPosition = new Vector3(b.center.x + b.size.x * 0.06f, b.center.y + b.size.y * 0.5f, 0f);
         }

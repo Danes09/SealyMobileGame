@@ -47,11 +47,16 @@ public class FallingCrate : SpawnableItem
         pointsChance = tPointsChance;
     }
 
+	// Destroy waits until the end of the frame: without this, a crate that touches two parts of the seal at once hurts twice.
+	private bool spent;
+
 	public void TakeDamage(Collision2D collision)
 	{
+		if (spent) return;
 		BouncingBall ball = collision.gameObject.GetComponent<BouncingBall>();
 		if (ball)
 		{
+			spent = true;
 			SpawnItem();
 			OnCrateDestroyedByDamage?.Invoke();
 			return;
@@ -62,8 +67,15 @@ public class FallingCrate : SpawnableItem
 	{
 		PlayerMovement player = collision.gameObject.GetComponentInParent<PlayerMovement>();
 
-		if (player && !PlayerManagerScript.Instance.isInvulnerable) //
+		if (player && !spent && !PlayerManagerScript.Instance.isInvulnerable) //
 		{
+			spent = true;
+			// Tuf catches it, and a tap picks where to throw it.
+			if (SealAbilities.Catch(gameObject))
+			{
+				Destroy(gameObject);
+				return;
+			}
 			// Secelia's quick escape: the crate does nothing, and she picks where to jump.
 			if (SealAbilities.Dodge(transform.position))
 			{

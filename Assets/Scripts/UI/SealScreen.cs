@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// CHOOSE YOUR SEAL, shown before a level (from the map, SURVIVAL, or NEXT LEVEL when a seal was just earned).
-/// Two cards at the top, below them what the chosen seal can do with its upgrades (coins), and PLAY.
+/// A card for each seal at the top, below them what the chosen seal can do with its upgrades (coins), and PLAY.
 /// A locked seal shows how to get it: free after a level, or bought now.
 /// </summary>
 public class SealScreen : MonoBehaviour
@@ -80,7 +80,7 @@ public class SealScreen : MonoBehaviour
     private void Refresh()
     {
         for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
-        for (int i = 0; i < Seals.All.Count; i++) Card(Seals.All[i], new Vector2(-240f + i * 480f, 490f));
+        for (int i = 0; i < Seals.All.Count; i++) Card(Seals.All[i], new Vector2((i - (Seals.All.Count - 1) * 0.5f) * 318f, 490f));
 
         var info = Seals.Find(shown);
         bool mine = Seals.IsUnlocked(shown);
@@ -100,7 +100,7 @@ public class SealScreen : MonoBehaviour
         else
         {
             var pack = SealyIAP.Packs.Find(p => p.id == info.productId);
-            var buy = SealyUI.Button(content, "GET HER NOW: " + SealyIAP.PriceText(pack), new Vector2(0f, -745f), new Vector2(640f, 130f), Orange, () => Buy(pack), 44f);
+            var buy = SealyUI.Button(content, "GET " + info.name + " NOW: " + SealyIAP.PriceText(pack), new Vector2(0f, -745f), new Vector2(640f, 130f), Orange, () => Buy(pack), 44f);
             buy.name = "SealBuy";
         }
         coins.text = PlayerSave.Coins.ToString();
@@ -109,24 +109,24 @@ public class SealScreen : MonoBehaviour
     private void Card(Seals.Info info, Vector2 at)
     {
         bool on = shown == info.kind, mine = Seals.IsUnlocked(info.kind);
-        if (on) SealyUI.Box(content, "Frame", at, new Vector2(464f, 454f), Gold);
-        var card = SealyUI.Box(content, "Card " + info.kind, at, new Vector2(446f, 436f), on ? Color.Lerp(info.colour, new Color(0.1f, 0.16f, 0.3f), 0.45f) : new Color(0.2f, 0.27f, 0.42f, 1f));
+        if (on) SealyUI.Box(content, "Frame", at, new Vector2(320f, 474f), Gold);
+        var card = SealyUI.Box(content, "Card " + info.kind, at, new Vector2(302f, 456f), on ? Color.Lerp(info.colour, new Color(0.1f, 0.16f, 0.3f), 0.45f) : new Color(0.2f, 0.27f, 0.42f, 1f));
         card.raycastTarget = true;
         var tap = card.gameObject.AddComponent<Button>();
         tap.transition = Selectable.Transition.None;
         var kind = info.kind;
         tap.onClick.AddListener(() => Show(kind));
 
-        var pic = SealyUI.Icon(card.transform, Seals.Picture(info.kind), new Vector2(0f, 70f), 250f);
+        var pic = SealyUI.Icon(card.transform, Seals.Picture(info.kind), new Vector2(0f, 84f), 238f);
         if (info.kind == Seals.Kind.Sealy) pic.color = Cosmetics.ColourNow(Cosmetics.Equipped(Cosmetics.Kind.Sealy));
         if (!mine) pic.color = new Color(0.35f, 0.38f, 0.5f);
         else if (on) { var b = pic.gameObject.AddComponent<UIBob>(); b.height = 8f; b.tilt = 3f; b.speed = 2f; }
-        SealyUI.Label(card.transform, info.name, new Vector2(0f, -85f), 50f, Color.white, 420f);
-        SealyUI.Label(card.transform, mine ? info.style : "FREE AFTER LEVEL " + info.freeAfterLevel, new Vector2(0f, -133f), 30f, mine ? Soft : Gold, 420f);
-        SealyUI.Label(card.transform, info.passive, new Vector2(0f, -178f), 25f, mine ? Gold : Soft, 430f);
+        SealyUI.Label(card.transform, info.name, new Vector2(0f, -68f), 48f, Color.white, 290f);
+        SealyUI.Label(card.transform, mine ? info.style : "FREE AFTER LEVEL " + info.freeAfterLevel, new Vector2(0f, -114f), 26f, mine ? Soft : Gold, 296f);
+        SealyUI.Label(card.transform, info.passive, new Vector2(0f, -170f), 24f, mine ? Gold : Soft, 270f);
         var theme = SealyUITheme.Current;
-        if (!mine && theme != null) SealyUI.Icon(card.transform, theme.lockIcon, new Vector2(0f, 70f), 110f);
-        if (fresh == info) SealyUI.Label(card.transform, "NEW!", new Vector2(-150f, 180f), 44f, Gold, 200f);
+        if (!mine && theme != null) SealyUI.Icon(card.transform, theme.lockIcon, new Vector2(0f, 84f), 104f);
+        if (fresh == info) SealyUI.Label(card.transform, "NEW!", new Vector2(-98f, 200f), 32f, Gold, 110f);
     }
 
     private void AllRounder()

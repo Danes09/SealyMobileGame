@@ -99,7 +99,7 @@ public static class PowerUps
             default: return 10f;
         }
     }
-    public static float BallDamage { get { return IsOn(Kind.PowerBall) ? 2f : 1f; } }
+    public static float BallDamage { get { return (IsOn(Kind.PowerBall) ? 2f : 1f) + SealAbilities.ExtraBallDamage; } }
 
     /// <summary>Uses one charge of a power-up now. False if there is none or it is already running.</summary>
     public static bool Use(Kind k)

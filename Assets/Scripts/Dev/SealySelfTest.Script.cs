@@ -44,6 +44,7 @@ public partial class SealySelfTest
         if (all || part == "aim") yield return AimScript();
         if (all || part == "phone") yield return PhoneFeedback();
         if (all || part == "seal") yield return SealScript();
+        if (all || part == "tuf") yield return TufScript();
     }
 
     IEnumerator MenuAndAds()

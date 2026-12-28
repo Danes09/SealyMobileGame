@@ -213,7 +213,7 @@ public class KickAim : MonoBehaviour
 
     private bool CanAim()
     {
-        return sealy != null && sealy.isActiveAndEnabled && !sealy.Stunned && !SealAbilities.IsChoosing && !TapReceiver.gameInputBlocked
+        return sealy != null && sealy.isActiveAndEnabled && !sealy.Stunned && !SealAbilities.IsBusy && !TapReceiver.gameInputBlocked
             && PlayerManagerScript.Instance != null;
     }
 

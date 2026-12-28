@@ -143,7 +143,7 @@ public class PlayerManagerScript : MonoBehaviour
     {
         // Only decrease player energy when player is moving.
         if (playerIsMoving == true)
-            EditPlayerEnergy(false, energyUsedPerHalfSecondSwim);
+            EditPlayerEnergy(false, energyUsedPerHalfSecondSwim * Seals.EnergyUse * SealAbilities.SwimEnergy);
     }
 
     void CheckPlayerHealth()
@@ -175,12 +175,12 @@ public class PlayerManagerScript : MonoBehaviour
 
     public void SwitchDirectionEnergy()
     {
-        EditPlayerEnergy(false, energyUsedToSwitchDirection);
+        EditPlayerEnergy(false, energyUsedToSwitchDirection * Seals.EnergyUse);
     }
 
     public void BounceBallEnergy()
     {
-        EditPlayerEnergy(false, energyUsedToBounceTheBall);
+        EditPlayerEnergy(false, energyUsedToBounceTheBall * Seals.EnergyUse);
     }
 
     public void StunnedEnergyLost()
@@ -256,6 +256,7 @@ public class PlayerManagerScript : MonoBehaviour
             playerHealth = playerHealth + value;
         else if (togglePlusMinus == false)
         {
+            if (Seals.DamageTaken < 1f) value = Mathf.Round(value * Seals.DamageTaken);     // Tuf is tough
             playerHealth = playerHealth - value;
             Juice.PlayerHurt(transform, value);
             CheckPlayerHealth();
