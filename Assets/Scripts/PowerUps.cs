@@ -4,8 +4,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Power-ups the player buys in the ARMOURY (coins) and uses during a level: the POWER button in
-/// the corner opens the list and slows time while choosing (see PowerMenu). Each use costs one charge. Everyone starts with one free charge of each.
+/// Power-ups. The player takes 3 of the 7 into a level (chosen on the seal screen, SealScreen). The POWER button in the
+/// corner opens them and slows time while choosing (see PowerMenu). Each works once per level and is back in the next one.
+/// Coins buy more uses per level for good, up to 3 (in the ARMOURY, or while choosing).
 ///   SHIELD      6 s: nothing hurts Sealy (a bubble shows it)
 ///   MULTI-BALL  10 s: two extra balls
 ///   FRIEND      12 s: a friend seal swims to the ball and knocks it at the enemies
@@ -39,29 +40,82 @@ public static class PowerUps
 
     public static Info Find(Kind k) { return All.Find(i => i.kind == k); }
 
-    // ------------------------------------------------------------------ charges
+    // ------------------------------------------------------------------ the three to take along
 
-    private const string Key = "sealy.power.";
+    public const int Slots = 3, MostUses = 3;
+    private const string SlotKey = "sealy.power.slot", UsesKey = "sealy.power.uses.";
+    private static readonly Kind[] FirstPick = { Kind.Shield, Kind.MultiBall, Kind.Heal };
+    /// <summary>Self-test: these instead of the saved choice.</summary>
+    public static Kind[] TestPick;
 
-    public static int Charges(Kind k)
+    public static Kind Slot(int i)
     {
-        if (!PlayerPrefs.HasKey(Key + k)) PlayerPrefs.SetInt(Key + k, 1);   // one free try of each
-        return PlayerPrefs.GetInt(Key + k, 1);
+        if (TestPick != null) return TestPick[i];
+        return (Kind)Mathf.Clamp(PlayerPrefs.GetInt(SlotKey + i, (int)FirstPick[i]), 0, All.Count - 1);
     }
 
-    public static void AddCharges(Kind k, int n)
+    /// <summary>The slot this power-up is in, or -1.</summary>
+    public static int SlotOf(Kind k)
     {
-        PlayerPrefs.SetInt(Key + k, Mathf.Max(0, Charges(k) + n));
+        for (int i = 0; i < Slots; i++) if (Slot(i) == k) return i;
+        return -1;
+    }
+
+    /// <summary>Puts a power-up in a slot. If it was in another slot, the two change places.</summary>
+    public static void Choose(int slot, Kind k)
+    {
+        var now = new Kind[Slots];
+        for (int i = 0; i < Slots; i++) now[i] = Slot(i);
+        int other = SlotOf(k);
+        if (other >= 0) now[other] = now[slot];
+        now[slot] = k;
+        for (int i = 0; i < Slots; i++) PlayerPrefs.SetInt(SlotKey + i, (int)now[i]);
         PlayerPrefs.Save();
     }
 
-    public static bool Buy(Kind k)
+    // ------------------------------------------------------------------ uses per level
+
+    public static int Uses(Kind k) { return 1 + Mathf.Clamp(PlayerPrefs.GetInt(UsesKey + k, 0), 0, MostUses - 1); }
+
+    /// <summary>Coins for one more use per level, 0 when it has the most.</summary>
+    public static int Price(Kind k)
     {
-        var info = Find(k);
-        if (info == null || !PlayerSave.TrySpend(info.price)) return false;
-        AddCharges(k, 1);
+        int have = Uses(k);
+        return have >= MostUses ? 0 : Find(k).price * (have == 1 ? 3 : 6);
+    }
+
+    public static bool BuyUse(Kind k)
+    {
+        int price = Price(k);
+        if (price <= 0 || !PlayerSave.TrySpend(price)) return false;
+        PlayerPrefs.SetInt(UsesKey + k, Uses(k));      // stored as the extra uses
+        PlayerPrefs.Save();
         return true;
     }
+
+    private static readonly List<Kind> taken = new List<Kind>();
+    private static readonly Dictionary<Kind, int> usesLeft = new Dictionary<Kind, int>();
+
+    /// <summary>The power-ups in play in this level.</summary>
+    public static IList<Kind> Taken { get { return taken; } }
+    public static int UsesLeft(Kind k) { int n; return usesLeft.TryGetValue(k, out n) ? n : 0; }
+
+    /// <summary>All uses back: at the start of a level, and every few waves in survival.</summary>
+    public static void Refill()
+    {
+        taken.Clear();
+        usesLeft.Clear();
+        for (int i = 0; i < Slots; i++)
+        {
+            Kind k = Slot(i);
+            if (taken.Contains(k)) continue;
+            taken.Add(k);
+            usesLeft[k] = Uses(k);
+        }
+    }
+
+    /// <summary>Extra uses for this level only.</summary>
+    public static void Give(Kind k, int n) { usesLeft[k] = UsesLeft(k) + n; }
 
     private static Sprite[] icons;
     public static Sprite Icon(Kind k)
@@ -101,10 +155,10 @@ public static class PowerUps
     }
     public static float BallDamage { get { return (IsOn(Kind.PowerBall) ? 2f : 1f) + SealAbilities.ExtraBallDamage; } }
 
-    /// <summary>Uses one charge of a power-up now. False if there is none or it is already running.</summary>
+    /// <summary>Uses a power-up now. False if it has no use left in this level or is already running.</summary>
     public static bool Use(Kind k)
     {
-        if (Charges(k) <= 0 || IsOn(k) || Runner.Instance == null) return false;
+        if (UsesLeft(k) <= 0 || IsOn(k) || Runner.Instance == null) return false;
         var player = PlayerManagerScript.Instance;
         if (player == null) return false;
         var info = Find(k);
@@ -123,14 +177,14 @@ public static class PowerUps
                 Juice.ItemCollected(ItemDrop.ITEM_HEAL, player.transform.position);
                 break;
         }
-        AddCharges(k, -1);
+        usesLeft[k] = UsesLeft(k) - 1;
         Juice.Text(player.transform.position + Vector3.up * 1.1f, info.name + "!", info.colour, 1f);
         GameAudio.Play("unlock", 0.9f, 0f);
         SealyHaptics.Tap(0.6f);
         return true;
     }
 
-    /// <summary>A shield that costs no charge (after CONTINUE, so Sealy is not hit again at once).</summary>
+    /// <summary>A shield that costs no use (after CONTINUE, so Sealy is not hit again at once).</summary>
     public static void FreeShield()
     {
         if (Runner.Instance == null || IsOn(Kind.Shield)) return;
@@ -148,6 +202,7 @@ public static class PowerUps
     private static void Begin(Scene scene)
     {
         until.Clear();
+        Refill();
         if (!scene.name.StartsWith("GameLevel") || Object.FindFirstObjectByType<Runner>() != null) return;
         new GameObject("PowerUps").AddComponent<Runner>();
     }

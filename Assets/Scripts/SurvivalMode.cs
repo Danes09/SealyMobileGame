@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 /// Survival: an endless level (opened from the SURVIVAL button on the main menu).
 /// There is no goal; a new wave starts every 30 seconds with tougher, faster penguins
 /// (killed penguins come back, plus one more every 2 waves, up to 3 more). Each wave also drops a heart.
+/// Every 5 waves the power-ups can be used again.
 /// The best time and wave are saved and shown at the top.
 /// </summary>
 public class SurvivalMode : MonoBehaviour
@@ -22,6 +23,9 @@ public class SurvivalMode : MonoBehaviour
     private TextMeshProUGUI waveLabel, bestLabel;
     private bool over;
 
+    private const int RefillWaves = 5;
+
+    public static bool IsRunning { get { return current != null; } }
     public static bool IsUnlocked { get { return LevelProgress.IsUnlocked(UnlockAfterLevel + 1); } }
     public static float BestSeconds { get { return PlayerPrefs.GetFloat(BestKey, 0f); } }
 
@@ -100,10 +104,13 @@ public class SurvivalMode : MonoBehaviour
     private void NextWave()
     {
         wave++;
+        bool refill = wave % RefillWaves == 1;      // waves 6, 11, 16...
+        if (refill) PowerUps.Refill();
         var cam = Camera.main;
         if (cam != null)
         {
             Juice.Hint(cam.transform.position + Vector3.up * 1.5f, "WAVE " + wave + "!", new Color(1f, 0.84f, 0.25f), 1.7f, 1.6f);
+            if (refill) Juice.Hint(cam.transform.position + Vector3.up * 0.75f, "POWER-UPS ARE BACK!", new Color(0.45f, 1f, 0.55f), 0.9f, 1.6f);
             HealPickup.Drop(cam.transform.position + new Vector3(Random.Range(-1.5f, 1.5f), cam.orthographicSize - 1f, 0f));
         }
         GameAudio.Play("unlock", 0.8f, 0f);

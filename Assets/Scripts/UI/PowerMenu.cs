@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The power-ups on screen during a level. Normally just one round POWER button in the bottom right corner.
-/// Tap it: time slows down and the seven power-ups drop up out of it. Pick one (or tap anywhere else) and
+/// Tap it: time slows down and the three power-ups taken into this level drop up out of it. Pick one (or tap anywhere else) and
 /// they drop back down and time runs normally again. The list also closes by itself after a few seconds.
 /// Running power-ups show as a ring with the seconds left above the button (the team's
 /// "Value &amp; Timer Display UI" prefab, set in Resources/LevelArt).
@@ -76,7 +76,7 @@ public class PowerMenu : MonoBehaviour
         corner.anchorMin = corner.anchorMax = new Vector2(1f, 0f);
         corner.anchoredPosition = new Vector2(-112f, 190f + SafeArea.BottomInset);   // above the energy bar
 
-        foreach (var info in PowerUps.All) rows.Add(MakeRow(info));
+        foreach (var k in PowerUps.Taken) rows.Add(MakeRow(PowerUps.Find(k)));
 
         var b = SealyUI.Button(corner, "", Vector2.zero, new Vector2(156f, 156f), new Color(0.25f, 0.62f, 0.95f), Toggle, 30f, true);
         b.name = "PowerButton";
@@ -195,7 +195,7 @@ public class PowerMenu : MonoBehaviour
         for (int i = 0; i < rows.Count; i++)
         {
             var r = rows[i];
-            int n = PowerUps.Charges(r.info.kind);
+            int n = PowerUps.UsesLeft(r.info.kind);
             sum += n;
             float k = Mathf.Clamp01(shown * 1.6f - 0.6f * i / rows.Count);
             float e = 1f - (1f - k) * (1f - k) * (1f - k);
@@ -212,7 +212,7 @@ public class PowerMenu : MonoBehaviour
             float left = PowerUps.Left(r.info.kind);
             bool ready = n > 0 && left <= 0f;
             r.count.text = n.ToString();
-            r.about.text = left > 0f ? "ON: " + Mathf.CeilToInt(left) + "s left" : n > 0 ? r.info.about : "none left: get more in ARMOURY";
+            r.about.text = left > 0f ? "ON: " + Mathf.CeilToInt(left) + "s left" : n > 0 ? r.info.about : SurvivalMode.IsRunning ? "used up: back soon" : "used up in this level";
             r.icon.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.4f);
             r.group.alpha = e * (ready ? 1f : 0.7f);
         }

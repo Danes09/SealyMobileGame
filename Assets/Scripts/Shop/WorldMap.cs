@@ -450,9 +450,7 @@ public class WorldMap : MonoBehaviour
     {
         if (LevelProgress.IsUnlocked(level))
         {
-            // Choose a seal first. The very first levels start at once while there is only Sealy.
-            if (level <= 2 && !Seals.IsUnlocked(Seals.Kind.Secelia)) SceneManager.LoadScene(LevelProgress.SceneNameFor(level));
-            else SealScreen.Open(LevelProgress.SceneNameFor(level), "LEVEL " + level + ": " + LevelInfo.TitleOf(level));
+            SealScreen.StartLevel(level);
             return;
         }
         if (level == LevelProgress.HighestUnlocked + 1) AskAdUnlock(level);

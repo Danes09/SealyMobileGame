@@ -5,14 +5,16 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// CHOOSE YOUR SEAL, shown before a level (from the map, SURVIVAL, or NEXT LEVEL when a seal was just earned).
-/// A card for each seal at the top, below them what the chosen seal can do with its upgrades (coins), and PLAY.
+/// CHOOSE YOUR SEAL, shown before a level (from the map, SURVIVAL or NEXT LEVEL).
+/// A card for each seal at the top, below them what the chosen seal can do with its upgrades (coins), then the
+/// three power-ups to take along (tap one to change it), and PLAY.
 /// A locked seal shows how to get it: free after a level, or bought now.
 /// </summary>
 public class SealScreen : MonoBehaviour
 {
     private static SealScreen open;
-    public static bool IsOpen { get { return open != null; } }
+    public static bool IsOpen { get { return open != null || Time.frameCount == closedAt; } }      // also in the frame of the back button
+    private static int closedAt = -1;
 
     private static readonly Color Green = new Color(0.33f, 0.78f, 0.36f), Blue = new Color(0.25f, 0.62f, 0.95f), Orange = new Color(1f, 0.62f, 0.2f);
     private static readonly Color Gold = new Color(1f, 0.86f, 0.3f), Soft = new Color(0.85f, 0.95f, 1f);
@@ -21,8 +23,15 @@ public class SealScreen : MonoBehaviour
     private Seals.Kind shown;
     private Seals.Info fresh;
     private RectTransform content;
-    private TextMeshProUGUI coins, toast;
+    private TextMeshProUGUI coins, toast, level;
     private float toastTime;
+
+    /// <summary>To a level: through this screen. The very first levels start at once while there is only Sealy.</summary>
+    public static void StartLevel(int level)
+    {
+        if (level <= 2 && !Seals.IsUnlocked(Seals.Kind.Secelia)) { Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(level)); }
+        else Open(LevelProgress.SceneNameFor(level), "LEVEL " + level + ": " + LevelInfo.TitleOf(level));
+    }
 
     /// <summary>Opens the screen; PLAY loads this scene.</summary>
     public static void Open(string scene, string title)
@@ -45,6 +54,7 @@ public class SealScreen : MonoBehaviour
         GameAudio.Play("ui_back", 0.9f, 0f);
         Destroy(open.gameObject);
         open = null;
+        closedAt = Time.frameCount;
     }
 
     private void OnDestroy() { if (open == this) open = null; }
@@ -63,7 +73,7 @@ public class SealScreen : MonoBehaviour
         coins = SealyUI.Label(t, "", new Vector2(-355f, 790f), 42f, Gold, 160f);
         if (theme != null) SealyUI.Icon(t, theme.coin, new Vector2(-475f, 790f), 72f);
         content = SealyUI.Rect(t, "Content", Vector2.zero, new Vector2(1000f, 1600f));
-        toast = SealyUI.Label(t, "", new Vector2(0f, -575f), 40f, Color.white);
+        toast = SealyUI.Label(t, "", new Vector2(0f, -640f), 40f, Color.white);     // in the place of the level's name
         toast.alpha = 0f;
         Refresh();
     }
@@ -91,7 +101,8 @@ public class SealScreen : MonoBehaviour
             foreach (var a in info.abilities) { Row(Seals.Find(a), y, mine); y -= 226f; }
         }
 
-        SealyUI.Label(content, title, new Vector2(0f, -640f), 36f, Color.white, 900f);
+        Powers();
+        level = SealyUI.Label(content, title, new Vector2(0f, -640f), 36f, Color.white, 900f);
         if (mine)
         {
             var play = SealyUI.Button(content, "PLAY", new Vector2(0f, -745f), new Vector2(520f, 140f), Green, Play, 64f);
@@ -136,6 +147,24 @@ public class SealScreen : MonoBehaviour
         Left(SealyUI.Label(box, "LONGER SLOW-MOTION AIM", new Vector2(90f, 70f), 40f, Color.white, 700f));
         Left(SealyUI.Label(box, "Ball close in the air? Sealy gets 2.2 seconds to aim it, other seals 1.6.", new Vector2(90f, -25f), 32f, Soft, 700f));
         SealyUI.Label(content, "Good at everything, and easy to play.", new Vector2(0f, -120f), 34f, Soft, 900f);
+    }
+
+    // The three power-ups to take along. Tap one to put another in its place.
+    private void Powers()
+    {
+        var box = SealyUI.Box(content, "Powers", new Vector2(0f, -533f), new Vector2(950f, 146f), new Color(0.05f, 0.12f, 0.3f, 0.45f)).transform;
+        Left(SealyUI.Label(box, "POWER-UPS", new Vector2(-265f, 20f), 38f, Color.white, 360f));
+        Left(SealyUI.Label(box, "TAP TO CHANGE", new Vector2(-265f, -25f), 27f, Soft, 360f));
+        for (int i = 0; i < PowerUps.Slots; i++)
+        {
+            int slot = i;
+            var info = PowerUps.Find(PowerUps.Slot(i));
+            var b = SealyUI.Button(box, "", new Vector2(65f + i * 158f, 0f), new Vector2(126f, 126f), info.colour, () => ArmouryScreen.Pick(slot, Refresh), 30f, true);
+            b.name = "PowerSlot " + i;
+            SealyUI.Icon(b.transform, PowerUps.Icon(info.kind), new Vector2(0f, 4f), 80f);
+            var badge = SealyUI.Box(b.transform, "Uses", new Vector2(44f, -42f), new Vector2(62f, 46f), new Color(0.05f, 0.1f, 0.25f, 0.95f));
+            SealyUI.Label(badge.transform, "x" + PowerUps.Uses(info.kind), Vector2.zero, 28f, Color.white, 66f);
+        }
     }
 
     private static void Left(TextMeshProUGUI t) { t.alignment = TextAlignmentOptions.Left; }
@@ -205,6 +234,7 @@ public class SealScreen : MonoBehaviour
     private void Update()
     {
         if (toastTime > 0f) { toastTime -= Time.unscaledDeltaTime; toast.alpha = Mathf.Clamp01(toastTime * 2f); }
-        if (Input.GetKeyDown(KeyCode.Escape)) Close();
+        if (level != null) level.alpha = toastTime > 0f ? 1f - toast.alpha : 1f;
+        if (Input.GetKeyDown(KeyCode.Escape) && !ArmouryScreen.IsOpen) Close();
     }
 }
