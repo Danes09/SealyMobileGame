@@ -29,8 +29,9 @@ public class ButtonControllerScript : MonoBehaviour
         {
             if (e.enemyHealth <= 0f || !e.gameObject.activeInHierarchy) continue;
             if (cam == null) return true;
-            Vector3 v = cam.WorldToViewportPoint(e.transform.position);
-            if (v.x > -0.1f && v.x < 1.1f && v.y > -0.05f && v.y < 1.1f) return true;
+            // Measured in the level, not on the screen: a tall phone shows a bit of the floor below.
+            Vector2 d = e.transform.position - cam.transform.position;
+            if (Mathf.Abs(d.x) < 3.4f && d.y > -CameraFit.NormalSize * 1.1f && d.y < CameraFit.NormalSize * 1.25f) return true;
         }
         return false;
     }

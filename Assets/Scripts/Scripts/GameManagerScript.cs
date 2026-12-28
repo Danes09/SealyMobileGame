@@ -408,6 +408,13 @@ public class GameManagerScript : MonoBehaviour
     // Loads the level after this one, worked out from the scene name.
     public void LoadNextLevel()
     {
+        // A seal was just earned: show it (and let the player pick it) before the next level.
+        if (LevelProgress.HasNextLevel() && Seals.NewlyEarned() != null)
+        {
+            int next = LevelProgress.CurrentLevelNumber() + 1;
+            SealScreen.Open(LevelProgress.NextLevelSceneName(), "LEVEL " + next + ": " + LevelInfo.TitleOf(next));
+            return;
+        }
         Time.timeScale = 1;
         if (LevelProgress.HasNextLevel())
             SceneManager.LoadScene(LevelProgress.NextLevelSceneName());

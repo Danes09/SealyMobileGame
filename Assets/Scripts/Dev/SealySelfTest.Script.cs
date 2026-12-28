@@ -42,6 +42,8 @@ public partial class SealySelfTest
         if (all || part == "look") yield return Looks();
         if (all || part == "bosses") yield return SeveralBosses();
         if (all || part == "aim") yield return AimScript();
+        if (all || part == "phone") yield return PhoneFeedback();
+        if (all || part == "seal") yield return SealScript();
     }
 
     IEnumerator MenuAndAds()
@@ -67,6 +69,8 @@ public partial class SealySelfTest
 
         // Shop, BOOST: buy the longer aim range. The saved coins and upgrades are put back afterwards.
         {
+            int before = PlayerSave.Coins;     // the wins below pay real coins into the saved game: put it back at the end
+            atEnd = () => { PlayerPrefs.SetInt("sealy.coins", before); PlayerPrefs.Save(); };
             int coins = PlayerSave.Coins, aim = PlayerSave.AimUpgrade, prices = KickAim.UpgradePrices.Sum();
             PlayerSave.SetAimUpgrade(0);
             PlayerSave.AddCoins(prices);
@@ -296,16 +300,16 @@ public partial class SealySelfTest
 
     IEnumerator Looks()
     {
-        // "STARS LEFT" stays under the bars on a phone with a camera hole (here: the top 6% of the screen is not safe).
+        // "STARS LEFT" stays under the top row on a phone with a camera hole (here: the top 6% of the screen is not safe).
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(1)); yield return 2.0;
         {
             var goal = GameUIManagerScript.Instance.playerboxleftui;
             var safe = (RectTransform)GameHud.Instance.GetComponentInChildren<SafeArea>(true).transform;
             safe.anchorMax = new Vector2(1f, 0.94f); yield return 0.3;
-            var bar = new Vector3[4]; ((RectTransform)GameHud.Instance.energyFill.parent).GetWorldCorners(bar);
+            var bar = new Vector3[4]; GameHud.Instance.pointsPill.GetWorldCorners(bar);
             goal.ForceMeshUpdate();
             float top = goal.transform.TransformPoint(goal.textBounds.max).y;
-            Check(goal.isActiveAndEnabled && top < bar[0].y, "\"" + goal.text + "\" is under the energy bar with a camera hole (" + (bar[0].y - top).ToString("0") + " px)");
+            Check(goal.isActiveAndEnabled && top < bar[0].y, "\"" + goal.text + "\" is under the points with a camera hole (" + (bar[0].y - top).ToString("0") + " px)");
             Shot("goal_line");
         }
 
@@ -433,7 +437,8 @@ public partial class SealySelfTest
                         && e.transform.position.y > Camera.main.transform.position.y - 7f);
         penguinsBefore = under14();
         double intro14 = Now + 10;
-        while (Now < intro14 && (GameObject.Find("BossIntro") == null && Time.timeScale > 0.5f)) yield return 0.0;
+        while (Now < intro14 && GameObject.Find("BossIntro") == null) yield return 0.0;   // a hit's short freeze is not the intro
+        intro14 = Now + 6;
         while (Now < intro14 && (GameObject.Find("BossIntro") != null || Time.timeScale < 0.5f)) yield return 0.0;
         yield return 0.8;
         boss14 = FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None).FirstOrDefault(e => e.IsBoss) ?? boss14;

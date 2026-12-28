@@ -105,10 +105,19 @@ public class PlayerMovement : MonoBehaviour
 	private Vector2 lastSwimFrom, lastSwimStep;
 
 	/// <summary>How Sealy is moving right now, in the water or in the air. The ball uses it to aim hits.</summary>
-	public Vector2 MoveVelocity { get { return inAir ? new Vector2(airVelocityX, rd2d.linearVelocity.y) : swimVelocity; } }
+	public Vector2 MoveVelocity { get { return Dashing ? dashVelocity : inAir ? new Vector2(airVelocityX, rd2d.linearVelocity.y) : swimVelocity; } }
 
 	/// <summary>Sealy's speed in the water (zero in the air).</summary>
 	public Vector2 SwimVelocity { get { return swimVelocity; } }
+	/// <summary>Full swimming speed, and the upward speed Sealy needs to leap out of the water (for the speed dial).</summary>
+	public float TopSpeed { get { return movementSpeed; } }
+	public float LeapSpeed { get { return launchSpeed; } }
+
+	// A straight shot to a chosen spot (Secelia's abilities), in the water, in the air or from one into the other.
+	private Vector2 dashVelocity;
+	private float dashLeft;
+	/// <summary>True while Sealy shoots straight to a spot; the stick and gravity wait.</summary>
+	public bool Dashing { get; private set; }
 
 
 
@@ -185,6 +194,7 @@ public class PlayerMovement : MonoBehaviour
 	{
 		//if (!PlayerManagerScript.Instance.isInvulnerable) //adding the invulnerability part to prevent stuns
 
+		EndDash();
 		PlayerManagerScript.Instance.TogglePlayerMoving(false);
 		PlayerManagerScript.Instance.StunnedEnergyLost();
 
@@ -288,6 +298,7 @@ public class PlayerMovement : MonoBehaviour
 		stunned = false;
 		stunTimeElapsed = 0f;
 		totalStunDuration = 0f;
+		Dashing = false;
 
 		inAir = false;
 		landing = false;
@@ -353,6 +364,12 @@ public class PlayerMovement : MonoBehaviour
 	//bool moving;
 	private void PlayerMove()
 	{
+		if (Dashing)
+		{
+			DashMove();
+			return;
+		}
+
 		if (inAir)
 		{
 			AirMove();
@@ -496,9 +513,87 @@ public class PlayerMovement : MonoBehaviour
 		airVelocityX = swimVelocity.x;
 		airInputX = currentDirection.x;
 		rd2d.gravityScale = airGravity;
-		rd2d.linearVelocity = Vector2.up * Mathf.Min(swimVelocity.y * launchBoost, jumpSpeed * 1.15f);
+		rd2d.linearVelocity = Vector2.up * Mathf.Min(swimVelocity.y * launchBoost, jumpSpeed * 1.15f) * Seals.LeapBoost;
 		swimVelocity = Vector2.zero;
 		Juice.WaterExit(transform.position);
+	}
+
+	/// <summary>
+	/// Shoots straight towards a spot, at most `reach` far. A dizzy Sealy wakes up first. False if there is nowhere to go.
+	/// </summary>
+	public bool Dash(Vector2 target, float speed, float reach)
+	{
+		Vector2 way = target - (Vector2)transform.position;
+		if (!isActiveAndEnabled || way.sqrMagnitude < 0.01f)
+			return false;
+
+		if (stunned || stunCoroutine != null)
+		{
+			if (stunCoroutine != null) StopCoroutine(stunCoroutine);
+			stunCoroutine = null;
+			stunned = false;
+			stunTimeElapsed = 0f;
+			totalStunDuration = 0f;
+			OnStunRecover?.Invoke();
+		}
+
+		Dashing = true;
+		dashVelocity = way.normalized * speed;
+		dashLeft = Mathf.Min(way.magnitude, reach);
+		floating = false;
+		diving = false;
+		lastSwimStep = Vector2.zero;
+		rd2d.gravityScale = 0f;
+		rd2d.linearVelocity = Vector2.zero;
+		return true;
+	}
+
+	private void DashMove()
+	{
+		float step = Mathf.Min(dashVelocity.magnitude * Time.deltaTime, dashLeft);
+		dashLeft -= step;
+		transform.Translate(dashVelocity.normalized * step, Space.World);
+		rd2d.linearVelocity = Vector2.zero;
+		FaceAlong(dashVelocity, 30f);
+
+		float over = transform.position.y - SurfaceY();
+		if (!inAir && over > 0.05f && dashVelocity.y > 0f)
+		{
+			// Out of the water: from here on it is a leap.
+			CheckWater = false;
+			inAir = true;
+			jumpTime = Time.time;
+			airInputX = 0f;
+			Juice.WaterExit(transform.position);
+		}
+		else if (inAir && over < -0.05f && dashVelocity.y < 0f)
+		{
+			EndDash();
+			Land();
+			return;
+		}
+
+		if (dashLeft <= 0.001f)
+			EndDash();
+	}
+
+	//! Keep a little of the speed, so the shot ends in a soft arc or a glide and not dead still.
+	private void EndDash()
+	{
+		if (!Dashing)
+			return;
+
+		Dashing = false;
+		if (inAir)
+		{
+			airVelocityX = dashVelocity.x * 0.2f;
+			rd2d.gravityScale = airGravity;
+			rd2d.linearVelocity = Vector2.up * dashVelocity.y * 0.2f;
+		}
+		else
+		{
+			swimVelocity = Vector2.ClampMagnitude(dashVelocity, movementSpeed);
+		}
 	}
 
 	private void FaceAlong(Vector2 direction, float turnRate)
@@ -526,7 +621,44 @@ public class PlayerMovement : MonoBehaviour
 		if (!landing && Time.time - jumpTime > 0.15f && rd2d.linearVelocity.y <= 0f && this.transform.position.y <= SurfaceY())
 		{
 			Land();
+			return;
 		}
+		HopOffIfResting();
+	}
+
+	private float restY, restSince;
+	private int hops;
+	private readonly ContactPoint2D[] resting = new ContactPoint2D[8];
+
+	//! Came down on a penguin's head (or anything else above the water): Sealy could not fall any further and stayed there.
+	//! Hop off towards the middle. If that did not help twice, fall through whatever is in the way.
+	private void HopOffIfResting()
+	{
+		float y = transform.position.y;
+		if (Mathf.Abs(y - restY) > 0.03f || y <= SurfaceY() + 0.05f)
+		{
+			restY = y;
+			restSince = Time.time;
+			return;
+		}
+		// Really lying on something, not just the still moment at the top of a leap (that one can take 0.2 s on a slow phone).
+		float still = Time.time - restSince;
+		if (still < 0.25f || (still < 0.6f && rd2d.GetContacts(resting) == 0))
+			return;
+
+		restSince = Time.time;
+		hops++;
+		Rect area;
+		float middle = PlayArea.TryGet(out area) ? area.center.x : 0f;
+		airVelocityX = Mathf.Sign(middle - transform.position.x) * 2.4f;
+		rd2d.linearVelocity = Vector2.up * 3f;
+		SquishySealy.Poke(0.25f);
+		if (hops <= 2)
+			return;
+
+		int n = rd2d.GetContacts(resting);
+		for (int i = 0; i < n; i++)
+			Physics2D.IgnoreCollision(resting[i].collider, resting[i].otherCollider, true);
 	}
 
 	//! Back in the water: stop falling at once, keep swimming the way the stick points.
@@ -543,6 +675,7 @@ public class PlayerMovement : MonoBehaviour
 
 		inAir = false;
 		diving = false;
+		hops = 0;
 		CheckWater = true;
 		landTime = Time.time;
 		lastSwimStep = Vector2.zero;

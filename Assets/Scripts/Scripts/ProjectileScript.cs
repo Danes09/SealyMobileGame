@@ -29,6 +29,12 @@ public class ProjectileScript : MonoBehaviour
         PlayerMovement player = collision.gameObject.GetComponentInParent<PlayerMovement>();
         if (player)
         {
+            // Secelia's quick escape: no damage, and she picks where to jump.
+            if (SealAbilities.Dodge(transform.position))
+            {
+                this.gameObject.SetActive(false);
+                return;
+            }
             PlayerManagerScript.Instance.TakeDamageFromSpear(damage);
             if (destroyUponPlayerContact)
                 this.gameObject.SetActive(false);

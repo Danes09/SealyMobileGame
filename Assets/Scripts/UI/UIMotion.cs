@@ -90,7 +90,7 @@ public class AutoMatch : MonoBehaviour
     private void Apply()
     {
         if (scaler == null) return;
-        float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
+        float aspect = CameraFit.TestAspect > 0f ? CameraFit.TestAspect : (float)Screen.width / Mathf.Max(1, Screen.height);
         scaler.matchWidthOrHeight = aspect > 1080f / 1920f ? 1f : 0f;
     }
 }

@@ -163,6 +163,9 @@ public static class PowerUps
         {
             new GameObject("PowerMenu").AddComponent<PowerMenu>();
             new GameObject("KickAim").AddComponent<KickAim>();
+            if (Seals.Find(Seals.Current).abilities.Length == 0) return;
+            new GameObject("SealAbilities").AddComponent<SealAbilities>();
+            new GameObject("SealHud").AddComponent<SealHud>();
         }
 
         private void FixedUpdate()

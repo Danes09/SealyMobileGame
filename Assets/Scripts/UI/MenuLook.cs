@@ -114,6 +114,7 @@ public static class MenuLook
         SeasonEvent.DecorateMenu(world, home.transform);
         SurvivalButton(home.transform);
         SeasonEvent.AddSettingsRow();
+        SettingsRows.AddJoystick();
         AddSlowAimRow();
 
         // ARMOURY opens the power-up shop (replaces the old empty panel).
@@ -184,7 +185,7 @@ public static class MenuLook
         UnityEngine.UI.Button button = null;
         button = SealyUI.Button(home, "SURVIVAL", at, armoury.sizeDelta, new Color(0.6f, 0.4f, 0.9f), () =>
         {
-            if (SurvivalMode.IsUnlocked) { SurvivalMode.Play(); return; }
+            if (SurvivalMode.IsUnlocked) { SealScreen.Open(SurvivalMode.SceneName, "SURVIVAL"); return; }
             var label = button.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             if (label != null) label.text = "FINISH LEVEL " + SurvivalMode.UnlockAfterLevel;
             GameAudio.Play("ui_back", 0.9f, 0f);

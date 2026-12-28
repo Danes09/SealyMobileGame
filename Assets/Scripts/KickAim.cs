@@ -15,7 +15,7 @@ public class KickAim : MonoBehaviour
     public enum Mode { Off, Air, Always }
 
     public const float SlowTime = 0.03f;
-    public const float AimSeconds = 1.6f;          // real seconds to choose
+    public static float AimSeconds { get { return Seals.AimSeconds; } }   // real seconds to choose (longer for Sealy)
     // Distance between Sealy's and the ball's middles that starts it. They touch at about 0.75.
     public const float FirstReach = 1f;
     public const float ReachPerUpgrade = 0.15f;
@@ -213,7 +213,7 @@ public class KickAim : MonoBehaviour
 
     private bool CanAim()
     {
-        return sealy != null && sealy.isActiveAndEnabled && !sealy.Stunned && !TapReceiver.gameInputBlocked
+        return sealy != null && sealy.isActiveAndEnabled && !sealy.Stunned && !SealAbilities.IsChoosing && !TapReceiver.gameInputBlocked
             && PlayerManagerScript.Instance != null;
     }
 

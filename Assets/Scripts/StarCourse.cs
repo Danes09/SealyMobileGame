@@ -112,6 +112,7 @@ public class StarCourse : MonoBehaviour
     private void ShowHint(int i)
     {
         if (hintFor == i || string.IsNullOrEmpty(stars[i].hint)) return;
+        if (Time.time - startTime < 2.7f) return;      // the level's title is in the same spot first
         if (oneAtATime && i != next) return;
         hintFor = i;
         if (hintText != null) Destroy(hintText.gameObject);

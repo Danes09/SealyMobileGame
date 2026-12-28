@@ -26,6 +26,9 @@ public class Juice : MonoBehaviour
         }
     }
 
+    /// <summary>That font's material with the dark outline.</summary>
+    public static Material TextMaterial { get { return Font != null ? config.textMaterial : null; } }
+
     private static readonly Color Gold = new Color(1f, 0.84f, 0.25f);
     private static readonly Color HurtRed = new Color(1f, 0.36f, 0.33f);
     private static readonly Color HealGreen = new Color(0.52f, 0.95f, 0.45f);
@@ -381,7 +384,7 @@ public class Juice : MonoBehaviour
 
     // Hits in a row: each Sealy hit within ComboWindow seconds of the last one adds to the combo.
     private const float ComboWindow = 2.5f;
-    private static readonly string[] ComboWords = { "", "", "NICE!", "GREAT!", "AWESOME!", "AMAZING!" };
+    private static FloatingText comboText;     // one on screen at a time
     private float lastHitTime = -10f;
     public static int Combo { get; private set; }
 
@@ -403,7 +406,7 @@ public class Juice : MonoBehaviour
 
         Vector3 p = ball.transform.position;
         float power = Mathf.Min(1f + 0.15f * (combo - 1), 1.75f);
-        Burst(p, new BurstSettings { sprite = config.star, count = 12 + 2 * combo, colourA = Color.white, colourB = Gold, speedMin = 2.5f, speedMax = 6f * power, sizeMin = 0.14f, sizeMax = 0.32f, life = 0.38f, spin = true });
+        Burst(p, new BurstSettings { sprite = config.star, count = 9 + Mathf.Min(combo, 5), colourA = Color.white, colourB = Gold, speedMin = 2.5f, speedMax = 6f * power, sizeMin = 0.14f, sizeMax = 0.32f, life = 0.38f, spin = true });
         Burst(p, new BurstSettings { sprite = config.soft, count = 6, colourA = Color.white, colourB = new Color(1f, 0.95f, 0.7f), speedMin = 0.3f, speedMax = 1.2f, sizeMin = 0.5f, sizeMax = 0.9f * power, life = 0.18f });
         Ring(p, 1.6f * power, 0.28f, Color.white);
         if (combo >= 3) Ring(p, 2.4f * power, 0.4f, Gold);
@@ -416,8 +419,13 @@ public class Juice : MonoBehaviour
 
         if (combo >= 2)
         {
-            string word = combo < ComboWords.Length ? ComboWords[combo] : "UNSTOPPABLE!";
-            Text(p + Vector3.up * 0.55f, "x" + combo + " " + word, Gold, 0.9f + 0.08f * Mathf.Min(combo, 6));
+            // Hits in a row before the ball goes quiet. The new number takes the old one's place: they used to pile up.
+            if (comboText != null) Destroy(comboText.gameObject);
+            Vector3 at = p + Vector3.up * 0.55f;
+            Rect area;
+            if (PlayArea.TryGet(out area)) at.x = Mathf.Clamp(at.x, area.xMin + 1.1f, area.xMax - 1.1f);   // never cut off at the side
+            comboText = MakeText(at, "COMBO x" + combo, Gold, 0.72f + 0.05f * Mathf.Min(combo, 6));
+            if (comboText != null) comboText.drift = 0f;
         }
 
         Fx(config.fxBallHit, p, 0.8f * power);
@@ -531,7 +539,8 @@ public class Juice : MonoBehaviour
         if (points > 0f) Text(position + Vector3.up * 0.3f, "+" + (int)points, Gold);
     }
 
-    public static void EnemyHit(EnemyManagerScript enemy, bool armour)
+    /// <summary>The ball hit an enemy. `damage` shows as a number (0 = this hit did nothing).</summary>
+    public static void EnemyHit(EnemyManagerScript enemy, bool armour, float damage = 0f)
     {
         SealyHaptics.Tap(enemy != null && enemy.IsBoss ? 0.9f : 0.7f, armour ? 0.9f : 0.6f);
         GameAudio.Play("enemy_hit");
@@ -539,7 +548,8 @@ public class Juice : MonoBehaviour
         Transform root = enemy.mainObject != null ? enemy.mainObject.transform : enemy.transform;
         Flash(root, armour ? new Color(0.55f, 0.8f, 1f) : HurtRed);
         Burst(enemy.transform.position, new BurstSettings { sprite = config.star, count = 7, colourA = Color.white, colourB = armour ? Ice : Gold, speedMin = 2f, speedMax = 4f, sizeMin = 0.12f, sizeMax = 0.24f, life = 0.3f, spin = true });
-        Fx(armour ? config.fxArmourHit : config.fxEnemyHit, enemy.transform.position, enemy.IsBoss ? 1.4f : 1f);
+        Fx(armour ? config.fxArmourHit : config.fxEnemyHit, enemy.transform.position, enemy.IsBoss ? 1.4f : 0.8f);
+        if (damage > 0f) Text(enemy.transform.position + Vector3.up * (enemy.IsBoss ? 0.9f : 0.5f), "-" + Mathf.CeilToInt(damage), armour ? Ice : HurtRed, enemy.IsBoss ? 1.2f : 0.9f);
         GameAudio.Play(armour ? "impact_armour" : "impact_enemy", 0.6f);
         Shake(0.07f, 0.12f);
     }

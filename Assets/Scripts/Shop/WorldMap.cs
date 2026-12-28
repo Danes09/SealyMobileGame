@@ -437,6 +437,7 @@ public class WorldMap : MonoBehaviour
             var marker = SealyUI.Rect(rt, "Sealy", new Vector2(at.x > 0 ? 130f : -130f, 40f), new Vector2(120f, 120f)).gameObject.AddComponent<Image>();
             var config = Resources.Load<JuiceConfig>("SealyJuiceConfig");
             if (config != null) marker.sprite = config.sealy;
+            if (!Seals.Is(Seals.Kind.Sealy)) marker.sprite = Seals.Picture(Seals.Current);
             marker.color = Cosmetics.ColourNow(Cosmetics.Equipped(Cosmetics.Kind.Sealy));
             marker.preserveAspect = true;
             marker.raycastTarget = false;
@@ -449,7 +450,9 @@ public class WorldMap : MonoBehaviour
     {
         if (LevelProgress.IsUnlocked(level))
         {
-            SceneManager.LoadScene(LevelProgress.SceneNameFor(level));
+            // Choose a seal first. The very first levels start at once while there is only Sealy.
+            if (level <= 2 && !Seals.IsUnlocked(Seals.Kind.Secelia)) SceneManager.LoadScene(LevelProgress.SceneNameFor(level));
+            else SealScreen.Open(LevelProgress.SceneNameFor(level), "LEVEL " + level + ": " + LevelInfo.TitleOf(level));
             return;
         }
         if (level == LevelProgress.HighestUnlocked + 1) AskAdUnlock(level);
@@ -491,6 +494,6 @@ public class WorldMap : MonoBehaviour
         if (coins != null) coins.text = PlayerSave.Coins.ToString();
         if (toastTime > 0f) { toastTime -= Time.unscaledDeltaTime; toast.alpha = Mathf.Clamp01(toastTime * 2f); }
         if (current != null) current.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 4f));
-        if (Input.GetKeyDown(KeyCode.Escape) && !SealyShop.IsOpen) Close();
+        if (Input.GetKeyDown(KeyCode.Escape) && !SealyShop.IsOpen && !SealScreen.IsOpen) Close();
     }
 }

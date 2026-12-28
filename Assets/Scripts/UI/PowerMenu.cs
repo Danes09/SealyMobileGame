@@ -74,7 +74,7 @@ public class PowerMenu : MonoBehaviour
 
         corner = SealyUI.Rect(canvas.transform, "Corner", Vector2.zero, Vector2.zero);
         corner.anchorMin = corner.anchorMax = new Vector2(1f, 0f);
-        corner.anchoredPosition = new Vector2(-112f, 190f);
+        corner.anchoredPosition = new Vector2(-112f, 190f + SafeArea.BottomInset);   // above the energy bar
 
         foreach (var info in PowerUps.All) rows.Add(MakeRow(info));
 
@@ -121,6 +121,7 @@ public class PowerMenu : MonoBehaviour
     {
         if (IsOpen || Time.timeScale <= 0f) return;
         KickAim.Cancel();   // it slows time too: hand back normal speed first
+        SealAbilities.Cancel();
         // A hit's short freeze (0.05) is not the game's real speed: go back to normal after it.
         before = Time.timeScale >= 0.4f ? Time.timeScale : 1f;
         normalStep = Time.fixedDeltaTime;

@@ -28,6 +28,10 @@ public class PlayerManagerScript : MonoBehaviour
     private float storedEnergy;
     private bool playerIsMoving = false;
 
+    /// <summary>The most health and energy Sealy can have, for the bars.</summary>
+    public float MaxHealth { get { return storedHealth; } }
+    public float MaxEnergy { get { return storedEnergy; } }
+
     public static PlayerManagerScript Instance;
 
     /*For Powerups*/

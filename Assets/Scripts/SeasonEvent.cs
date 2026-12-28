@@ -57,53 +57,17 @@ public static class SeasonEvent
         if (IsChristmas && LevelLook.LevelOf(scene) > 0) LevelSnow();
     }
 
-    /// <summary>Adds a CHRISTMAS on/off row under VIBRATE in a settings card (copied from the VIBRATE row).</summary>
+    /// <summary>Adds a CHRISTMAS on/off row to the settings card.</summary>
     public static void AddSettingsRow()
     {
         if (!InSeason) return;
-        AudioToggle vib = null, sound = null;
-        foreach (var t in Object.FindObjectsByType<AudioToggle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (t.kind == AudioToggle.Kind.Vibration && t.transform.parent.Find("VibrateRowLabel") != null) vib = t;
-            if (t.kind == AudioToggle.Kind.Christmas) return;
-        }
-        if (vib == null) return;
-        var card = (RectTransform)vib.transform.parent;
-        foreach (var t in card.GetComponentsInChildren<AudioToggle>(true)) if (t.kind == AudioToggle.Kind.Sound) sound = t;
-        if (sound == null) return;
-        float step = vib.transform.position.y - sound.transform.position.y;
-        float stepLocal = ((RectTransform)vib.transform).anchoredPosition.y - ((RectTransform)sound.transform).anchoredPosition.y;
-        float rowY = vib.transform.position.y;
-
-        // Everything under the VIBRATE row moves down one row, and the card grows to fit.
-        var kids = new System.Collections.Generic.List<Transform>();
-        foreach (Transform c in card) kids.Add(c);
-        var keep = new System.Collections.Generic.Dictionary<Transform, Vector3>();
-        foreach (var c in kids) keep[c] = c.position.y < rowY - Mathf.Abs(step) * 0.4f ? c.position + new Vector3(0f, step, 0f) : c.position;
-        card.sizeDelta += new Vector2(0f, Mathf.Abs(stepLocal));
-        card.anchoredPosition += new Vector2(0f, -Mathf.Abs(stepLocal) * (1f - card.pivot.y));
-        foreach (var c in kids) c.position = keep[c];
-
-        foreach (var c in kids)
-        {
-            if (c != vib.transform && c.name != "VibrateRowLabel" && c.name != "VibrateRowIcon") continue;
-            var copy = Object.Instantiate(c.gameObject, card);
-            copy.transform.position = c.position + new Vector3(0f, step, 0f);
-            var toggle = copy.GetComponent<AudioToggle>();
-            if (toggle != null) { toggle.kind = AudioToggle.Kind.Christmas; copy.name = "ChristmasToggle"; copy.SetActive(false); copy.SetActive(true); continue; }
-            var text = copy.GetComponentInChildren<TMPro.TMP_Text>(true);
-            if (text != null) { text.text = "CHRISTMAS"; copy.name = "ChristmasRowLabel"; continue; }
-            copy.name = "ChristmasRowIcon";
-            var img = copy.GetComponentInChildren<Image>(true);
-            if (img != null)
-            {
-                img.sprite = Hat; img.color = new Color(0.9f, 0.22f, 0.23f); img.preserveAspect = true;
-                var trim = SealyShapes.Picture(img.transform, "Trim", HatTrim, Vector2.zero, Vector2.zero, Color.white);
-                trim.preserveAspect = true;
-                trim.rectTransform.anchorMin = Vector2.zero; trim.rectTransform.anchorMax = Vector2.one;
-                trim.rectTransform.offsetMin = Vector2.zero; trim.rectTransform.offsetMax = Vector2.zero;
-            }
-        }
+        var icon = SettingsRows.AddUnderVibrate(AudioToggle.Kind.Christmas, "Christmas", "CHRISTMAS");
+        if (icon == null) return;
+        icon.sprite = Hat; icon.color = new Color(0.9f, 0.22f, 0.23f); icon.preserveAspect = true;
+        var trim = SealyShapes.Picture(icon.transform, "Trim", HatTrim, Vector2.zero, Vector2.zero, Color.white);
+        trim.preserveAspect = true;
+        trim.rectTransform.anchorMin = Vector2.zero; trim.rectTransform.anchorMax = Vector2.one;
+        trim.rectTransform.offsetMin = Vector2.zero; trim.rectTransform.offsetMax = Vector2.zero;
     }
 
     // ------------------------------------------------------------------ Christmas hat
@@ -179,6 +143,12 @@ public static class SeasonEvent
         go.transform.localPosition = isHead
             ? new Vector3(b.center.x, b.center.y + b.size.y * 0.3f, 0f)
             : new Vector3(b.center.x + b.size.x * 0.04f, b.center.y + b.size.y * 0.36f, 0f);
+        if (sealy.name == SealLook.BodyName)
+        {
+            // Secelia's body is one long picture with the head on top: the hat sits on the very top of it.
+            go.transform.localScale = Vector3.one * (b.size.x * 0.62f / 1.28f);
+            go.transform.localPosition = new Vector3(b.center.x + b.size.x * 0.06f, b.center.y + b.size.y * 0.5f, 0f);
+        }
         go.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
         var trimT = go.transform.Find("Trim");
         var trimGo = trimT != null ? trimT.gameObject : new GameObject("Trim");

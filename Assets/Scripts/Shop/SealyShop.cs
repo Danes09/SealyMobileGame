@@ -129,7 +129,7 @@ public class SealyShop : MonoBehaviour
         else if (tab == Tab.Coins)
         {
             cards.Add(AdCoinsCard);
-            foreach (var pack in SealyIAP.Packs) { var p = pack; cards.Add(at => PackCard(p, at)); }
+            foreach (var pack in SealyIAP.Packs) if (pack.inShop) { var p = pack; cards.Add(at => PackCard(p, at)); }
         }
         else
         {

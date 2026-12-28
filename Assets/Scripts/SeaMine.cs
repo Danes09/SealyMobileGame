@@ -118,7 +118,7 @@ public class SeaMine : MonoBehaviour
         Juice.MineExploded(transform.position);
 
         // The shield power-up protects from the mine, the same as from bombs and spears.
-        if (!player.isInvulnerable)
+        if (!player.isInvulnerable && !SealAbilities.Dodge(transform.position))
         {
             player.EditPlayerHealth(false, damage);
             PlayerMovement movement = player.GetComponent<PlayerMovement>();

@@ -53,6 +53,9 @@ public class SurvivalMode : MonoBehaviour
         var canvas = SealyUI.Screen("SurvivalHUD", 20);
         var pill = SealyUI.Box(canvas.transform, "WavePill", new Vector2(0f, 700f), new Vector2(440f, 120f), new Color(0.05f, 0.1f, 0.25f, 0.75f));
         pill.raycastTarget = false;
+        // Just under the pause button and the points, whatever the phone's height.
+        pill.rectTransform.anchorMin = pill.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        pill.rectTransform.anchoredPosition = new Vector2(0f, -210f - SafeArea.TopInset);
         var round = SealyUITheme.Current != null ? SealyUITheme.Current.ButtonFor(new Color(0.6f, 0.4f, 0.9f)) : null;
         if (round != null) { pill.sprite = round; pill.type = UnityEngine.UI.Image.Type.Sliced; pill.color = Color.white; pill.pixelsPerUnitMultiplier = round.rect.height / 120f; }
         waveLabel = SealyUI.Label(pill.transform, "", new Vector2(0f, 14f), 46f, Color.white, 420f);

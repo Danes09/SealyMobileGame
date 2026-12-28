@@ -8,7 +8,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class AudioToggle : MonoBehaviour
 {
-    public enum Kind { Music, Sound, Vibration, Christmas, SlowAim }
+    public enum Kind { Music, Sound, Vibration, Christmas, SlowAim, Joystick }
 
     public Kind kind;
     public Image background;
@@ -31,7 +31,7 @@ public class AudioToggle : MonoBehaviour
 
     private bool IsOn
     {
-        get { return kind == Kind.Music ? GameAudio.MusicOn : kind == Kind.Sound ? GameAudio.SoundOn : kind == Kind.Christmas ? SeasonEvent.Enabled : kind == Kind.SlowAim ? KickAim.Setting != KickAim.Mode.Off : SealyHaptics.Enabled; }
+        get { return kind == Kind.Music ? GameAudio.MusicOn : kind == Kind.Sound ? GameAudio.SoundOn : kind == Kind.Christmas ? SeasonEvent.Enabled : kind == Kind.SlowAim ? KickAim.Setting != KickAim.Mode.Off : kind == Kind.Joystick ? DragStick.ShowStick : SealyHaptics.Enabled; }
     }
 
     private void Toggle()
@@ -47,6 +47,7 @@ public class AudioToggle : MonoBehaviour
         }
         // AIR, ALWAYS, OFF and round again.
         else if (kind == Kind.SlowAim) KickAim.Setting = (KickAim.Mode)(((int)KickAim.Setting + 1) % 3);
+        else if (kind == Kind.Joystick) DragStick.ShowStick = !DragStick.ShowStick;
         else SealyHaptics.Enabled = !SealyHaptics.Enabled;
         Refresh();
     }
