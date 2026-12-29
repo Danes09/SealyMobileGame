@@ -67,7 +67,7 @@ public class BallSkin : MonoBehaviour
         }
     }
 
-    private static Gradient MakeGradient(Cosmetics.Item item)
+    public static Gradient MakeGradient(Cosmetics.Item item)
     {
         var g = new Gradient();
         if (item.pattern == Cosmetics.Pattern.Rainbow)
@@ -165,8 +165,9 @@ public class SealySkin : MonoBehaviour
         // The pictures can sit on the moving body rather than under PlayerManager, so look from the top of the player.
         var move = GetComponentInParent<PlayerMovement>() ?? GetComponentInChildren<PlayerMovement>(true) ?? Object.FindFirstObjectByType<PlayerMovement>();
         var top = move != null ? move.transform.root : transform.root;
-        sprites = System.Array.FindAll(top.GetComponentsInChildren<SpriteRenderer>(true), r => r.name != "ChristmasHat" && r.name != "Trim");
+        sprites = System.Array.FindAll(top.GetComponentsInChildren<SpriteRenderer>(true), r => r.name != Hats.Name);
         Apply();
+        gameObject.AddComponent<SwimTrail>();
         Cosmetics.Changed += Apply;
     }
 
@@ -176,26 +177,27 @@ public class SealySkin : MonoBehaviour
     {
         skin = Cosmetics.Equipped(Cosmetics.Kind.Sealy);
         Tint(Cosmetics.ColourNow(skin));
-        Hats();
-        CancelInvoke("Hats");
-        Invoke("Hats", 0.6f);   // again once the animator has picked which Sealy pictures are showing
+        WearHats();
+        CancelInvoke("WearHats");
+        Invoke("WearHats", 0.6f);   // again once the animator has picked which Sealy pictures are showing
     }
 
-    // Christmas skins wear a hat on the Sealy pictures that are actually showing: every visible head part
+    // The worn hat goes on the Sealy pictures that are actually showing: every visible head part
     // of the rigged Sealy, or else the biggest visible picture (the simple Sealy's PlayerSprite).
-    private void Hats()
+    private void WearHats()
     {
         if (sprites == null) return;
-        foreach (var s in sprites) if (s != null) SeasonEvent.WearHat(s, null);
+        var hat = Cosmetics.Equipped(Cosmetics.Kind.Hat);
+        foreach (var s in sprites) if (s != null) Hats.Wear(s, null);
         SpriteRenderer body = null;
         bool anyHead = false;
         foreach (var s in sprites)
         {
             if (s == null || !s.enabled || !s.gameObject.activeInHierarchy || s.sprite == null || s.color.a < 0.05f) continue;
-            if (s.name.Contains("Head")) { SeasonEvent.WearHat(s, skin, true); anyHead = true; }
+            if (s.name.Contains("Head")) { Hats.Wear(s, hat, true); anyHead = true; }
             else if (body == null || s.name == "PlayerSprite" || (body.name != "PlayerSprite" && s.bounds.size.sqrMagnitude > body.bounds.size.sqrMagnitude)) body = s;
         }
-        if (!anyHead && body != null) SeasonEvent.WearHat(body, skin);
+        if (!anyHead && body != null) Hats.Wear(body, hat);
     }
 
     private void Tint(Color c)

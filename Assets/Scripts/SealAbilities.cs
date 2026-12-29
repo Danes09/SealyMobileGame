@@ -123,7 +123,7 @@ public class SealAbilities : MonoBehaviour
         if (!sealy.Dash(Inside(to), LeapSpeed, Seals.Value(Seals.Ability.AirLeap, Seals.Track.Stronger))) return false;
         leapt = true;
         Leaps++;
-        readyAt[(int)Seals.Ability.AirLeap] = Time.time + Seals.Value(Seals.Ability.AirLeap, Seals.Track.Faster);
+        readyAt[(int)Seals.Ability.AirLeap] = Time.time + Seals.Recharge(Seals.Ability.AirLeap);
         Seals.SetLearned(Seals.Ability.AirLeap, true);
         Whoosh(Seals.Ability.AirLeap);
         return true;
@@ -158,7 +158,7 @@ public class SealAbilities : MonoBehaviour
     private void End(Seals.Ability a)
     {
         dodges[(int)a] = 0;
-        readyAt[(int)a] = Time.time + Seals.Value(a, Seals.Track.Faster);
+        readyAt[(int)a] = Time.time + Seals.Recharge(a);
     }
 
     private bool TryDodge(Vector2 from)
@@ -224,7 +224,7 @@ public class SealAbilities : MonoBehaviour
         if (sealy == null || sealy.Stunned || sealy.Dashing || Slamming || !PlayArea.TryWaterTop(out water)) return false;
         Vector2 at = Inside(sealy.transform.position);
         slamX = at.x;
-        readyAt[(int)Seals.Ability.BodySlam] = Time.time + Seals.Value(Seals.Ability.BodySlam, Seals.Track.Faster);
+        readyAt[(int)Seals.Ability.BodySlam] = Time.time + Seals.Recharge(Seals.Ability.BodySlam);
         float top = water + SlamHeight;
         if (at.y > top - 0.3f) Next(Slam.Hang);
         else { sealy.Dash(new Vector2(slamX, top), LeapSpeed, 99f); Next(Slam.Rise); }
@@ -258,7 +258,7 @@ public class SealAbilities : MonoBehaviour
     {
         Slams++;
         Seals.SetLearned(Seals.Ability.BodySlam, true);
-        readyAt[(int)Seals.Ability.BodySlam] = Time.time + Seals.Value(Seals.Ability.BodySlam, Seals.Track.Faster);
+        readyAt[(int)Seals.Ability.BodySlam] = Time.time + Seals.Recharge(Seals.Ability.BodySlam);
         safeUntil = Time.time + 0.4f;
         waveAt = at;
         waveStart = Time.time;
@@ -344,7 +344,7 @@ public class SealAbilities : MonoBehaviour
     {
         heavy = false;
         Seals.SetLearned(Seals.Ability.HeavyHit, true);
-        readyAt[(int)Seals.Ability.HeavyHit] = Time.time + Seals.Value(Seals.Ability.HeavyHit, Seals.Track.Faster);
+        readyAt[(int)Seals.Ability.HeavyHit] = Time.time + Seals.Recharge(Seals.Ability.HeavyHit);
     }
 
     // ------------------------------------------------------------------ crate throw
@@ -377,7 +377,7 @@ public class SealAbilities : MonoBehaviour
         Stop();
         Throws++;
         safeUntil = Time.time + SafeAfter;
-        readyAt[(int)Seals.Ability.CrateThrow] = Time.time + Seals.Value(Seals.Ability.CrateThrow, Seals.Track.Faster);
+        readyAt[(int)Seals.Ability.CrateThrow] = Time.time + Seals.Recharge(Seals.Ability.CrateThrow);
         Seals.SetLearned(Seals.Ability.CrateThrow, true);
         if (crate == null) return;
 

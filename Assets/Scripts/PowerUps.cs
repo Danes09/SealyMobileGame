@@ -93,6 +93,9 @@ public static class PowerUps
         return true;
     }
 
+    /// <summary>Uses in a level of the power-up in this slot, with the bonus of a worn set for the first one.</summary>
+    public static int LevelUses(int slot) { return Uses(Slot(slot)) + (slot == 0 ? CosmeticSets.PowerUses : 0); }
+
     private static readonly List<Kind> taken = new List<Kind>();
     private static readonly Dictionary<Kind, int> usesLeft = new Dictionary<Kind, int>();
 
@@ -110,7 +113,7 @@ public static class PowerUps
             Kind k = Slot(i);
             if (taken.Contains(k)) continue;
             taken.Add(k);
-            usesLeft[k] = Uses(k);
+            usesLeft[k] = LevelUses(i);
         }
     }
 

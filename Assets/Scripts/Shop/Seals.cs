@@ -165,13 +165,13 @@ public static class Seals
     // ------------------------------------------------------------------ what each seal does without pressing anything
 
     /// <summary>Leap speed out of the water, times this (1.1 = about a fifth higher).</summary>
-    public static float LeapBoost { get { return Is(Kind.Secelia) ? 1.1f : 1f; } }
+    public static float LeapBoost { get { return (Is(Kind.Secelia) ? 1.1f : 1f) * CosmeticSets.Leap; } }
     /// <summary>Real seconds to choose a target in slow motion.</summary>
     public static float AimSeconds { get { return Is(Kind.Sealy) ? 2.2f : 1.6f; } }
     /// <summary>Tuf: every hit hurts less, swimming is slower and everything costs more energy.</summary>
     public static float DamageTaken { get { return Is(Kind.Tuf) ? 0.7f : 1f; } }
-    public static float SwimSpeed { get { return Is(Kind.Tuf) ? 0.85f : 1f; } }
-    public static float EnergyUse { get { return Is(Kind.Tuf) ? 1.5f : 1f; } }
+    public static float SwimSpeed { get { return (Is(Kind.Tuf) ? 0.85f : 1f) * CosmeticSets.SwimSpeed; } }
+    public static float EnergyUse { get { return (Is(Kind.Tuf) ? 1.5f : 1f) * CosmeticSets.EnergyUse; } }
 
     // ------------------------------------------------------------------ ability upgrades (coins)
 
@@ -201,6 +201,9 @@ public static class Seals
         var u = FindUpgrade(a, t);
         return u == null ? 0f : u.first + u.step * Level(a, t);
     }
+
+    /// <summary>Seconds until the ability is ready again, with the bonus of a worn set.</summary>
+    public static float Recharge(Ability a) { return Value(a, Track.Faster) * CosmeticSets.RechargeTime; }
 
     /// <summary>Coins for the next upgrade, 0 when everything is bought.</summary>
     public static int Price(Ability a, Track t)

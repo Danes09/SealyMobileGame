@@ -102,7 +102,8 @@ public class SealScreen : MonoBehaviour
         }
 
         Powers();
-        level = SealyUI.Label(content, title, new Vector2(0f, -640f), 36f, Color.white, 900f);
+        string bonus = CosmeticSets.ActiveText();
+        level = SealyUI.Label(content, bonus == "" ? title : title + "\n<size=65%><color=#FFDB4D>SET BONUS: " + bonus + "</color></size>", new Vector2(0f, -640f), 36f, Color.white, 980f);
         if (mine)
         {
             var play = SealyUI.Button(content, "PLAY", new Vector2(0f, -745f), new Vector2(520f, 140f), Green, Play, 64f);
@@ -128,15 +129,16 @@ public class SealScreen : MonoBehaviour
         var kind = info.kind;
         tap.onClick.AddListener(() => Show(kind));
 
-        var pic = SealyUI.Icon(card.transform, Seals.Picture(info.kind), new Vector2(0f, 84f), 238f);
-        if (info.kind == Seals.Kind.Sealy) pic.color = Cosmetics.ColourNow(Cosmetics.Equipped(Cosmetics.Kind.Sealy));
+        var pic = SealyUI.Icon(card.transform, Seals.Picture(info.kind), new Vector2(0f, 62f), 204f);
+        pic.color = Cosmetics.ColourNow(Cosmetics.Equipped(Cosmetics.Kind.Sealy));
+        if (mine) Hats.Wear(pic, Cosmetics.Equipped(Cosmetics.Kind.Hat));
         if (!mine) pic.color = new Color(0.35f, 0.38f, 0.5f);
         else if (on) { var b = pic.gameObject.AddComponent<UIBob>(); b.height = 8f; b.tilt = 3f; b.speed = 2f; }
         SealyUI.Label(card.transform, info.name, new Vector2(0f, -68f), 48f, Color.white, 290f);
         SealyUI.Label(card.transform, mine ? info.style : "FREE AFTER LEVEL " + info.freeAfterLevel, new Vector2(0f, -114f), 26f, mine ? Soft : Gold, 296f);
         SealyUI.Label(card.transform, info.passive, new Vector2(0f, -170f), 24f, mine ? Gold : Soft, 270f);
         var theme = SealyUITheme.Current;
-        if (!mine && theme != null) SealyUI.Icon(card.transform, theme.lockIcon, new Vector2(0f, 84f), 104f);
+        if (!mine && theme != null) SealyUI.Icon(card.transform, theme.lockIcon, new Vector2(0f, 62f), 104f);
         if (fresh == info) SealyUI.Label(card.transform, "NEW!", new Vector2(-98f, 200f), 32f, Gold, 110f);
     }
 
@@ -163,7 +165,7 @@ public class SealScreen : MonoBehaviour
             b.name = "PowerSlot " + i;
             SealyUI.Icon(b.transform, PowerUps.Icon(info.kind), new Vector2(0f, 4f), 80f);
             var badge = SealyUI.Box(b.transform, "Uses", new Vector2(44f, -42f), new Vector2(62f, 46f), new Color(0.05f, 0.1f, 0.25f, 0.95f));
-            SealyUI.Label(badge.transform, "x" + PowerUps.Uses(info.kind), Vector2.zero, 28f, Color.white, 66f);
+            SealyUI.Label(badge.transform, "x" + PowerUps.LevelUses(slot), Vector2.zero, 28f, Color.white, 66f);
         }
     }
 

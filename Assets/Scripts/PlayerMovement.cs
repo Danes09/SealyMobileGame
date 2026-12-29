@@ -511,6 +511,7 @@ public class PlayerMovement : MonoBehaviour
 		inAir = true;
 		diving = false;
 		jumpTime = Time.time;
+		ForgetResting();
 		airVelocityX = swimVelocity.x;
 		airInputX = currentDirection.x;
 		rd2d.gravityScale = airGravity;
@@ -591,6 +592,7 @@ public class PlayerMovement : MonoBehaviour
 		Dashing = false;
 		if (inAir)
 		{
+			ForgetResting();
 			airVelocityX = dashVelocity.x * 0.2f;
 			rd2d.gravityScale = airGravity;
 			rd2d.linearVelocity = Vector2.up * dashVelocity.y * 0.2f;
@@ -634,6 +636,17 @@ public class PlayerMovement : MonoBehaviour
 	private float restY, restSince;
 	private int hops;
 	private readonly ContactPoint2D[] resting = new ContactPoint2D[8];
+
+	/// <summary>How long Sealy has not moved up or down in the air: over 0.25 s means lying on something.</summary>
+	public float RestingFor { get { return inAir ? Time.time - restSince : 0f; } }
+
+	//! A new flight starts. With the height and time of the last one still in memory, a leap that passed the same height
+	//! counted as "lying there for seconds" and turned into a small hop to the side.
+	private void ForgetResting()
+	{
+		restY = float.NegativeInfinity;
+		restSince = Time.time;
+	}
 
 	//! Came down on a penguin's head (or anything else above the water): Sealy could not fall any further and stayed there.
 	//! Hop off towards the middle. If that did not help twice, fall through whatever is in the way.
@@ -882,6 +895,7 @@ public class PlayerMovement : MonoBehaviour
 		airInputX = currentDirection.x;
 		diving = false;
 		jumpTime = Time.time;
+		ForgetResting();
 		Juice.WaterExit(transform.position);
 		inAir = true;
 		//StopPlayer();

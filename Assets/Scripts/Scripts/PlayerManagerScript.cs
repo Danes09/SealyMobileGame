@@ -54,6 +54,7 @@ public class PlayerManagerScript : MonoBehaviour
 
         // Health bought in the shop raises both starting health and the heal cap.
         playerHealth += PlayerSave.HealthUpgrade;
+        playerHealth = Mathf.Round(playerHealth * CosmeticSets.Health);
 
         storedHealth = playerHealth;
         storedEnergy = playerEnergy;
@@ -257,6 +258,7 @@ public class PlayerManagerScript : MonoBehaviour
         else if (togglePlusMinus == false)
         {
             if (Seals.DamageTaken < 1f) value = Mathf.Round(value * Seals.DamageTaken);     // Tuf is tough
+            value *= CosmeticSets.DamageTaken;
             playerHealth = playerHealth - value;
             Juice.PlayerHurt(transform, value);
             CheckPlayerHealth();

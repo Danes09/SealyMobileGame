@@ -82,8 +82,13 @@ public static class MenuLook
         var sealy = home.transform.Find("Sealy");
         if (sealy != null)
         {
-            Bob((RectTransform)sealy, 12f, 3f, 0f, 1.4f);
-            SeasonEvent.WearHat((RectTransform)sealy, Cosmetics.Equipped(Cosmetics.Kind.Sealy));
+            // A little smaller and lower, so a hat has room under the logo.
+            var body = (RectTransform)sealy;
+            float shorter = body.rect.height * 0.15f;
+            body.sizeDelta -= body.rect.size * 0.15f;
+            body.anchoredPosition -= new Vector2(0f, shorter * 0.5f);
+            Bob(body, 12f, 3f, 0f, 1.4f);
+            sealy.gameObject.AddComponent<WornLook>();
             var front = Stretch(new GameObject("FrontWater", typeof(RectTransform)).GetComponent<RectTransform>(), home.transform);
             front.SetSiblingIndex(sealy.GetSiblingIndex() + 1);
             var water = SealyShapes.Picture(front, "Water", SealyShapes.Fade(new Color(0.3f, 0.78f, 0.98f, 0.55f), new Color(0.12f, 0.45f, 0.85f, 0.2f)), Vector2.zero, Vector2.zero, Color.white);

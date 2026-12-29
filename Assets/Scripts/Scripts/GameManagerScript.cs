@@ -310,7 +310,7 @@ public class GameManagerScript : MonoBehaviour
         if (!coinsBanked)
         {
             coinsBanked = true;
-            int total = Mathf.Max(coinsEarned, (int)PlayerManagerScript.Instance.playerTotalPoints);
+            int total = Mathf.Max(coinsEarned, Mathf.RoundToInt((int)PlayerManagerScript.Instance.playerTotalPoints * CosmeticSets.Coins));
             PlayerSave.AddCoins(total - coinsEarned);
             coinsEarned = total;
         }

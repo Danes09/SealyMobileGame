@@ -113,7 +113,7 @@ public partial class SealySelfTest
         Rect area; PlayArea.TryGet(out area); float water; PlayArea.TryWaterTop(out water);
         var look = FindFirstObjectByType<SealLook>();
         var his = look != null ? look.GetComponentsInChildren<SpriteRenderer>() : new SpriteRenderer[0];
-        var others = seal.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && !his.Contains(r) && r.name != "ChristmasHat" && r.name != "Trim").ToArray();
+        var others = seal.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && !his.Contains(r) && r.name != Hats.Name).ToArray();
         Check(his.Length >= 4 && his.All(r => r.sprite != null) && others.Length == 0, "Tuf is drawn, Sealy's picture is hidden (" + others.Length + " left)");
         Check(Named("AbilityButton BodySlam") != null && Named("AbilityButton HeavyHit") != null && Named("AbilityButton CrateThrow") == null && GameObject.Find("Ability CrateThrow") != null && GameObject.Find("Ability AirLeap") == null,
             "two buttons and a crate badge, none of Secelia's");

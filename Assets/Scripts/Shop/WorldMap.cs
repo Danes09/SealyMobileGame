@@ -442,7 +442,7 @@ public class WorldMap : MonoBehaviour
             marker.preserveAspect = true;
             marker.raycastTarget = false;
             marker.gameObject.AddComponent<UIBob>();
-            SeasonEvent.WearHat(marker.rectTransform, Cosmetics.Equipped(Cosmetics.Kind.Sealy));
+            Hats.Wear(marker, Cosmetics.Equipped(Cosmetics.Kind.Hat));
         }
     }
 

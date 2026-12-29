@@ -43,6 +43,9 @@ public class SealWaterParticleSpawner : MonoBehaviour
 
     private float spawnAccumulator;
 
+    /// <summary>Where the bubbles start: other underwater trails use the same place.</summary>
+    public Transform SpawnPoint { get { return spawnPoint; } }
+
     private void Awake()
     {
         if (player == null)

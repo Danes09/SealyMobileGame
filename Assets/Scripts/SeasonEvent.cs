@@ -40,8 +40,15 @@ public static class SeasonEvent
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
     {
+        HatsMoved();
         if (!InSeason) return;
-        // The Santa Sealy gift is kept after the event ends.
+        // The Santa hat and the snowy colour are kept after the event ends.
+        var hatGift = Cosmetics.Find("hat_santa");
+        if (PlayerPrefs.GetInt("sealy.own." + hatGift.id, 0) == 0)
+        {
+            Cosmetics.Give(hatGift);
+            if (!PlayerPrefs.HasKey("sealy.equip." + Cosmetics.Kind.Hat)) Cosmetics.Equip(hatGift);
+        }
         var santa = Cosmetics.Find("sealy_santa");
         if (santa != null && PlayerPrefs.GetInt("sealy.own." + santa.id, 0) == 0)
         {
@@ -50,6 +57,18 @@ public static class SeasonEvent
         }
         SceneManager.sceneLoaded += (scene, mode) => OnScene(scene);
         OnScene(SceneManager.GetActiveScene());
+    }
+
+    // Hats used to belong to the Santa and Elf colours. Whoever has the elf keeps its hat, now on its own.
+    private static void HatsMoved()
+    {
+        if (PlayerPrefs.GetInt("sealy.hats.moved", 0) == 1) return;
+        PlayerPrefs.SetInt("sealy.hats.moved", 1);
+        var elf = Cosmetics.Find("sealy_elf");
+        if (!Cosmetics.Owned(elf)) return;
+        var elfHat = Cosmetics.Find("hat_elf");
+        Cosmetics.Give(elfHat);
+        if (Cosmetics.Equipped(Cosmetics.Kind.Sealy) == elf) Cosmetics.Equip(elfHat);
     }
 
     private static void OnScene(Scene scene)
@@ -118,63 +137,6 @@ public static class SeasonEvent
     }
 
     private static float Cross(Vector2 p, Vector2 a, Vector2 b) { return (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y); }
-
-    /// <summary>
-    /// Puts the hat of a Sealy item on a sprite of Sealy (in a level). The hat sits on the head:
-    /// near the top of the picture, a little to the right, tilted.
-    /// </summary>
-    public static void WearHat(SpriteRenderer sealy, Cosmetics.Item item, bool isHead = false)
-    {
-        if (sealy == null) return;
-        var old = sealy.transform.Find("ChristmasHat");
-        if (item == null || !item.hat) { if (old != null) { old.name = "OldHat"; Object.Destroy(old.gameObject); } return; }
-        var go = old != null ? old.gameObject : new GameObject("ChristmasHat");
-        go.transform.SetParent(sealy.transform, false);
-        var sr = go.GetComponent<SpriteRenderer>();
-        if (sr == null) sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = Hat;
-        sr.color = item.hatColour;
-        sr.sortingLayerID = sealy.sortingLayerID;
-        sr.sortingOrder = sealy.sortingOrder + 1;
-        var b = sealy.sprite != null ? sealy.sprite.bounds : new Bounds(Vector3.zero, Vector3.one);
-        // On a head part (rigged Sealy) the hat covers most of the head; on a whole-body picture it is smaller.
-        float width = b.size.x * (isHead ? 0.8f : 0.42f);
-        go.transform.localScale = Vector3.one * (width / 1.28f);
-        go.transform.localPosition = isHead
-            ? new Vector3(b.center.x, b.center.y + b.size.y * 0.3f, 0f)
-            : new Vector3(b.center.x + b.size.x * 0.04f, b.center.y + b.size.y * 0.36f, 0f);
-        if (sealy.name == SealLook.BodyName)
-        {
-            // Secelia's and Tuf's body is one long picture with the head on top: the hat sits on the very top of it.
-            go.transform.localScale = Vector3.one * (b.size.x * 0.62f / 1.28f);
-            go.transform.localPosition = new Vector3(b.center.x + b.size.x * 0.06f, b.center.y + b.size.y * 0.5f, 0f);
-        }
-        go.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
-        var trimT = go.transform.Find("Trim");
-        var trimGo = trimT != null ? trimT.gameObject : new GameObject("Trim");
-        trimGo.transform.SetParent(go.transform, false);
-        var tr = trimGo.GetComponent<SpriteRenderer>();
-        if (tr == null) tr = trimGo.AddComponent<SpriteRenderer>();
-        tr.sprite = HatTrim;
-        tr.sortingLayerID = sr.sortingLayerID;
-        tr.sortingOrder = sr.sortingOrder + 1;
-    }
-
-    /// <summary>Same hat for a UI picture of Sealy (menu, world map marker).</summary>
-    public static void WearHat(RectTransform sealy, Cosmetics.Item item)
-    {
-        if (sealy == null) return;
-        var old = sealy.Find("ChristmasHat");
-        if (old != null) Object.Destroy(old.gameObject);
-        if (item == null || !item.hat) return;
-        float w = sealy.rect.width;
-        var img = SealyShapes.Picture(sealy, "ChristmasHat", Hat, new Vector2(w * 0.04f, w * 0.36f), new Vector2(w * 0.42f, w * 0.42f), item.hatColour);
-        img.rectTransform.pivot = new Vector2(0.5f, 0.3f);
-        img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -12f);
-        var trim = SealyShapes.Picture(img.transform, "Trim", HatTrim, Vector2.zero, img.rectTransform.sizeDelta, Color.white);
-        trim.rectTransform.anchorMin = Vector2.zero; trim.rectTransform.anchorMax = Vector2.one;
-        trim.rectTransform.offsetMin = Vector2.zero; trim.rectTransform.offsetMax = Vector2.zero;
-    }
 
     // ------------------------------------------------------------------ snow
 

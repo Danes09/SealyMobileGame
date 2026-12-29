@@ -131,7 +131,7 @@ public class SealHud : MonoBehaviour
             s.group.alpha = Mathf.MoveTowards(s.group.alpha, apart < 125f ? 0.35f : 1f, Time.unscaledDeltaTime * 5f);
             var a = s.info.ability;
             float wait = play.Wait(a), left = play.Left(a);
-            float full = Seals.Value(a, Seals.Track.Faster), lasts = Seals.Value(a, Seals.Track.Longer);
+            float full = Seals.Recharge(a), lasts = Seals.Value(a, Seals.Track.Longer);
             s.clock.fillAmount = full > 0f ? Mathf.Clamp01(wait / full) : 0f;
             s.ring.fillAmount = lasts > 0f ? Mathf.Clamp01(left / lasts) : 0f;
             s.seconds.text = wait > 0.05f ? Mathf.CeilToInt(wait).ToString() : "";

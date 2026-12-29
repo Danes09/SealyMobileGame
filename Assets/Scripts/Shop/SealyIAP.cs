@@ -14,6 +14,7 @@ public static class SealyIAP
     public const string CoinsMedium = "com.musidevgames.sealybounce.coins_medium";
     public const string CoinsBig = "com.musidevgames.sealybounce.coins_big";
     public const string GoldenPack = "com.musidevgames.sealybounce.golden_pack";
+    public const string PiratePack = "com.musidevgames.sealybounce.pirate_pack";
     public const string Secelia = "com.musidevgames.sealybounce.seal_secelia";
     public const string Tuf = "com.musidevgames.sealybounce.seal_tuf";
 
@@ -31,6 +32,7 @@ public static class SealyIAP
         new Pack { id = CoinsMedium, name = "CHEST OF COINS", coins = 3500, fallbackPrice = "$2.99" },
         new Pack { id = CoinsBig, name = "TREASURE", coins = 8000, fallbackPrice = "$5.99" },
         new Pack { id = GoldenPack, name = "GOLDEN PACK", coins = 0, consumable = false, fallbackPrice = "$1.99" },
+        new Pack { id = PiratePack, name = "PIRATE PACK", coins = 0, consumable = false, fallbackPrice = "$2.99" },
         new Pack { id = Secelia, name = "SECELIA", coins = 0, consumable = false, inShop = false, fallbackPrice = "$1.99" },
         new Pack { id = Tuf, name = "TUF", coins = 0, consumable = false, inShop = false, fallbackPrice = "$1.99" },
     };
@@ -88,6 +90,7 @@ public static class SealyIAP
     public static bool Owns(Pack pack)
     {
         if (pack.consumable) return false;
+        if (pack.id == PiratePack) return Cosmetics.All.TrueForAll(i => i.productId != pack.id || Cosmetics.Owned(i));
         var seal = Seals.All.Find(s => s.productId == pack.id);
         return pack.id == GoldenPack ? OwnsGolden : seal != null && Seals.Bought(seal.kind);
     }
@@ -133,12 +136,9 @@ public static class SealyIAP
         if (pack.coins > 0) PlayerSave.AddCoins(pack.coins);
         var seal = Seals.All.Find(s => s.productId == id);
         if (seal != null) Seals.Give(seal.kind);
-        if (id == GoldenPack)
-        {
-            PlayerPrefs.SetInt("sealy.iap.golden", 1);
-            foreach (var item in Cosmetics.All)
-                if (item.productId == GoldenPack) Cosmetics.Give(item);
-            PlayerPrefs.Save();
-        }
+        if (id == GoldenPack) PlayerPrefs.SetInt("sealy.iap.golden", 1);
+        foreach (var item in Cosmetics.All)
+            if (item.productId == id) Cosmetics.Give(item);
+        PlayerPrefs.Save();
     }
 }

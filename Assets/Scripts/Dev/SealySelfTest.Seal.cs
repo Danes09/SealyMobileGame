@@ -177,7 +177,7 @@ public partial class SealySelfTest
         float step = Time.fixedDeltaTime;
         var look = FindFirstObjectByType<SealLook>();
         var hers = look != null ? look.GetComponentsInChildren<SpriteRenderer>() : new SpriteRenderer[0];
-        var others = seal.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && !hers.Contains(r) && r.name != "ChristmasHat" && r.name != "Trim").ToArray();
+        var others = seal.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && !hers.Contains(r) && r.name != Hats.Name).ToArray();
         Check(hers.Length >= 4 && hers.All(r => r.sprite != null) && others.Length == 0, "Secelia is drawn, Sealy's picture is hidden (" + others.Length + " left)");
         yield return 0.6;
         Check(SealHud.Instance.Guide.Contains("ABOVE THE WATER"), "the first guide teaches the air leap (" + SealHud.Instance.Guide + ")");
@@ -220,6 +220,17 @@ public partial class SealySelfTest
         }
         Application.targetFrameRate = 60;
         Check(aside < 0.25f, "on a slow phone a plain leap stays straight (" + aside.ToString("0.00") + " aside)");
+
+        // Every leap starts with a fresh "is she lying on something" clock. With an old one a leap could turn into a small hop to the side.
+        float oldest = 0f, slowest = 99f;
+        for (int i = 0; i < 3; i++)
+        {
+            yield return LeapUp();
+            oldest = Mathf.Max(oldest, seal.RestingFor);
+            yield return 0.1;
+            slowest = Mathf.Min(slowest, seal.MoveVelocity.y);
+        }
+        Check(oldest < 0.05f && slowest > 3f, "three leaps in a row keep their speed (clock " + oldest.ToString("0.00") + " s, slowest " + slowest.ToString("0.0") + " after 0.1 s)");
 
         // Coming down on a penguin by the wall: she must not stay there.
         foreach (var e in FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None).Where(e => !e.IsBoss && e.transform.position.y < Camera.main.transform.position.y + 5f).Take(2).ToArray())

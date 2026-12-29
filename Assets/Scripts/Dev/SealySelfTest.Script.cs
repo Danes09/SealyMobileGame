@@ -46,6 +46,7 @@ public partial class SealySelfTest
         if (all || part == "seal") yield return SealScript();
         if (all || part == "tuf") yield return TufScript();
         if (all || part == "picks") yield return PicksScript();
+        if (all || part == "sets") yield return SetsScript();
     }
 
     IEnumerator MenuAndAds()
