@@ -24,18 +24,19 @@ public static class LevelInfo
         "POLAR BEAR",          // 14 Antarctica boss
         "CAPTAIN'S REVENGE",   // 15 Antarctica boss
         "POLAR KING",          // 16 Antarctica's last level
-        // Levels 17-50 are copies of levels 1-16 (base level in brackets), made harder by LevelRecipes.
-        "SANDY STARS",         // 17 beach (3)
-        "BEACH CRATES",        // 18 beach (4)
-        "MINE SWEEPER",        // 19 beach (5)
-        "BEACH PATROL",        // 20 beach (8)
-        "SURF PENGUINS",       // 21 beach (9)
-        "BEACH BALLOONS",      // 22 beach (6)
-        "TIDE SQUAD",          // 23 beach (11)
-        "CAPTAIN ON THE SAND", // 24 beach boss (13)
-        "TOY STARS",           // 25 toy town (2)
-        "TOY BOX STORM",       // 26 toy town (5)
-        "BALLOON PARADE",      // 27 toy town (7)
+        // Levels 17-27 have one new idea each: what is in them is written in Levels/LevelPlans.cs.
+        "STRONG CURRENT",      // 17 wild sea
+        "WINDY DAY",           // 18 wild sea
+        "THE STORM",           // 19 wild sea
+        "THIN ICE",            // 20 wild sea
+        "THICK ICE",           // 21 wild sea
+        "PINBALL",             // 22 wild sea
+        "GLASS BUMPERS",       // 23 wild sea
+        "GUARD THE BABY",      // 24 wild sea
+        "PENGUIN BOAT",        // 25 wild sea
+        "FIRE RAFT",           // 26 wild sea
+        "RISING TIDE",         // 27 wild sea
+        // Levels 28-50 are copies of levels 1-16 (base level in brackets), made harder by LevelRecipes.
         "TIN PENGUINS",        // 28 toy town (9)
         "TUF'S TOY PARTY",     // 29 toy town (10)
         "TOY SOLDIERS",        // 30 toy town (11)
@@ -64,7 +65,7 @@ public static class LevelInfo
     /// <summary>Boss levels get a BOSS tag on the map.</summary>
     public static bool IsBoss(int level)
     {
-        return (level >= 13 && level <= 16) || level == 24 || level == 32 || level == 41 || level >= 47;
+        return (level >= 13 && level <= 16) || level == 32 || level == 41 || level >= 47;
     }
 
     public static int Count { get { return Titles.Length - 1; } }

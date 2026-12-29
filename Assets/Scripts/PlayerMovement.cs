@@ -465,9 +465,23 @@ public class PlayerMovement : MonoBehaviour
 			if (Mathf.Abs(lastSwimStep.y) > 0.001f && actual.y / lastSwimStep.y < 0.3f && swimVelocity.y < 0f) swimVelocity.y = 0f;
 		}
 
-		Vector3 next = transform.position + (Vector3)(swimVelocity * dt);
+		// A current carries Sealy along, whatever the stick says.
+		Vector3 next = transform.position + (Vector3)((swimVelocity + Vector2.right * Flow.Current) * dt);
 		float top = SurfaceY() - floatDepth;
 		floating = false;
+
+		// Ice, a boat or a raft over Sealy's head: no way out here, unless Sealy breaks it.
+		var lid = Lid.Over(next.x);
+		if (lid != null)
+		{
+			float under = SurfaceY() - lid.Depth - 0.3f;
+			bool fromBelow = transform.position.y <= under + 0.05f;
+			if (next.y > under && (!fromBelow || lid.Stops(this, swimVelocity.y)))
+			{
+				next.y = Mathf.Max(under, Mathf.Min(next.y, transform.position.y - 3f * dt));   // came in from the side: slides under it
+				swimVelocity.y = Mathf.Min(swimVelocity.y, 0f);
+			}
+		}
 		// Wider than the bob, so a bob dip still counts; swimming down leaves the float.
 		if (next.y > top - 0.08f && swimVelocity.y > -0.6f)
 		{
@@ -561,6 +575,12 @@ public class PlayerMovement : MonoBehaviour
 		FaceAlong(dashFlat ? Vector2.right : dashVelocity, 30f);
 
 		float over = transform.position.y - SurfaceY();
+		// A shot like this goes through any ice.
+		if (Mathf.Abs(over) < 0.6f)
+		{
+			var ice = Lid.Over(transform.position.x) as Ice;
+			if (ice != null) ice.Break();
+		}
 		if (!inAir && over > 0.05f && dashVelocity.y > 0f)
 		{
 			// Out of the water: from here on it is a leap.
@@ -625,12 +645,36 @@ public class PlayerMovement : MonoBehaviour
 		if (velocity.sqrMagnitude > 0.01f)
 			FaceAlong(velocity, 18f);
 
+		if (!landing && Time.time - jumpTime > 0.15f && rd2d.linearVelocity.y <= 0f)
+		{
+			// Coming down on ice, a boat or a raft.
+			float over = transform.position.y - SurfaceY();
+			var lid = over > -0.3f ? Lid.Over(transform.position.x) : null;
+			if (lid != null && over <= lid.Height + 0.3f && lid.Lands(this)) return;
+		}
+
 		if (!landing && Time.time - jumpTime > 0.15f && rd2d.linearVelocity.y <= 0f && this.transform.position.y <= SurfaceY())
 		{
 			Land();
 			return;
 		}
 		HopOffIfResting();
+	}
+
+	/// <summary>Knocked away in the air, by a bumper for example.</summary>
+	public void Knock(Vector2 velocity)
+	{
+		if (!inAir) return;
+		airVelocityX = velocity.x;
+		rd2d.linearVelocity = Vector2.up * velocity.y;
+		ForgetResting();
+	}
+
+	/// <summary>A small hop to one side (-1 left, 1 right), off something Sealy cannot land on.</summary>
+	public void HopOff(float side)
+	{
+		Knock(new Vector2(side * 2.8f, 3.2f));
+		SquishySealy.Poke(0.25f);
 	}
 
 	private float restY, restSince;

@@ -104,7 +104,7 @@ public class BallLandingMarker : MonoBehaviour
     {
         Vector2 p = rb.position;
         Vector2 v = rb.linearVelocity;
-        Vector2 g = Vector2.up * ball.Gravity;
+        Vector2 g = new Vector2(Flow.Wind, ball.Gravity);
         float damping = rb.linearDamping;
         float water;
         bool hasWater = PlayArea.TryWaterTop(out water);
@@ -133,6 +133,8 @@ public class BallLandingMarker : MonoBehaviour
             {
                 if (++bounces > MaxBounces) return false;
                 p = hit.centroid + hit.normal * 0.01f;
+                var bumper = hit.collider.GetComponent<BumperRule>();
+                if (bumper != null) { v = bumper.owner.After(p, v, hit.normal, ball.HitSpeed); continue; }
                 // Same as the real ball: enemies send it back softer, everything else keeps 90%.
                 if (Vector2.Dot(v, hit.normal) < 0f)
                 {

@@ -64,7 +64,7 @@ public class BallAimGuide : MonoBehaviour
         for (int i = 0; i < Dots; i++)
         {
             float t = (i + 1) * Seconds / Dots;
-            Vector2 p = start + velocity * t + 0.5f * Vector2.up * g * t * t;
+            Vector2 p = start + velocity * t + 0.5f * new Vector2(Flow.Wind, g) * t * t;
             // Fold at the side walls, like the ball's mirror bounce.
             if (walls)
             {

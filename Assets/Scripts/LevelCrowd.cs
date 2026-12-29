@@ -14,9 +14,9 @@ public class LevelCrowd : MonoBehaviour
     // Level -> how many penguins should be on the first screen.
     private static readonly Dictionary<int, int> Crowd = new Dictionary<int, int>
     {
-        { 23, 5 }, { 30, 6 }, { 31, 5 }, { 38, 7 }, { 39, 6 }, { 42, 6 }, { 45, 10 }, { 46, 8 },
+        { 30, 6 }, { 31, 5 }, { 38, 7 }, { 39, 6 }, { 42, 6 }, { 45, 10 }, { 46, 8 },
     };
-    private static readonly HashSet<int> MiddleFirst = new HashSet<int> { 8, 20, 35 };
+    private static readonly HashSet<int> MiddleFirst = new HashSet<int> { 8, 35 };
 
     private int level;
 

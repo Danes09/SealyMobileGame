@@ -113,6 +113,15 @@ public class ObjectSpawner : MonoBehaviour
         }
     }
 
+    /// <summary>A crate like the ones this penguin throws, from somewhere else (it falls on the baby penguin).</summary>
+    public GameObject DropAt(Vector3 at)
+    {
+        var crate = Instantiate(spawnPrefab, at, Quaternion.identity);
+        crate.transform.localScale = new Vector3(spawnScale.x, spawnScale.y, 1);
+        crate.GetComponent<FallingCrate>().SetStats(itemScale, bombChance, energyChance, foodChance, healChance, pointsChance, 0);
+        return crate;
+    }
+
     private GameObject SpawnObject()
     {
         return Instantiate(spawnPrefab, spawnPosition.transform.position, Quaternion.identity);

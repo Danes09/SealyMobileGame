@@ -14,11 +14,22 @@ public partial class SealySelfTest
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(LevelProgress.SceneNameFor(level)); yield return 2.5;
+        // A slow load: 2.5 s may not be enough.
+        double patience = Now + 20;
+        while (Now < patience && (SceneManager.GetActiveScene().name != LevelProgress.SceneNameFor(level) || Time.timeSinceLevelLoad < 0.5f || GameManagerScript.Instance == null)) yield return 0.0;
+        if (Now > patience - 19.9) Note("level " + level + " loaded slowly, now in " + SceneManager.GetActiveScene().name);
         Calm();
         GameManagerScript.Instance.gameEndCondition = 999;
         seal = PlayerMovement.FindMain();
         theBall = FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).First();
         ballBody = theBall.GetComponent<Rigidbody2D>();
+    }
+
+    private static IEnumerator GameSeconds(float seconds)
+    {
+        float end = Time.time + seconds;
+        double limit = Now + 10;
+        while (Time.time < end && Now < limit) yield return 0.0;
     }
 
     private static Bounds Picture(Transform penguin)
@@ -145,9 +156,9 @@ public partial class SealySelfTest
 
             bool shown = DragStick.ShowStick;
             var stick = FindFirstObjectByType<DragStick>();
-            DragStick.ShowStick = true; yield return 0.8;
+            DragStick.ShowStick = true; yield return GameSeconds(0.8f);
             Check(stick.visual.alpha > 0.1f && stick.visual.alpha <= DragStick.HeldAlpha, "the joystick is see-through (" + stick.visual.alpha.ToString("0.00") + ")");
-            DragStick.ShowStick = false; yield return 0.8;
+            DragStick.ShowStick = false; yield return GameSeconds(0.8f);
             float hidden = stick.visual.alpha;
             // The ball may just have scored a floor change: steering is off on purpose while the water rises.
             double free = Now, patience = Now + 20;
@@ -157,8 +168,11 @@ public partial class SealySelfTest
             stick.Press(finger);
             finger.position += Vector2.right * 400f; stick.Drag(finger);
             float push = stick.Value.x, x0 = seal.transform.position.x;
-            yield return 0.4;
+            // By the game's own clock: a busy PC gives the game less than 0.4 s of play in 0.4 s.
+            double real = Now; int frame = Time.frameCount;
+            yield return GameSeconds(0.4f);
             float swam = seal.transform.position.x - x0;
+            Note("0.4 s of play took " + (Now - real).ToString("0.00") + " s, " + (Time.frameCount - frame) + " frames");
             stick.Release();
             if (swam <= 0.2f) Note("steering: blocked " + TapReceiver.gameInputBlocked + ", held " + stick.Held + ", in air " + seal.InAir + ", stunned " + seal.Stunned);
             Check(hidden < 0.01f && push > 0.95f && swam > 0.2f, "JOYSTICK OFF: invisible, but dragging still steers (alpha " + hidden.ToString("0.00") + ", swam " + swam.ToString("0.0") + ")");

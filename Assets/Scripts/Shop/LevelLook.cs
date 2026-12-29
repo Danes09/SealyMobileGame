@@ -22,7 +22,7 @@ public static class LevelLook
         new Look { background = Cosmetics.Hex("FFD39A"), wall = Cosmetics.Hex("E0955A"), water = new Color(0.3f, 0.82f, 0.95f, 0.3f), waterTop = new Color(0.8f, 0.96f, 1f, 0.75f) },    // outside the house
         new Look { background = Cosmetics.Hex("7CCFFF"), wall = Cosmetics.Hex("3C8FD6"), water = new Color(0.08f, 0.50f, 1f, 0.40f), waterTop = new Color(0.7f, 0.95f, 1f, 0.75f) },    // the aquarium
         new Look { background = Cosmetics.Hex("CDEBFF"), wall = Cosmetics.Hex("8FB8DD"), water = new Color(0.30f, 0.70f, 1f, 0.38f), waterTop = new Color(0.9f, 0.98f, 1f, 0.8f) },     // Antarctica
-        new Look { background = Cosmetics.Hex("FFE7A8"), wall = Cosmetics.Hex("E8B65C"), water = new Color(0.20f, 0.80f, 0.90f, 0.38f), waterTop = new Color(0.85f, 1f, 1f, 0.8f) },   // sunny beach
+        new Look { background = Cosmetics.Hex("A6EDE6"), wall = Cosmetics.Hex("3FAFB8"), water = new Color(0.05f, 0.55f, 0.75f, 0.42f), waterTop = new Color(0.85f, 1f, 1f, 0.8f) },   // the wild sea
         new Look { background = Cosmetics.Hex("FFC9E4"), wall = Cosmetics.Hex("B07BE0"), water = new Color(0.45f, 0.75f, 1f, 0.32f), waterTop = new Color(0.9f, 0.95f, 1f, 0.75f) },   // toy town
         new Look { background = Cosmetics.Hex("4F8FD6"), wall = Cosmetics.Hex("23508F"), water = new Color(0.05f, 0.30f, 0.70f, 0.45f), waterTop = new Color(0.5f, 0.85f, 1f, 0.7f) },  // the deep sea
         new Look { background = Cosmetics.Hex("E8F1FF"), wall = Cosmetics.Hex("A7B8E8"), water = new Color(0.35f, 0.65f, 0.95f, 0.38f), waterTop = new Color(0.95f, 0.98f, 1f, 0.85f) }, // the north pole

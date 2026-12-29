@@ -46,6 +46,8 @@ public class BouncingBall : MonoBehaviour
 	private Vector2 lastVelocity;
 
 	public float HitSpeed { get { return initialMoveSpeed; } }
+	//! What the ball hit something with, before the bounce changed it.
+	public Vector2 HitWith { get { return lastVelocity; } }
 	public float Gravity { get { return Physics2D.gravity.y * rb2d.gravityScale; } }
 
 
@@ -110,6 +112,33 @@ public class BouncingBall : MonoBehaviour
 
 		PlayerManagerScript.Instance.BounceBallEnergy();
 		Juice.BallHitBySealy(this);
+	}
+
+	//! Something soft (a bumper, a raft, a knock through the ice) sends the ball off with exactly this speed and direction.
+	public void Fling(Vector2 velocity)
+	{
+		currentBounceCount = 0;
+		damageCollider.enabled = true;
+		rb2d.linearVelocity = velocity;
+		lastVelocity = velocity;
+		travelDir = velocity.normalized;
+	}
+
+	//! Thrown clear of a crowded spot (the deck of the boat): for this long it goes through penguins and does not hurt them.
+	public void ThrowClear(Vector2 velocity, float seconds)
+	{
+		Fling(velocity);
+		PassEnemies(seconds);
+	}
+
+	//! Wind pushes a flying ball, not one that lies on the water. The aim lines and the landing ring count it in.
+	private void FeelWind()
+	{
+		if (Flow.Wind == 0f || !IsLoose) return;
+		// By height, not only by speed: at the top of its flight the ball is slow too, and the ring counts on the wind there.
+		float water;
+		if (rb2d.linearVelocity.sqrMagnitude < 1f && PlayArea.TryWaterTop(out water) && rb2d.position.y < water + 0.45f) return;
+		rb2d.linearVelocity += Vector2.right * Flow.Wind * Time.fixedDeltaTime;
 	}
 
 	private void SetKickPass(bool pass)
@@ -241,6 +270,10 @@ public class BouncingBall : MonoBehaviour
 				enemy.EnemyIsHit(PowerUps.BallDamage);
 				recentEnemyHits++;
 			}
+
+			// The crew of a boat stands so close that it would bounce from head to head and beat them all with one hit.
+			var boat = collision.gameObject.GetComponentInParent<Boat>();
+			if (boat != null) { boat.ThrowClear(this); return; }
 
 			// After an enemy the ball always heads back DOWN toward Sealy (it used to be forced upward,
 			// so under a boss it kept flying back into it).
@@ -460,6 +493,7 @@ public class BouncingBall : MonoBehaviour
 			EndEnemyPass();
 
 		RescueFromWater();
+		FeelWind();
 		lastVelocity = rb2d.linearVelocity;
 		KeepInPlayArea();
 		UnstickIfResting();
