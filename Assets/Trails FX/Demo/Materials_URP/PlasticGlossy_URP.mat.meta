@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 963bc0bfb695b4323adb7865a95d41cd
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Demo/Materials_URP/PlasticGlossy_URP.mat
+  uploadId: 1067332

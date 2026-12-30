@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: b37703151cfec4f32ae697bdc61faf3d
+timeCreated: 1555058867
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Resources/TrailsFX/TrailEffectOutline.mat
+  uploadId: 1067332

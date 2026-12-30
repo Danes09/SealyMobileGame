@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 3fd027abf0dc47f280f48710759ce394
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Editor/TrailsFX.Editor.asmdef
+  uploadId: 1067332

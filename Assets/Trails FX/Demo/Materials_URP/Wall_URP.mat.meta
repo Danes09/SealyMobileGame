@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: be8eed050687647c288ab8c23bb71888
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Demo/Materials_URP/Wall_URP.mat
+  uploadId: 1067332

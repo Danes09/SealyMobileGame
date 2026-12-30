@@ -1,0 +1,18 @@
+{
+    "name": "TrailsFX.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:a33088c8baaf481a95fc91ab5293b3b7"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

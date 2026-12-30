@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 193ff6fc7f67b45948217cedc85ad156
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Resources/TrailsFX/TrailEffectDistortBuiltin.shader
+  uploadId: 1067332

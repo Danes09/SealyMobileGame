@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 535e4e92d70c54697a29a07233743735
+timeCreated: 1554804367
+licenseType: Store
+NativeFormatImporter:
+  mainObjectFileID: 13400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Demo/Materials/Bouncy.physicMaterial
+  uploadId: 1067332

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: b3c4d5e6f7890123456789abcdef0123
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Demo/Materials_URP/Bullet_URP.mat
+  uploadId: 1067332

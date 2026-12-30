@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: bb6ebdcc6ed104e32be72e65c9316779
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 146898
+  packageName: Trails FX - Stylized Motion Effects
+  packageVersion: 6.2
+  assetPath: Assets/Trails FX/Demo/Materials_URP/UniversalRenderPipelineGlobalSettings.asset
+  uploadId: 1067332
