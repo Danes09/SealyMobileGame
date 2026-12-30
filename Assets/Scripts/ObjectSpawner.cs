@@ -26,6 +26,8 @@ public class ObjectSpawner : MonoBehaviour
 
     private Coroutine spawnCoroutine;
 
+    public GameObject Prefab { get { return spawnPrefab; } }
+
     public float Randoms;
 
     public bool Animbool;

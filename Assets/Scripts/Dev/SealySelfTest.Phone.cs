@@ -21,8 +21,8 @@ public partial class SealySelfTest
         Calm();
         GameManagerScript.Instance.gameEndCondition = 999;
         seal = PlayerMovement.FindMain();
-        theBall = FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).First();
-        ballBody = theBall.GetComponent<Rigidbody2D>();
+        theBall = FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).FirstOrDefault();      // levels 1 and 4 have none
+        ballBody = theBall != null ? theBall.GetComponent<Rigidbody2D>() : null;
     }
 
     private static IEnumerator GameSeconds(float seconds)

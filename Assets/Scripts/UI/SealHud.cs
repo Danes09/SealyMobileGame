@@ -120,7 +120,7 @@ public class SealHud : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Q)) Tap(buttons[1]);
         if (Input.GetKeyDown(KeyCode.R)) Tap(buttons[0]);
 
-        Seals.Ability? next = Next();
+        Seals.Ability? next = Lesson.Teaches ?? Next();
         var cam = Camera.main;
         bool inAir = PlayerInAir;                   // also finds the player
         Vector2 her = cam != null && player != null ? (Vector2)cam.WorldToScreenPoint(player.transform.position) : new Vector2(-9999f, 0f);
@@ -150,6 +150,13 @@ public class SealHud : MonoBehaviour
         Teach(play, next, inAir);
     }
 
+    /// <summary>Where an ability's button is on the screen.</summary>
+    public Vector3 ButtonPlace(Seals.Ability a)
+    {
+        var s = slots.Find(x => x.info.ability == a);
+        return s != null ? s.root.position : Vector3.zero;
+    }
+
     // Learn one thing at a time, in the order of the seal's list.
     private Seals.Ability? Next()
     {
@@ -161,7 +168,8 @@ public class SealHud : MonoBehaviour
     {
         string say = "";
         Seals.Ability about = next ?? mine[0];
-        if (play.Choosing)
+        if (Lesson.Level > 0) { }                   // the lesson says it itself
+        else if (play.Choosing)
         {
             // Always said: time is slow and the player has to do something now.
             about = play.Throwing ? Seals.Ability.CrateThrow : inAir ? Seals.Ability.EscapeAir : Seals.Ability.EscapeWater;

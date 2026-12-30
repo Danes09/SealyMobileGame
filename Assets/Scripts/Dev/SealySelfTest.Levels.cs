@@ -36,6 +36,9 @@ public partial class SealySelfTest
         Time.timeScale = 1f;
     }
 
+    // Wind is measured without crates: one in the way changes the ball's path, and the ring expects a bounce off it.
+    private static void NoCrates() { foreach (var c in All<FallingCrate>()) Destroy(c.gameObject); }
+
     private static void Away() { SealAt(2f, -3f); Put(-2.1f, 4.3f, Vector2.zero); }
 
     IEnumerator LevelsScript()
@@ -81,16 +84,34 @@ public partial class SealySelfTest
             Vector2 start = new Vector2(LevelPlans.Middle - side * 0.8f, Water + 1.2f), goal = new Vector2(LevelPlans.Middle, Water + 4f);
             Vector2 v = KickAim.VelocityTo(start, goal, theBall.HitSpeed, theBall.Gravity, Time.fixedDeltaTime, Flow.Wind, out time);
             Vector2 calm = KickAim.VelocityTo(start, goal, theBall.HitSpeed, theBall.Gravity, Time.fixedDeltaTime);
-            Put(-side * 0.8f, 1.2f, v);
             float near = 9f;
-            Vector2 before = ballBody.position;
-            yield return Run(0.8f, 1f, () => { near = Mathf.Min(near, SegmentDistance(goal, before, ballBody.position)); before = ballBody.position; });
+            var touched = ballBody.gameObject.AddComponent<TouchList>();
+            // A crate that falls into the way: such a shot is written down and done again. Any other miss counts.
+            for (int tries = 0; tries < 8; tries++)
+            {
+                if (tries > 0)
+                {
+                    yield return Run(12f, 3f, Away, () => Mathf.Abs(Flow.Wind) < 0.1f);
+                    yield return Run(12f, 3f, Away, () => Mathf.Abs(Flow.Wind) > 1.4f);
+                    side = Mathf.Sign(Flow.Wind);
+                    start.x = LevelPlans.Middle - side * 0.8f;
+                    v = KickAim.VelocityTo(start, goal, theBall.HitSpeed, theBall.Gravity, Time.fixedDeltaTime, Flow.Wind, out time);
+                    calm = KickAim.VelocityTo(start, goal, theBall.HitSpeed, theBall.Gravity, Time.fixedDeltaTime);
+                }
+                near = 9f; touched.crate = false; touched.names = "";
+                NoCrates();
+                Put(-side * 0.8f, 1.2f, v);
+                Vector2 before = ballBody.position;
+                yield return Run(0.8f, 1f, () => { NoCrates(); near = Mathf.Min(near, SegmentDistance(goal, before, ballBody.position)); before = ballBody.position; });
+                if (near < 0.15f) break;
+                Note("aimed strike in wind " + near.ToString("0.00") + " off, touched" + touched.names);
+                if (!touched.crate) break;
+            }
             Check(near < 0.15f && (calm - v).magnitude > 0.1f, "an aimed strike in wind goes through its target (" + near.ToString("0.00") + " off)");
 
             // Six shots: where the ring was right after the hit, and where the ball first came down.
             // The ring cannot know a crate that falls into the way later: such a shot is written down and done again.
             string list = ""; float worst = 0f;
-            var touched = ballBody.gameObject.AddComponent<TouchList>();
             int clean = 0;
             for (int n = 0, tries = 0; n < 6 && tries < 14; tries++)
             {
@@ -101,6 +122,8 @@ public partial class SealySelfTest
                 }
                 side = Mathf.Sign(Flow.Wind);
                 float hitAt = -side * (0.1f + 0.08f * n);
+                NoCrates();
+                yield return 0.0;
                 Put(hitAt, 0.5f, new Vector2(-side * 0.1f * n, 5f + 0.4f * n));
                 float windThen = Flow.Wind;
                 touched.crate = false; touched.names = "";
@@ -109,6 +132,7 @@ public partial class SealySelfTest
                 bool fell = false, bounced = false;
                 yield return Run(3f, 1f, () =>
                 {
+                    NoCrates();
                     float vy = ballBody.linearVelocity.y;
                     if (vy < -1f) fell = true;
                     if (fell && vy > 0f) bounced = true;

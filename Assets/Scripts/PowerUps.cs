@@ -51,6 +51,7 @@ public static class PowerUps
     public static Kind Slot(int i)
     {
         if (TestPick != null) return TestPick[i];
+        if (Lesson.Powers != null) return Lesson.Powers[i];      // lent for the lesson, the saved choice stays
         return (Kind)Mathf.Clamp(PlayerPrefs.GetInt(SlotKey + i, (int)FirstPick[i]), 0, All.Count - 1);
     }
 

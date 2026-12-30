@@ -48,6 +48,7 @@ public partial class SealySelfTest
         if (all || part == "picks") yield return PicksScript();
         if (all || part == "sets") yield return SetsScript();
         if (all || part == "prizes") yield return PrizesScript();
+        if (all || part == "lessons") yield return LessonsScript();
         if (all || part == "levels") yield return LevelsScript();
         int one;
         if (part != null && part.StartsWith("win") && int.TryParse(part.Substring(3), out one)) { trace = true; yield return PlayThrough(one, one); }

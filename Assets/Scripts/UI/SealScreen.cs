@@ -26,10 +26,10 @@ public class SealScreen : MonoBehaviour
     private TextMeshProUGUI coins, toast, level;
     private float toastTime;
 
-    /// <summary>To a level: through this screen. The very first levels start at once while there is only Sealy.</summary>
+    /// <summary>To a level: through this screen. The lessons (levels 1-4) start at once: they lend a seal and power-ups themselves.</summary>
     public static void StartLevel(int level)
     {
-        if (level <= 2 && !Seals.IsUnlocked(Seals.Kind.Secelia)) { Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(level)); }
+        if (level <= Lesson.Last) { Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(level)); }
         else Open(LevelProgress.SceneNameFor(level), "LEVEL " + level + ": " + LevelInfo.TitleOf(level));
     }
 
@@ -42,7 +42,7 @@ public class SealScreen : MonoBehaviour
         open.scene = scene;
         open.title = title;
         open.fresh = Seals.NewlyEarned();
-        open.shown = open.fresh != null ? open.fresh.kind : Seals.Current;
+        open.shown = open.fresh != null ? open.fresh.kind : Seals.Chosen;
         Seals.MarkSeen();
         open.Build();
         GameAudio.Play(open.fresh != null ? "unlock" : "ui_open", 0.9f, 0f);

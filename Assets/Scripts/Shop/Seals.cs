@@ -105,8 +105,11 @@ public static class Seals
     /// <summary>Self-test only: plays as this seal whatever is saved.</summary>
     public static Kind? TestPick;
 
-    /// <summary>The seal in play. Falls back to Sealy if the saved one is not open.</summary>
-    public static Kind Current
+    /// <summary>The seal in play: the one a lesson lends (levels 1-4), else the chosen one.</summary>
+    public static Kind Current { get { return TestPick ?? Lesson.Seal ?? Chosen; } }
+
+    /// <summary>The seal the player chose. Falls back to Sealy if the saved one is not open.</summary>
+    public static Kind Chosen
     {
         get
         {

@@ -100,6 +100,11 @@ public class SealAbilities : MonoBehaviour
 
     /// <summary>Seconds an escape stays on (0 when it is off).</summary>
     public float Left(Seals.Ability a) { return a == Seals.Ability.HeavyHit ? (heavy ? Mathf.Max(0f, onUntil[(int)a] - Time.time) : 0f) : dodges[(int)a] > 0 ? Mathf.Max(0f, onUntil[(int)a] - Time.time) : 0f; }
+    // For the lesson in level 4: no waiting, an escape stays on until it is used, and the time to tap does not run out.
+    public void Refresh(Seals.Ability a) { readyAt[(int)a] = 0f; }
+    public void Keep(Seals.Ability a) { if (dodges[(int)a] > 0) onUntil[(int)a] = Time.time + Seals.Value(a, Seals.Track.Longer); }
+    public void HoldChoice() { if (Choosing) chooseEnds = Time.unscaledTime + ChooseSeconds; }
+
     public int EscapesLeft(Seals.Ability a) { return dodges[(int)a]; }
     /// <summary>Seconds until an ability can be used again.</summary>
     public float Wait(Seals.Ability a) { return Mathf.Max(0f, readyAt[(int)a] - Time.time); }

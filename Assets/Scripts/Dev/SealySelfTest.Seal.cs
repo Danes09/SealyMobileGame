@@ -94,14 +94,14 @@ public partial class SealySelfTest
         Seals.TestPick = null;
         PlayerPrefs.SetInt("sealy.seal", 0); PlayerPrefs.SetInt("sealy.seal.owned.Secelia", 0); PlayerPrefs.SetInt("sealy.seal.seen.Secelia", 0);
         PlayerPrefs.SetInt("sealy.seal.owned.Tuf", 0); PlayerPrefs.SetInt("sealy.seal.seen.Tuf", 0);
-        DevMode.On = false; LevelProgress.SetHighestUnlocked(4);
+        DevMode.On = false; LevelProgress.SetHighestUnlocked(5);
         Time.timeScale = 1f; SceneManager.LoadScene("MainMenuScene"); yield return 2.0;
         Check(!Seals.IsUnlocked(Seals.Kind.Secelia) && Seals.NewlyEarned() == null, "before level 6 is done Secelia is locked");
         WorldMap.Open(); yield return 0.6;
-        var node = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => { var l = b.GetComponentInChildren<TextMeshProUGUI>(); return l != null && l.text == "4"; });
+        var node = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => { var l = b.GetComponentInChildren<TextMeshProUGUI>(); return l != null && l.text == "5"; });
         if (node != null) node.onClick.Invoke();
         yield return 0.5;
-        Check(SealScreen.IsOpen && SceneManager.GetActiveScene().name == "MainMenuScene", "tapping level 4 on the map asks which seal first");
+        Check(SealScreen.IsOpen && SceneManager.GetActiveScene().name == "MainMenuScene", "tapping level 5 on the map asks which seal first");
         Shot("seal_sealy");
         var card = Named("Card Secelia"); if (card != null) card.onClick.Invoke();
         yield return 0.4;

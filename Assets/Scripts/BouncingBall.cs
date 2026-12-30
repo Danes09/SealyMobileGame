@@ -483,8 +483,12 @@ public class BouncingBall : MonoBehaviour
 		EndSealPass();
 	}
 
+	/// <summary>A script holds the ball in the air (the bubble in level 2): none of the "never stuck" helpers move it.</summary>
+	[System.NonSerialized] public bool Held;
+
 	private void FixedUpdate()
 	{
+		if (Held) return;
 		if (passBallCollider != null && Time.time >= passUntil)
 			EndSealPass();
 		if (kickPassBall.Count > 0 && Time.time >= kickPassUntil)

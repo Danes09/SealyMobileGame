@@ -20,7 +20,7 @@ public class KickAim : MonoBehaviour
     public const float FirstReach = 1f;
     public const float ReachPerUpgrade = 0.15f;
     public static readonly int[] UpgradePrices = { 150, 300, 500, 800 };   // one per upgrade; the last one is the maximum
-    public static float Reach { get { return FirstReach + ReachPerUpgrade * Mathf.Min(PlayerSave.AimUpgrade, UpgradePrices.Length); } }
+    public static float Reach { get { return FirstReach + ReachPerUpgrade * Mathf.Min(PlayerSave.AimUpgrade, UpgradePrices.Length) + Lesson.MoreReach; } }
     private const float Rest = 1.2f;               // real seconds before it can happen again
     private const float SnapToEnemy = 0.8f;
     private const float StrongestKick = 1.6f;      // a far target may take this many times the normal hit speed
@@ -275,8 +275,9 @@ public class KickAim : MonoBehaviour
 
     private bool MayStart()
     {
-        if (Setting == Mode.Off || Time.unscaledTime < readyAt || Time.timeScale < 0.9f || !CanAim()) return false;
-        return Setting != Mode.Air || sealy.InAir;
+        var mode = Lesson.Aim ?? Setting;
+        if (mode == Mode.Off || Time.unscaledTime < readyAt || Time.timeScale < 0.9f || !CanAim()) return false;
+        return mode != Mode.Air || sealy.InAir;
     }
 
     private bool CanAim()
@@ -317,7 +318,7 @@ public class KickAim : MonoBehaviour
         SealyHaptics.Tap(0.4f);
 
         int seen = PlayerPrefs.GetInt("sealy.kickaim.seen", 0);
-        if (seen < HintTimes)
+        if (seen < HintTimes && Lesson.Aim == null)      // the lesson has its own words
         {
             PlayerPrefs.SetInt("sealy.kickaim.seen", seen + 1);
             Vector3 at = ball.transform.position + Vector3.up * 1.1f;
@@ -351,6 +352,9 @@ public class KickAim : MonoBehaviour
         if (look != null) look.gameObject.SetActive(false);
         if (hint != null) Destroy(hint.gameObject);
     }
+
+    /// <summary>The lesson: the time to choose does not run out.</summary>
+    public void HoldTime() { if (Aiming) endsAt = Time.unscaledTime + AimSeconds; }
 
     // No tap in time: the ball goes on by itself, and bounces off Sealy if it had already reached Sealy.
     private void LetGo()

@@ -83,6 +83,7 @@ public class PowerMenu : MonoBehaviour
         main = (RectTransform)b.transform;
         SealyUI.Icon(main, Resources.Load<Sprite>("PowerUps/power"), new Vector2(0f, 6f), 92f);
         total = Badge(main, new Vector2(52f, -52f));
+        corner.gameObject.SetActive(!Lesson.HidesPower);
         Layout();
     }
 
@@ -119,7 +120,7 @@ public class PowerMenu : MonoBehaviour
 
     public void Open()
     {
-        if (IsOpen || Time.timeScale <= 0f) return;
+        if (IsOpen || Time.timeScale <= 0f || Lesson.HidesPower) return;
         KickAim.Cancel();   // it slows time too: hand back normal speed first
         SealAbilities.Cancel();
         // A hit's short freeze (0.05) is not the game's real speed: go back to normal after it.
@@ -132,6 +133,15 @@ public class PowerMenu : MonoBehaviour
         dim.gameObject.SetActive(true);
         GameAudio.Play("ui_open", 0.8f, 0f);
         SealyHaptics.Tap(0.4f);
+    }
+
+    /// <summary>The lesson: the list stays open until something is chosen.</summary>
+    public void HoldOpen() { if (IsOpen) closeAt = Time.unscaledTime + OpenFor; }
+    public Vector3 ButtonPlace { get { return main != null ? main.position : Vector3.zero; } }
+    public Vector3 RowPlace(PowerUps.Kind k)
+    {
+        var r = rows.Find(x => x.info.kind == k);
+        return r != null ? r.root.position : ButtonPlace;
     }
 
     public void Close()

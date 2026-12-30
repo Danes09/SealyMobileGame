@@ -8,10 +8,10 @@ public static class LevelInfo
     private static readonly string[] Titles =
     {
         "",                    // no level 0
-        "FIRST LEAP",          // 1  pond: touch stars, swim then leap
-        "STAR TRAIL",          // 2  pond: a zig-zag of stars under and over the water
-        "MOVING STARS",        // 3  pond: stars that slide side to side
-        "CRATE BREAKER",       // 4  pond: hit falling crates
+        "FIRST LEAP",          // 1  pond, lesson: swim and leap (what is in levels 1-4 is in Levels/Lesson.cs)
+        "TAKE AIM",            // 2  pond, lesson: slow-motion aim at stars only the ball can reach
+        "POWER UP",            // 3  pond, lesson: multi-ball and shield against falling crates
+        "SECELIA'S TRICKS",    // 4  pond, lesson: air leap and quick escapes with a lent Secelia
         "CRATE STORM",         // 5  outside the house
         "POP THE BALLOONS",    // 6  outside the house: free Secelia from the balloon cage
         "BALLOON CHASE",       // 7  outside the house
