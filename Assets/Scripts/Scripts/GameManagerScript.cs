@@ -317,6 +317,9 @@ public class GameManagerScript : MonoBehaviour
         return coinsEarned;
     }
 
+    /// <summary>Prize tickets this win gave (only the first win of a level gives some).</summary>
+    public int TicketsWon { get; private set; }
+
     /// <summary>One CONTINUE (for watching an ad) per try at a level.</summary>
     public bool CanContinue { get { return !continueUsed && !levelWon; } }
     /// <summary>The win coins can be doubled once (for watching an ad).</summary>
@@ -358,6 +361,7 @@ public class GameManagerScript : MonoBehaviour
 
         int level = LevelProgress.CurrentLevelNumber();
         if (level > 0) LevelProgress.MarkCompleted(level);
+        TicketsWon = PrizeMachine.LevelWon(level);
 
         Time.timeScale = 0;
         GameUIManagerScript.Instance.DisplayWinUI();

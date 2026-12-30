@@ -58,7 +58,8 @@ public partial class SealySelfTest
         CosmeticSets.Refresh();
         SceneManager.LoadScene("MainMenuScene"); yield return 2.0;
         SealyShop.Open(); yield return 0.5;
-        Check(new[] { "Sets", "Sealy", "Hat", "Ball", "Trail", "Swim", "Coins", "Boost" }.All(t => Named("Tab " + t) != null), "the shop has its 8 pages");
+        Check(new[] { "Prizes", "Sets", "Sealy", "Hat", "Ball", "Trail", "Swim", "Coins", "Boost" }.All(t => Named("Tab " + t) != null), "the shop has its 9 pages");
+        yield return Press("Tab Sets");
         Check(CosmeticSets.All.Where(CosmeticSets.Listed).All(s => GameObject.Find("Set " + s.id) != null), "SETS lists every set");
         Shot("shop_sets_new");
         yield return Press("Tab Hat");

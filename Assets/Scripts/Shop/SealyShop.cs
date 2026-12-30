@@ -4,12 +4,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The shop, built in code: tabs for sets, Sealy colours, hats, balls, ball trails, underwater trails, coins (in-app purchases
+/// The shop, built in code: tabs for the prize machine (PrizePage.cs), sets, Sealy colours, hats, balls, ball trails, underwater trails, coins (in-app purchases
 /// and rewarded ads) and boosts (extra health, longer aim). Opened by ShopScript.OpenShop from the menu's shop button.
 /// </summary>
-public class SealyShop : MonoBehaviour
+public partial class SealyShop : MonoBehaviour
 {
-    private enum Tab { Sets, Sealy, Hat, Ball, Trail, Swim, Coins, Boost }
+    private enum Tab { Prizes, Sets, Sealy, Hat, Ball, Trail, Swim, Coins, Boost }
 
     private static SealyShop open;
     private Tab tab = Tab.Sets;
@@ -60,11 +60,11 @@ public class SealyShop : MonoBehaviour
         coins = SealyUI.Label(t, "", new Vector2(-355f, 790f), 42f, new Color(1f, 0.86f, 0.3f), 160f);
         if (theme != null) SealyUI.Icon(t, theme.coin, new Vector2(-475f, 790f), 72f);
 
-        string[] names = { "SETS", "SEALY", "HATS", "BALL", "BALL TRAIL", "SWIM TRAIL", "COINS", "BOOST" };
+        string[] names = { "PRIZES", "SETS", "SEALY", "HATS", "BALL", "BALL TRAIL", "SWIM TRAIL", "COINS", "BOOST" };
         for (int i = 0; i < names.Length; i++)
         {
             int index = i;
-            tabButtons.Add(SealyUI.Button(t, names[i], new Vector2(-354f + i % 4 * 236f, i < 4 ? 655f : 557f), new Vector2(226f, 90f), Blue, () => Show((Tab)index), 34f));
+            tabButtons.Add(SealyUI.Button(t, names[i], i < 5 ? new Vector2(-378f + i * 189f, 655f) : new Vector2(-354f + (i - 5) * 236f, 557f), new Vector2(i < 5 ? 180f : 226f, 90f), Blue, () => Show((Tab)index), 34f));
             tabButtons[i].name = "Tab " + (Tab)i;
         }
 
@@ -83,11 +83,12 @@ public class SealyShop : MonoBehaviour
         scroll.movementType = ScrollRect.MovementType.Elastic;
 
         toast = SealyUI.Label(t, "", new Vector2(0f, -840f), 44f, Color.white);
-        Show(Tab.Sets);
+        Show(Tab.Prizes);
         Cosmetics.Changed += Refresh;
+        PrizeMachine.Changed += Refresh;
     }
 
-    private void OnDestroy() { Cosmetics.Changed -= Refresh; }
+    private void OnDestroy() { Cosmetics.Changed -= Refresh; PrizeMachine.Changed -= Refresh; }
 
     private void Update()
     {
@@ -97,7 +98,8 @@ public class SealyShop : MonoBehaviour
             toastTime -= Time.unscaledDeltaTime;
             toast.alpha = Mathf.Clamp01(toastTime * 2f);
         }
-        if (Input.GetKeyDown(KeyCode.Escape)) Close();
+        if (!Input.GetKeyDown(KeyCode.Escape)) return;
+        if (over != null) CloseOver(); else Close();     // the back button of a phone, one page at a time
     }
 
     private void Toast(string text, Color colour)
@@ -121,6 +123,8 @@ public class SealyShop : MonoBehaviour
         if (content == null) return;
         for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
 
+        TicketBadge();
+        if (tab == Tab.Prizes) { Prizes(); return; }
         if (tab == Tab.Sets) { Sets(); return; }
         float top = 0f;
         var cards = new List<System.Action<Vector2>>();

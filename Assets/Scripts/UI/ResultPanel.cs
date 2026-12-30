@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// The win and game-over panels. When shown, counts the points and the coins earned up from zero.
-/// Also adds the rewarded-ad button: CONTINUE on game over, 2X COINS on a win (each once per try).
+/// Also shows the prize tickets of a first win, and adds the rewarded-ad button: CONTINUE on game over, 2X COINS on a win (each once per try).
 /// </summary>
 public class ResultPanel : MonoBehaviour
 {
@@ -30,7 +30,26 @@ public class ResultPanel : MonoBehaviour
         done = false;
         lastDrawnCoins = -1;
         Draw(0f);
+        ShowTickets();
         ShowAdButton();
+    }
+
+    // ---------------------------------------------------------------- prize tickets, for the first win of a level
+
+    private const float TicketSpace = 120f;
+    private GameObject ticketRow;
+
+    private void ShowTickets()
+    {
+        int n = GameManagerScript.Instance != null ? GameManagerScript.Instance.TicketsWon : 0;
+        if (n == 0 || ticketRow != null || coinsText == null) return;
+        var coinRow = (RectTransform)coinsText.transform.parent;
+        var card = (RectTransform)coinRow.parent;
+        Grow(card, TicketSpace);
+        var row = SealyUI.Rect(card, "TicketRow", new Vector2(0f, coinRow.anchoredPosition.y - coinRow.rect.height * 0.5f - 60f), new Vector2(520f, 100f));
+        SealyUI.Icon(row, Resources.Load<Sprite>("Prizes/ticket"), new Vector2(-155f, 0f), 120f);
+        SealyUI.Label(row, "+" + n + (n == 1 ? " TICKET" : " TICKETS"), new Vector2(55f, 0f), 54f, new Color(1f, 0.86f, 0.3f), 360f);
+        ticketRow = row.gameObject;
     }
 
     // ---------------------------------------------------------------- watch an ad for a reward
@@ -51,7 +70,7 @@ public class ResultPanel : MonoBehaviour
         var card = (RectTransform)coinRow.parent;
         Grow(card, AdSpace);
         // Win: between the coins and NEXT LEVEL. Game over: between the coins and TRY AGAIN.
-        float y = coinRow.anchoredPosition.y - coinRow.rect.height * 0.5f - 22f - 70f;
+        float y = coinRow.anchoredPosition.y - coinRow.rect.height * 0.5f - 22f - 70f - (ticketRow != null ? TicketSpace : 0f);
         var b = SealyUI.Button(card, lost ? "WATCH AD: CONTINUE" : "WATCH AD: 2X COINS", new Vector2(0f, y),
             new Vector2(620f, 140f), new Color(0.6f, 0.42f, 0.95f), () => Watch(lost), 50f);
         adButton = b.gameObject;

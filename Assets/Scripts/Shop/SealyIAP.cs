@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Purchasing;
 
 /// <summary>
-/// In-app purchases with Unity IAP 5: coin packs, the Golden pack (golden ball, trail and Sealy), Secelia and Tuf (before they are free).
+/// In-app purchases with Unity IAP 5: coin packs, prize tickets (only while PrizeMachine.Selling), the Golden pack (golden ball, trail and Sealy), Secelia and Tuf (before they are free).
 /// The product ids must match the ones made in Google Play Console / App Store Connect.
 /// When no store is connected (editor, Windows test build, dev mode), purchases are simulated as TEST purchases.
 /// </summary>
@@ -15,6 +15,8 @@ public static class SealyIAP
     public const string CoinsBig = "com.musidevgames.sealybounce.coins_big";
     public const string GoldenPack = "com.musidevgames.sealybounce.golden_pack";
     public const string PiratePack = "com.musidevgames.sealybounce.pirate_pack";
+    public const string TicketsSmall = "com.musidevgames.sealybounce.tickets_small";
+    public const string TicketsBig = "com.musidevgames.sealybounce.tickets_big";
     public const string Secelia = "com.musidevgames.sealybounce.seal_secelia";
     public const string Tuf = "com.musidevgames.sealybounce.seal_tuf";
 
@@ -22,6 +24,7 @@ public static class SealyIAP
     {
         public string id, name, fallbackPrice;
         public int coins;
+        public int tickets;
         public bool consumable = true;
         public bool inShop = true;      // false: sold on another screen (the seal screen)
     }
@@ -33,6 +36,8 @@ public static class SealyIAP
         new Pack { id = CoinsBig, name = "TREASURE", coins = 8000, fallbackPrice = "$5.99" },
         new Pack { id = GoldenPack, name = "GOLDEN PACK", coins = 0, consumable = false, fallbackPrice = "$1.99" },
         new Pack { id = PiratePack, name = "PIRATE PACK", coins = 0, consumable = false, fallbackPrice = "$2.99" },
+        new Pack { id = TicketsSmall, name = "5 TICKETS", tickets = 5, inShop = false, fallbackPrice = "$1.99" },
+        new Pack { id = TicketsBig, name = "12 TICKETS", tickets = 12, inShop = false, fallbackPrice = "$3.99" },
         new Pack { id = Secelia, name = "SECELIA", coins = 0, consumable = false, inShop = false, fallbackPrice = "$1.99" },
         new Pack { id = Tuf, name = "TUF", coins = 0, consumable = false, inShop = false, fallbackPrice = "$1.99" },
     };
@@ -90,15 +95,17 @@ public static class SealyIAP
     public static bool Owns(Pack pack)
     {
         if (pack.consumable) return false;
-        if (pack.id == PiratePack) return Cosmetics.All.TrueForAll(i => i.productId != pack.id || Cosmetics.Owned(i));
+        // Every piece came out of the prize machine: nothing left to buy.
+        if (pack.id == PiratePack || pack.id == GoldenPack) return Cosmetics.All.TrueForAll(i => i.productId != pack.id || Cosmetics.Owned(i));
         var seal = Seals.All.Find(s => s.productId == pack.id);
-        return pack.id == GoldenPack ? OwnsGolden : seal != null && Seals.Bought(seal.kind);
+        return seal != null && Seals.Bought(seal.kind);
     }
 
     /// <summary>Buys a pack. The callback says if it worked, and a message for the player.</summary>
     public static void Buy(Pack pack, Action<bool, string> done)
     {
         if (Owns(pack)) { done(true, "ALREADY OWNED"); return; }
+        if (pack.tickets > 0 && !PrizeMachine.Selling) { done(false, "NOT FOR SALE"); return; }
         var product = connected && store != null ? store.GetProductById(pack.id) : null;
         if (product == null || !product.availableToPurchase)
         {
@@ -134,6 +141,7 @@ public static class SealyIAP
         var pack = Packs.Find(p => p.id == id);
         if (pack == null) return;
         if (pack.coins > 0) PlayerSave.AddCoins(pack.coins);
+        PrizeMachine.AddTickets(pack.tickets);
         var seal = Seals.All.Find(s => s.productId == id);
         if (seal != null) Seals.Give(seal.kind);
         if (id == GoldenPack) PlayerPrefs.SetInt("sealy.iap.golden", 1);
