@@ -16,14 +16,18 @@ public partial class SealySelfTest
         yield return Settle();
         Rect area; PlayArea.TryGet(out area);
         float water; PlayArea.TryWaterTop(out water);
+        double began = Now;
+        string swim = "";
         seal.transform.position = new Vector3(area.center.x, water - 2.2f, seal.transform.position.z);
         double limit = Now + 6, tryAgain = Now + 1.5;
         while (Now < limit && !seal.InAir)
         {
-            if (Now > tryAgain) { seal.transform.position = new Vector3(area.center.x, water - 2.2f, seal.transform.position.z); tryAgain = Now + 1.5; }
+            swim += " " + (Now - began).ToString("0.00") + ":" + (seal.transform.position.y - water).ToString("0.0") + "/" + seal.SwimVelocity.y.ToString("0.0");
+            if (Now > tryAgain) { swim += " PUT DOWN"; seal.transform.position = new Vector3(area.center.x, water - 2.2f, seal.transform.position.z); tryAgain = Now + 1.5; }
             seal.SetMoveInput(Vector2.up); Park(); yield return 0.0;
         }
         seal.ReleaseMoveInput();
+        if (seal.InAir && seal.MoveVelocity.y < 5f) Note("a small leap of " + seal.MoveVelocity.y.ToString("0.0") + ", the swim up (time:depth/speed)" + swim);
         if (!seal.InAir) Note("Sealy did not leap: y " + (seal.transform.position.y - water).ToString("0.00") + " from the water, stunned " + seal.Stunned);
         yield return 0.12;
         Calm();   // nothing thrown may get in the way of the shot
@@ -83,10 +87,28 @@ public partial class SealySelfTest
     private static IEnumerator WaitAim(double seconds)
     {
         double limit = Now + seconds;
-        while (Now < limit && !KickAim.Instance.Aiming) yield return 0.0;
+        double from = Now;
+        float nearest = 99f, longest = 0f;
+        string then = "", steps = "";
+        int frames = 0;
+        while (Now < limit && !KickAim.Instance.Aiming)
+        {
+            float d = Vector2.Distance(theBall.transform.position, seal.transform.position);
+            if (d < nearest)
+            {
+                nearest = d;
+                then = (Now - from).ToString("0.00") + " s, in air " + seal.InAir + ", stunned " + seal.Stunned + ", busy " + SealAbilities.IsBusy + ", time " + Time.timeScale + ", loose " + theBall.IsLoose;
+            }
+            longest = Mathf.Max(longest, Time.unscaledDeltaTime);
+            if (frames++ < 14) steps += " " + d.ToString("0.00") + (seal.InAir ? "a" : "w") + seal.MoveVelocity.y.ToString("0.0") + "/" + theBall.Velocity.y.ToString("0.0");
+            yield return 0.0;
+        }
         if (!KickAim.Instance.Aiming)
+        {
+            Note("nearest ball " + nearest.ToString("0.00") + " at " + then + ", longest frame " + longest.ToString("0.000") + ", frames " + frames + ", distance and speeds:" + steps);
             Note("not aiming: setting " + KickAim.Setting + ", in air " + seal.InAir + ", stunned " + seal.Stunned + ", blocked " + TapReceiver.gameInputBlocked + ", time " + Time.timeScale
                 + ", ball loose " + theBall.IsLoose + ", ball from Sealy " + (theBall.transform.position - seal.transform.position).ToString("F1") + ", ball speed " + theBall.Velocity.ToString("F1"));
+        }
     }
 
     private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
@@ -213,7 +235,7 @@ public partial class SealySelfTest
         while (Now < began + 4 && KickAim.Instance.Aiming) yield return 0.0;
         double took = Now - began;
         yield return 0.4; yield return WaitNormalTime();
-        Check(took > 1.2 && took < 2.2 && Time.timeScale > 0.9f && Mathf.Approximately(Time.fixedDeltaTime, step), "no tap: time runs on after " + took.ToString("0.0") + " s");
+        Check(took > KickAim.AimSeconds - 0.4f && took < KickAim.AimSeconds + 0.6f && Time.timeScale > 0.9f && Mathf.Approximately(Time.fixedDeltaTime, step), "no tap: time runs on after " + took.ToString("0.0") + " s");
 
         // All upgrades: it starts sooner.
         PlayerSave.SetAimUpgrade(KickAim.UpgradePrices.Length);
@@ -287,7 +309,7 @@ public partial class SealySelfTest
         yield return 4.0;
         Check(FindObjectsByType<StunStars>(FindObjectsSortMode.None).Length == 0, "the stars go away");
 
-        // A crate on Sealy: "OUCH!" and damage without the shield, neither with it.
+        // A crate on Sealy: a burst (no words) and damage without the shield, neither with it.
         var crate = Resources.FindObjectsOfTypeAll<FallingCrate>().FirstOrDefault(c => !c.gameObject.scene.IsValid());
         Check(crate != null, "a crate to throw was found");
         for (int shield = 0; crate != null && shield < 2; shield++)
@@ -299,7 +321,7 @@ public partial class SealySelfTest
             yield return 0.1;
             float before = hero.playerHealth;
             var thrown = Instantiate(crate.gameObject, seal.transform.position + Vector3.up * 1.6f, Quaternion.identity);
-            bool ouch = false, dizzy = false, hit = false;
+            bool ouch = false, dizzy = false, hit = false, words = false;
             double until = Now + 2;
             while (Now < until)
             {
@@ -308,13 +330,14 @@ public partial class SealySelfTest
                 bool now = FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Any(p => p.transform.root.name.Contains("Ouch"));
                 if ((now && !ouch) || (shield == 1 && hit && !dizzy && Now > until - 1.4 && Now < until - 1.35)) Shot(shield == 1 ? "crate_shield" : "crate_ouch");
                 ouch |= now;
+                words |= FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Any(p => p.name.StartsWith("Text Random"));
                 dizzy |= seal.Stunned;
                 yield return 0.0;
             }
             float lost = before - hero.playerHealth;
             string saw = " (touched " + hit + ", ouch " + ouch + ", dizzy " + dizzy + ", health lost " + lost.ToString("0") + ")";
-            if (shield == 0) Check(ouch && dizzy && lost > 0f, "no shield: a crate hurts and shows OUCH" + saw);
-            else Check(hit && !ouch && !dizzy && lost <= 0f, "shield: a crate does nothing, no OUCH" + saw);
+            if (shield == 0) Check(ouch && !words && dizzy && lost > 0f, "no shield: a crate hurts, with a burst but no words" + saw);
+            else Check(hit && !ouch && !dizzy && lost <= 0f, "shield: a crate does nothing, no burst" + saw);
             if (thrown != null) Destroy(thrown);
             yield return 1.2;
         }

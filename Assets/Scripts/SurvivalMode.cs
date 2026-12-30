@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 /// Survival: an endless level (opened from the SURVIVAL button on the main menu).
 /// There is no goal; a new wave starts every 30 seconds with tougher, faster penguins
 /// (killed penguins come back, plus one more every 2 waves, up to 3 more). Each wave also drops a heart.
+/// Every 5 waves the power-ups can be used again.
 /// The best time and wave are saved and shown at the top.
 /// </summary>
 public class SurvivalMode : MonoBehaviour
@@ -22,6 +23,9 @@ public class SurvivalMode : MonoBehaviour
     private TextMeshProUGUI waveLabel, bestLabel;
     private bool over;
 
+    private const int RefillWaves = 5;
+
+    public static bool IsRunning { get { return current != null; } }
     public static bool IsUnlocked { get { return LevelProgress.IsUnlocked(UnlockAfterLevel + 1); } }
     public static float BestSeconds { get { return PlayerPrefs.GetFloat(BestKey, 0f); } }
 
@@ -53,6 +57,9 @@ public class SurvivalMode : MonoBehaviour
         var canvas = SealyUI.Screen("SurvivalHUD", 20);
         var pill = SealyUI.Box(canvas.transform, "WavePill", new Vector2(0f, 700f), new Vector2(440f, 120f), new Color(0.05f, 0.1f, 0.25f, 0.75f));
         pill.raycastTarget = false;
+        // Just under the pause button and the points, whatever the phone's height.
+        pill.rectTransform.anchorMin = pill.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        pill.rectTransform.anchoredPosition = new Vector2(0f, -210f - SafeArea.TopInset);
         var round = SealyUITheme.Current != null ? SealyUITheme.Current.ButtonFor(new Color(0.6f, 0.4f, 0.9f)) : null;
         if (round != null) { pill.sprite = round; pill.type = UnityEngine.UI.Image.Type.Sliced; pill.color = Color.white; pill.pixelsPerUnitMultiplier = round.rect.height / 120f; }
         waveLabel = SealyUI.Label(pill.transform, "", new Vector2(0f, 14f), 46f, Color.white, 420f);
@@ -97,10 +104,13 @@ public class SurvivalMode : MonoBehaviour
     private void NextWave()
     {
         wave++;
+        bool refill = wave % RefillWaves == 1;      // waves 6, 11, 16...
+        if (refill) PowerUps.Refill();
         var cam = Camera.main;
         if (cam != null)
         {
             Juice.Hint(cam.transform.position + Vector3.up * 1.5f, "WAVE " + wave + "!", new Color(1f, 0.84f, 0.25f), 1.7f, 1.6f);
+            if (refill) Juice.Hint(cam.transform.position + Vector3.up * 0.75f, "POWER-UPS ARE BACK!", new Color(0.45f, 1f, 0.55f), 0.9f, 1.6f);
             HealPickup.Drop(cam.transform.position + new Vector3(Random.Range(-1.5f, 1.5f), cam.orthographicSize - 1f, 0f));
         }
         GameAudio.Play("unlock", 0.8f, 0f);

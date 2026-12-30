@@ -110,9 +110,10 @@ public class GameHud : MonoBehaviour
 
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
 
-        // The player script does not expose its maximums, so remember the highest value seen.
-        maxHealth = Mathf.Max(maxHealth, player.playerHealth);
-        maxEnergy = Mathf.Max(maxEnergy, player.playerEnergy);
+        // The real maximums. (Remembering the highest value seen went wrong: a heal at full health is over the top for
+        // one frame, and the bar then looked less than full for the rest of the level.)
+        maxHealth = Mathf.Max(1f, player.MaxHealth);
+        maxEnergy = Mathf.Max(1f, player.MaxEnergy);
 
         float health = Mathf.Clamp01(player.playerHealth / maxHealth);
         float energy = Mathf.Clamp01(player.playerEnergy / maxEnergy);
@@ -140,7 +141,7 @@ public class GameHud : MonoBehaviour
                                                   : Color.Lerp(Danger, Warning, health * 2f);
         }
 
-        int healthNumber = Mathf.CeilToInt(player.playerHealth);
+        int healthNumber = Mathf.CeilToInt(Mathf.Min(player.playerHealth, maxHealth));
         if (healthText != null && healthNumber != drawnHealth)
         {
             drawnHealth = healthNumber;

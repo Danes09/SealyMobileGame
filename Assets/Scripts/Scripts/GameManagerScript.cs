@@ -310,12 +310,15 @@ public class GameManagerScript : MonoBehaviour
         if (!coinsBanked)
         {
             coinsBanked = true;
-            int total = Mathf.Max(coinsEarned, (int)PlayerManagerScript.Instance.playerTotalPoints);
+            int total = Mathf.Max(coinsEarned, Mathf.RoundToInt((int)PlayerManagerScript.Instance.playerTotalPoints * CosmeticSets.Coins));
             PlayerSave.AddCoins(total - coinsEarned);
             coinsEarned = total;
         }
         return coinsEarned;
     }
+
+    /// <summary>Prize tickets this win gave (only the first win of a level gives some).</summary>
+    public int TicketsWon { get; private set; }
 
     /// <summary>One CONTINUE (for watching an ad) per try at a level.</summary>
     public bool CanContinue { get { return !continueUsed && !levelWon; } }
@@ -358,6 +361,7 @@ public class GameManagerScript : MonoBehaviour
 
         int level = LevelProgress.CurrentLevelNumber();
         if (level > 0) LevelProgress.MarkCompleted(level);
+        TicketsWon = PrizeMachine.LevelWon(level);
 
         Time.timeScale = 0;
         GameUIManagerScript.Instance.DisplayWinUI();
@@ -408,11 +412,14 @@ public class GameManagerScript : MonoBehaviour
     // Loads the level after this one, worked out from the scene name.
     public void LoadNextLevel()
     {
-        Time.timeScale = 1;
+        // Seal and power-ups are chosen before every level; a seal that was just earned is shown there too.
         if (LevelProgress.HasNextLevel())
-            SceneManager.LoadScene(LevelProgress.NextLevelSceneName());
-        else
-            SceneManager.LoadScene("MainMenuScene");
+        {
+            SealScreen.StartLevel(LevelProgress.CurrentLevelNumber() + 1);
+            return;
+        }
+        Time.timeScale = 1;
+        SceneManager.LoadScene("MainMenuScene");
     }
     public void ReplayGame()
     {

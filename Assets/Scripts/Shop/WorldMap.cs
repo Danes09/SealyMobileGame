@@ -23,8 +23,8 @@ public static class LevelAreas
         new Area { name = "OUTSIDE THE HOUSE", subtitle = "Crates and party balloons", first = 5, last = 7, style = 1, sky = Cosmetics.Hex("FFC98F"), ground = Cosmetics.Hex("D98C4A"), accent = Cosmetics.Hex("FF6B8B") },
         new Area { name = "THE AQUARIUM", subtitle = "Penguins and Tuf", first = 8, last = 13, style = 2, sky = Cosmetics.Hex("6FD3FF"), ground = Cosmetics.Hex("2A7FBF"), accent = Cosmetics.Hex("B9F3FF") },
         new Area { name = "ANTARCTICA", subtitle = "The bears are waiting", first = 14, last = 16, style = 3, sky = Cosmetics.Hex("E6F4FF"), ground = Cosmetics.Hex("9CC4E4"), accent = Cosmetics.Hex("5A7FA8") },
-        new Area { name = "SUNNY BEACH", subtitle = "Sand, surf and sea mines", first = 17, last = 24, style = 0, sky = Cosmetics.Hex("FFE3A3"), ground = Cosmetics.Hex("E0A84F"), accent = Cosmetics.Hex("3FC1E0") },
-        new Area { name = "TOY TOWN", subtitle = "Tin penguins and balloons", first = 25, last = 32, style = 1, sky = Cosmetics.Hex("FFC2E2"), ground = Cosmetics.Hex("B07BE0"), accent = Cosmetics.Hex("FFE066") },
+        new Area { name = "THE WILD SEA", subtitle = "Storms, ice and boats", first = 17, last = 27, style = 3, sky = Cosmetics.Hex("A8F0E8"), ground = Cosmetics.Hex("2FA8A8"), accent = Cosmetics.Hex("FFB53F") },
+        new Area { name = "TOY TOWN", subtitle = "Tin penguins and balloons", first = 28, last = 32, style = 1, sky = Cosmetics.Hex("FFC2E2"), ground = Cosmetics.Hex("B07BE0"), accent = Cosmetics.Hex("FFE066") },
         new Area { name = "THE DEEP SEA", subtitle = "Dark water, sunken captain", first = 33, last = 41, style = 2, sky = Cosmetics.Hex("5AA8E6"), ground = Cosmetics.Hex("1F4F8F"), accent = Cosmetics.Hex("8FF0FF") },
         new Area { name = "THE NORTH POLE", subtitle = "The king's last stand", first = 42, last = 50, style = 3, sky = Cosmetics.Hex("F0F6FF"), ground = Cosmetics.Hex("A7B8E8"), accent = Cosmetics.Hex("E5383B") },
     };
@@ -47,7 +47,7 @@ public class WorldMap : MonoBehaviour
     private static WorldMap open;
     // Banner per area: pond green, house orange, aquarium blue, Antarctica teal (same colours as the buttons).
     private static readonly Color[] BannerColours = { new Color(0.33f, 0.78f, 0.36f), new Color(1f, 0.6f, 0.2f), new Color(0.25f, 0.62f, 0.95f), new Color(0.3f, 0.8f, 0.8f),
-        new Color(1f, 0.82f, 0.2f), new Color(0.6f, 0.4f, 0.9f), new Color(0.25f, 0.62f, 0.95f), new Color(0.95f, 0.35f, 0.35f) };
+        new Color(1f, 0.6f, 0.2f), new Color(0.6f, 0.4f, 0.9f), new Color(0.25f, 0.62f, 0.95f), new Color(0.95f, 0.35f, 0.35f) };
     private RectTransform content;
     private ScrollRect scroll;
     private TextMeshProUGUI coins, toast;
@@ -437,11 +437,12 @@ public class WorldMap : MonoBehaviour
             var marker = SealyUI.Rect(rt, "Sealy", new Vector2(at.x > 0 ? 130f : -130f, 40f), new Vector2(120f, 120f)).gameObject.AddComponent<Image>();
             var config = Resources.Load<JuiceConfig>("SealyJuiceConfig");
             if (config != null) marker.sprite = config.sealy;
+            if (!Seals.Is(Seals.Kind.Sealy)) marker.sprite = Seals.Picture(Seals.Current);
             marker.color = Cosmetics.ColourNow(Cosmetics.Equipped(Cosmetics.Kind.Sealy));
             marker.preserveAspect = true;
             marker.raycastTarget = false;
             marker.gameObject.AddComponent<UIBob>();
-            SeasonEvent.WearHat(marker.rectTransform, Cosmetics.Equipped(Cosmetics.Kind.Sealy));
+            Hats.Wear(marker, Cosmetics.Equipped(Cosmetics.Kind.Hat));
         }
     }
 
@@ -449,7 +450,7 @@ public class WorldMap : MonoBehaviour
     {
         if (LevelProgress.IsUnlocked(level))
         {
-            SceneManager.LoadScene(LevelProgress.SceneNameFor(level));
+            SealScreen.StartLevel(level);
             return;
         }
         if (level == LevelProgress.HighestUnlocked + 1) AskAdUnlock(level);
@@ -491,6 +492,6 @@ public class WorldMap : MonoBehaviour
         if (coins != null) coins.text = PlayerSave.Coins.ToString();
         if (toastTime > 0f) { toastTime -= Time.unscaledDeltaTime; toast.alpha = Mathf.Clamp01(toastTime * 2f); }
         if (current != null) current.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 4f));
-        if (Input.GetKeyDown(KeyCode.Escape) && !SealyShop.IsOpen) Close();
+        if (Input.GetKeyDown(KeyCode.Escape) && !SealyShop.IsOpen && !SealScreen.IsOpen) Close();
     }
 }

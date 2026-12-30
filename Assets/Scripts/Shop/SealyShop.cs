@@ -4,15 +4,15 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// The shop, built in code: tabs for ball skins, ball trails, Sealy colours, coins (in-app purchases and
-/// rewarded ads) and boosts (extra health, longer aim). Opened by ShopScript.OpenShop from the menu's shop button.
+/// The shop, built in code: tabs for the prize machine (PrizePage.cs), sets, Sealy colours, hats, balls, ball trails, underwater trails, coins (in-app purchases
+/// and rewarded ads) and boosts (extra health, longer aim). Opened by ShopScript.OpenShop from the menu's shop button.
 /// </summary>
-public class SealyShop : MonoBehaviour
+public partial class SealyShop : MonoBehaviour
 {
-    private enum Tab { Ball, Trail, Sealy, Coins, Boost }
+    private enum Tab { Prizes, Sets, Sealy, Hat, Ball, Trail, Swim, Coins, Boost }
 
     private static SealyShop open;
-    private Tab tab = Tab.Ball;
+    private Tab tab = Tab.Sets;
     private RectTransform content;
     private TextMeshProUGUI coins, toast;
     private float toastTime;
@@ -60,19 +60,20 @@ public class SealyShop : MonoBehaviour
         coins = SealyUI.Label(t, "", new Vector2(-355f, 790f), 42f, new Color(1f, 0.86f, 0.3f), 160f);
         if (theme != null) SealyUI.Icon(t, theme.coin, new Vector2(-475f, 790f), 72f);
 
-        string[] names = { "BALL", "TRAIL", "SEALY", "COINS", "BOOST" };
+        string[] names = { "PRIZES", "SETS", "SEALY", "HATS", "BALL", "BALL TRAIL", "SWIM TRAIL", "COINS", "BOOST" };
         for (int i = 0; i < names.Length; i++)
         {
             int index = i;
-            tabButtons.Add(SealyUI.Button(t, names[i], new Vector2(-376f + i * 188f, 640f), new Vector2(178f, 100f), Blue, () => Show((Tab)index), 36f));
+            tabButtons.Add(SealyUI.Button(t, names[i], i < 5 ? new Vector2(-378f + i * 189f, 655f) : new Vector2(-354f + (i - 5) * 236f, 557f), new Vector2(i < 5 ? 180f : 226f, 90f), Blue, () => Show((Tab)index), 34f));
+            tabButtons[i].name = "Tab " + (Tab)i;
         }
 
         // Scrolling area for the cards.
-        var view = SealyUI.Rect(t, "View", new Vector2(0f, -120f), new Vector2(980f, 1400f));
+        var view = SealyUI.Rect(t, "View", new Vector2(0f, -160f), new Vector2(980f, 1320f));
         view.gameObject.AddComponent<RectMask2D>();
         var viewImg = view.gameObject.AddComponent<Image>();
         viewImg.color = Color.clear;
-        content = SealyUI.Rect(view, "Content", Vector2.zero, new Vector2(980f, 1400f));
+        content = SealyUI.Rect(view, "Content", Vector2.zero, new Vector2(980f, 1320f));
         content.anchorMin = content.anchorMax = new Vector2(0.5f, 1f);
         content.pivot = new Vector2(0.5f, 1f);
         content.anchoredPosition = Vector2.zero;
@@ -82,11 +83,12 @@ public class SealyShop : MonoBehaviour
         scroll.movementType = ScrollRect.MovementType.Elastic;
 
         toast = SealyUI.Label(t, "", new Vector2(0f, -840f), 44f, Color.white);
-        Show(Tab.Ball);
+        Show(Tab.Prizes);
         Cosmetics.Changed += Refresh;
+        PrizeMachine.Changed += Refresh;
     }
 
-    private void OnDestroy() { Cosmetics.Changed -= Refresh; }
+    private void OnDestroy() { Cosmetics.Changed -= Refresh; PrizeMachine.Changed -= Refresh; }
 
     private void Update()
     {
@@ -96,7 +98,8 @@ public class SealyShop : MonoBehaviour
             toastTime -= Time.unscaledDeltaTime;
             toast.alpha = Mathf.Clamp01(toastTime * 2f);
         }
-        if (Input.GetKeyDown(KeyCode.Escape)) Close();
+        if (!Input.GetKeyDown(KeyCode.Escape)) return;
+        if (over != null) CloseOver(); else Close();     // the back button of a phone, one page at a time
     }
 
     private void Toast(string text, Color colour)
@@ -109,6 +112,7 @@ public class SealyShop : MonoBehaviour
     private void Show(Tab which)
     {
         tab = which;
+        content.anchoredPosition = Vector2.zero;
         for (int i = 0; i < tabButtons.Count; i++)
             SealyUI.SetButton(tabButtons[i], tabButtons[i].GetComponentInChildren<TextMeshProUGUI>().text, i == (int)tab ? Orange : Blue);
         Refresh();
@@ -119,17 +123,22 @@ public class SealyShop : MonoBehaviour
         if (content == null) return;
         for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
 
+        TicketBadge();
+        if (tab == Tab.Prizes) { Prizes(); return; }
+        if (tab == Tab.Sets) { Sets(); return; }
+        float top = 0f;
         var cards = new List<System.Action<Vector2>>();
-        if (tab == Tab.Ball || tab == Tab.Trail || tab == Tab.Sealy)
+        if (tab != Tab.Coins && tab != Tab.Boost)
         {
-            var kind = tab == Tab.Ball ? Cosmetics.Kind.Ball : tab == Tab.Trail ? Cosmetics.Kind.Trail : Cosmetics.Kind.Sealy;
+            if (tab == Tab.Hat) { TiltRow(); top = 160f; }
+            var kind = (Cosmetics.Kind)System.Enum.Parse(typeof(Cosmetics.Kind), tab.ToString());
             foreach (var item in Cosmetics.All)
                 if (item.kind == kind && Cosmetics.Listed(item)) { var it = item; cards.Add(at => ItemCard(it, at)); }
         }
         else if (tab == Tab.Coins)
         {
             cards.Add(AdCoinsCard);
-            foreach (var pack in SealyIAP.Packs) { var p = pack; cards.Add(at => PackCard(p, at)); }
+            foreach (var pack in SealyIAP.Packs) if (pack.inShop) { var p = pack; cards.Add(at => PackCard(p, at)); }
         }
         else
         {
@@ -139,11 +148,11 @@ public class SealyShop : MonoBehaviour
 
         const float w = 310f, h = 400f, gap = 16f;
         int rows = Mathf.CeilToInt(cards.Count / 3f);
-        content.sizeDelta = new Vector2(980f, rows * (h + gap) + gap);
+        content.sizeDelta = new Vector2(980f, top + rows * (h + gap) + gap);
         for (int i = 0; i < cards.Count; i++)
         {
             int col = i % 3, row = i / 3;
-            cards[i](new Vector2(-(w + gap) + col * (w + gap), -(gap + h / 2f) - row * (h + gap)));
+            cards[i](new Vector2(-(w + gap) + col * (w + gap), -top - (gap + h / 2f) - row * (h + gap)));
         }
     }
 
@@ -160,7 +169,10 @@ public class SealyShop : MonoBehaviour
         bool owned = Cosmetics.Owned(item);
         bool equipped = Cosmetics.Equipped(item.kind) == item;
         var card = Card(at, equipped);
+        card.name = "Item " + item.id;
         Preview(card, item);
+        var set = CosmeticSets.Find(item.set);
+        if (set != null) SetTag(card, set);
         SealyUI.Label(card, item.name, new Vector2(0f, -70f), 34f, Color.white, 290f);
 
         Button b = null;
@@ -172,8 +184,110 @@ public class SealyShop : MonoBehaviour
         else if (item.unlock == Cosmetics.Unlock.Purchase)
         {
             var pack = SealyIAP.Packs.Find(p => p.id == item.productId);
-            SealyUI.SetButton(b, "GOLDEN PACK " + (pack != null ? SealyIAP.PriceText(pack) : ""), Orange);
+            SealyUI.SetButton(b, pack.name + " " + SealyIAP.PriceText(pack), Orange);
         }
+    }
+
+    private static void SetTag(Transform card, CosmeticSets.Set set)
+    {
+        var tag = SealyUI.Box(card, "SetTag", new Vector2(0f, 176f), new Vector2(210f, 38f), set.colour);
+        SealyUI.Label(tag.transform, set.name + " SET", Vector2.zero, 22f, Color.white, 206f);
+    }
+
+    // Hats sit straight, or tilted to the left or the right.
+    private void TiltRow()
+    {
+        var row = Top(SealyUI.Box(content, "Tilt", Vector2.zero, new Vector2(944f, 134f), new Color(0.05f, 0.12f, 0.3f, 0.45f)), 83f);
+        var label = SealyUI.Label(row, "HAT ANGLE", new Vector2(-310f, 0f), 38f, Color.white, 300f);
+        label.alignment = TextAlignmentOptions.Center;
+        string[] names = { "LEFT", "STRAIGHT", "RIGHT" };
+        for (int i = 0; i < 3; i++)
+        {
+            int tilt = i - 1;
+            var b = SealyUI.Button(row, names[i], new Vector2(-55f + i * 210f, 0f), new Vector2(200f, 90f), Cosmetics.HatTilt == tilt ? Orange : Blue, () => { GameAudio.Play("ui_click", 0.8f, 0f); Cosmetics.HatTilt = tilt; }, 32f);
+            b.name = "Tilt " + tilt;
+        }
+    }
+
+    // Puts something in the scrolling area, this far under its top.
+    private static Transform Top(Image img, float down)
+    {
+        img.rectTransform.anchorMin = img.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        img.rectTransform.anchoredPosition = new Vector2(0f, -down);
+        return img.transform;
+    }
+
+    // ------------------------------------------------------------------ sets
+
+    private void Sets()
+    {
+        const float h = 330f, gap = 16f, head = 112f;
+        string active = CosmeticSets.ActiveText();
+        var info = Top(SealyUI.Box(content, "Active", Vector2.zero, new Vector2(944f, 92f), new Color(0.05f, 0.12f, 0.3f, 0.45f)), 62f);
+        var line = SealyUI.Label(info, active == "" ? "WEAR 2, 4 OR 5 PIECES OF A SET FOR A BONUS" : "YOUR BONUS: " + active, Vector2.zero, 30f, active == "" ? Color.white : new Color(1f, 0.86f, 0.3f), 910f);
+        line.rectTransform.sizeDelta = new Vector2(910f, 84f);
+        float down = head + gap;
+        foreach (var set in CosmeticSets.All)
+        {
+            if (!CosmeticSets.Listed(set)) continue;
+            SetCard(set, down + h / 2f, h);
+            down += h + gap;
+        }
+        content.sizeDelta = new Vector2(980f, down);
+    }
+
+    private void SetCard(CosmeticSets.Set set, float down, float h)
+    {
+        int worn = CosmeticSets.WornPieces(set), owned = CosmeticSets.OwnedPieces(set);
+        var card = Top(SealyUI.Box(content, "Set " + set.id, Vector2.zero, new Vector2(944f, h), Color.Lerp(set.colour, new Color(0.08f, 0.14f, 0.3f), 0.35f)), down);
+        var title = SealyUI.Label(card, set.name, new Vector2(-215f, 122f), 44f, Color.white, 470f);
+        title.alignment = TextAlignmentOptions.Left;
+
+        var pack = set.productId == null ? null : SealyIAP.Packs.Find(p => p.id == set.productId);
+        var b = SealyUI.Button(card, "", new Vector2(305f, 118f), new Vector2(300f, 78f), Green, () => OnSet(set, pack), 32f);
+        b.name = "Wear " + set.id;
+        if (pack != null && owned == 0) SealyUI.SetButton(b, "GET ALL 5: " + SealyIAP.PriceText(pack), Orange);
+        else if (owned == 0) SealyUI.SetButton(b, "0 OF 5 OWNED", Blue, false);
+        else if (worn == owned) SealyUI.SetButton(b, "WORN: " + worn + " OF 5", Orange, false);
+        else SealyUI.SetButton(b, "WEAR " + owned + " OF 5", Green);
+
+        var theme = SealyUITheme.Current;
+        for (int i = 0; i < CosmeticSets.Kinds.Length; i++)
+        {
+            var kind = CosmeticSets.Kinds[i];
+            var item = CosmeticSets.Piece(set, kind);
+            bool mine = Cosmetics.Owned(item), on = Cosmetics.Equipped(kind) == item;
+            var at = new Vector2((i - 2) * 182f, 4f);
+            if (on) SealyUI.Box(card, "Frame", at, new Vector2(178f, 138f), new Color(1f, 0.86f, 0.3f));
+            var tile = SealyUI.Box(card, "Piece " + item.id, at, new Vector2(166f, 126f), Color.Lerp(set.colour, new Color(0.1f, 0.16f, 0.32f), on ? 0.35f : 0.65f));
+            tile.raycastTarget = true;
+            var tap = tile.gameObject.AddComponent<Button>();
+            tap.transition = Selectable.Transition.None;
+            tap.onClick.AddListener(() => { GameAudio.Play("ui_click", 0.8f, 0f); Show((Tab)System.Enum.Parse(typeof(Tab), kind.ToString())); });
+            var pic = Preview(tile.rectTransform, item);
+            pic.anchoredPosition = Vector2.zero;
+            pic.localScale = Vector3.one * 0.58f;
+            if (mine) continue;
+            pic.gameObject.AddComponent<CanvasGroup>().alpha = 0.55f;
+            if (theme != null) SealyUI.Icon(tile.transform, theme.lockIcon, new Vector2(56f, -36f), 48f);
+        }
+
+        // What 2, 4 and all 5 pieces give; gold once it counts.
+        for (int i = 0; i < CosmeticSets.Steps.Length; i++)
+        {
+            bool on = worn >= CosmeticSets.Steps[i];
+            var bonus = CosmeticSets.At(set, i);
+            var chip = SealyUI.Box(card, "Bonus " + CosmeticSets.Steps[i], new Vector2((i - 1) * 306f, -113f), new Vector2(298f, 78f), on ? new Color(0.93f, 0.56f, 0.1f) : new Color(0.04f, 0.09f, 0.22f, 0.6f));
+            string pieces = i == 2 ? "ALL 5 PIECES" : CosmeticSets.Steps[i] + " PIECES";
+            SealyUI.Label(chip.transform, "<size=80%>" + pieces + "</size>\n" + CosmeticSets.Text(bonus.buff, bonus.amount), Vector2.zero, 26f, on ? Color.white : new Color(0.85f, 0.92f, 1f), 296f);
+        }
+    }
+
+    private void OnSet(CosmeticSets.Set set, SealyIAP.Pack pack)
+    {
+        if (CosmeticSets.OwnedPieces(set) == 0) { if (pack != null) BuyPack(pack); return; }
+        CosmeticSets.Wear(set);
+        GameAudio.Play("pickup", 0.9f, 0f);
     }
 
     private void OnItem(Cosmetics.Item item)
@@ -206,7 +320,7 @@ public class SealyShop : MonoBehaviour
         }
     }
 
-    private void Preview(RectTransform card, Cosmetics.Item item)
+    private RectTransform Preview(RectTransform card, Cosmetics.Item item)
     {
         var holder = SealyUI.Rect(card, "Preview", new Vector2(0f, 70f), new Vector2(200f, 200f));
         var img = holder.gameObject.AddComponent<Image>();
@@ -233,7 +347,35 @@ public class SealyShop : MonoBehaviour
                 img.color = item.pattern == Cosmetics.Pattern.Rainbow ? new Color(1f, 0.8f, 0.95f) : item.colourA;
                 if (item.pattern == Cosmetics.Pattern.Rainbow) holder.gameObject.AddComponent<RainbowImage>();
                 break;
+            case Cosmetics.Kind.Hat:
+                // Sealy's head with the hat on, cut off under the chin.
+                img.color = Color.clear;
+                holder.gameObject.AddComponent<RectMask2D>();
+                holder.sizeDelta = new Vector2(270f, 200f);
+                var head = SealyUI.Rect(holder, "Sealy", new Vector2(0f, -108f), new Vector2(134f, 195f)).gameObject.AddComponent<Image>();
+                head.sprite = Seals.Picture(Seals.Kind.Sealy);
+                head.preserveAspect = true;
+                head.raycastTarget = false;
+                Hats.Wear(head, item);
+                break;
+            case Cosmetics.Kind.Swim:
+                img.color = Color.clear;
+                holder.sizeDelta = new Vector2(260f, 150f);
+                bool rainbow = item.pattern == Cosmetics.Pattern.Rainbow, many = rainbow || item.pattern == Cosmetics.Pattern.Candy;
+                if (item.ribbon)
+                {
+                    var band = SealyUI.Box(holder, "Ribbon", new Vector2(0f, 0f), new Vector2(230f, 44f), item.colourB);
+                    if (rainbow) band.gameObject.AddComponent<RainbowImage>();
+                }
+                for (int i = 0; i < 6; i++)
+                {
+                    var bit = SealyUI.Icon(holder, SwimTrail.Picture(item.picture), new Vector2(-105f + i * 42f, (i % 2 == 0 ? 1f : -1f) * (16f + i * 5f)), 38f + i * 7f);
+                    bit.color = many ? Color.HSVToRGB(i / 6f, 0.5f, 1f) : Color.Lerp(item.colourB, item.colourA, i / 5f);
+                    bit.rectTransform.localRotation = Quaternion.Euler(0f, 0f, item.picture == "coin" ? 0f : i * 40f);
+                }
+                break;
         }
+        return holder;
     }
 
     private static Sprite sealyPicture;
@@ -283,12 +425,13 @@ public class SealyShop : MonoBehaviour
         var card = Card(at, golden);
         SealyUI.Label(card, pack.name, new Vector2(0f, 150f), 36f, golden ? new Color(1f, 0.86f, 0.3f) : Color.white, 290f);
         var theme = SealyUITheme.Current;
-        Sprite pic = theme == null ? null : golden ? theme.star : pack.coins >= 8000 ? theme.coinChest : pack.coins >= 3500 ? theme.coinPile : theme.coinBag;
-        if (pic != null) SealyUI.Icon(card, pic, new Vector2(0f, 55f), 130f);
-        string what = golden ? "BALL + TRAIL + SEALY" : pack.coins + " COINS";
+        Sprite pic = theme == null ? null : golden ? Hats.Picture(Cosmetics.Find(pack.id == SealyIAP.PiratePack ? "hat_pirate" : "hat_crown")) : pack.coins >= 8000 ? theme.coinChest : pack.coins >= 3500 ? theme.coinPile : theme.coinBag;
+        if (pic != null) SealyUI.Icon(card, pic, new Vector2(0f, golden ? 40f : 55f), golden ? 260f : 130f);     // a hat's picture has room around it
+
+        string what = golden ? "THE WHOLE SET OF 5" : pack.coins + " COINS";
         SealyUI.Label(card, what, new Vector2(0f, pic != null ? -50f : 10f), golden ? 26f : 40f, golden ? Color.white : new Color(1f, 0.86f, 0.3f), 290f);
         var b = SealyUI.Button(card, SealyIAP.PriceText(pack), new Vector2(0f, -145f), new Vector2(270f, 90f), Green, () => BuyPack(pack), 40f);
-        if (golden && SealyIAP.OwnsGolden) SealyUI.SetButton(b, "OWNED", Orange, false);
+        if (golden && SealyIAP.Owns(pack)) SealyUI.SetButton(b, "OWNED", Orange, false);
     }
 
     private void BuyPack(SealyIAP.Pack pack)

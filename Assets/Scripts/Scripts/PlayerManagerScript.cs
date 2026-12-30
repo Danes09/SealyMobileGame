@@ -28,6 +28,10 @@ public class PlayerManagerScript : MonoBehaviour
     private float storedEnergy;
     private bool playerIsMoving = false;
 
+    /// <summary>The most health and energy Sealy can have, for the bars.</summary>
+    public float MaxHealth { get { return storedHealth; } }
+    public float MaxEnergy { get { return storedEnergy; } }
+
     public static PlayerManagerScript Instance;
 
     /*For Powerups*/
@@ -50,6 +54,7 @@ public class PlayerManagerScript : MonoBehaviour
 
         // Health bought in the shop raises both starting health and the heal cap.
         playerHealth += PlayerSave.HealthUpgrade;
+        playerHealth = Mathf.Round(playerHealth * CosmeticSets.Health);
 
         storedHealth = playerHealth;
         storedEnergy = playerEnergy;
@@ -139,7 +144,7 @@ public class PlayerManagerScript : MonoBehaviour
     {
         // Only decrease player energy when player is moving.
         if (playerIsMoving == true)
-            EditPlayerEnergy(false, energyUsedPerHalfSecondSwim);
+            EditPlayerEnergy(false, energyUsedPerHalfSecondSwim * Seals.EnergyUse * SealAbilities.SwimEnergy);
     }
 
     void CheckPlayerHealth()
@@ -171,12 +176,12 @@ public class PlayerManagerScript : MonoBehaviour
 
     public void SwitchDirectionEnergy()
     {
-        EditPlayerEnergy(false, energyUsedToSwitchDirection);
+        EditPlayerEnergy(false, energyUsedToSwitchDirection * Seals.EnergyUse);
     }
 
     public void BounceBallEnergy()
     {
-        EditPlayerEnergy(false, energyUsedToBounceTheBall);
+        EditPlayerEnergy(false, energyUsedToBounceTheBall * Seals.EnergyUse);
     }
 
     public void StunnedEnergyLost()
@@ -252,6 +257,8 @@ public class PlayerManagerScript : MonoBehaviour
             playerHealth = playerHealth + value;
         else if (togglePlusMinus == false)
         {
+            if (Seals.DamageTaken < 1f) value = Mathf.Round(value * Seals.DamageTaken);     // Tuf is tough
+            value *= CosmeticSets.DamageTaken;
             playerHealth = playerHealth - value;
             Juice.PlayerHurt(transform, value);
             CheckPlayerHealth();

@@ -82,8 +82,13 @@ public static class MenuLook
         var sealy = home.transform.Find("Sealy");
         if (sealy != null)
         {
-            Bob((RectTransform)sealy, 12f, 3f, 0f, 1.4f);
-            SeasonEvent.WearHat((RectTransform)sealy, Cosmetics.Equipped(Cosmetics.Kind.Sealy));
+            // A little smaller and lower, so a hat has room under the logo.
+            var body = (RectTransform)sealy;
+            float shorter = body.rect.height * 0.15f;
+            body.sizeDelta -= body.rect.size * 0.15f;
+            body.anchoredPosition -= new Vector2(0f, shorter * 0.5f);
+            Bob(body, 12f, 3f, 0f, 1.4f);
+            sealy.gameObject.AddComponent<WornLook>();
             var front = Stretch(new GameObject("FrontWater", typeof(RectTransform)).GetComponent<RectTransform>(), home.transform);
             front.SetSiblingIndex(sealy.GetSiblingIndex() + 1);
             var water = SealyShapes.Picture(front, "Water", SealyShapes.Fade(new Color(0.3f, 0.78f, 0.98f, 0.55f), new Color(0.12f, 0.45f, 0.85f, 0.2f)), Vector2.zero, Vector2.zero, Color.white);
@@ -114,6 +119,7 @@ public static class MenuLook
         SeasonEvent.DecorateMenu(world, home.transform);
         SurvivalButton(home.transform);
         SeasonEvent.AddSettingsRow();
+        SettingsRows.AddJoystick();
         AddSlowAimRow();
 
         // ARMOURY opens the power-up shop (replaces the old empty panel).
@@ -184,7 +190,7 @@ public static class MenuLook
         UnityEngine.UI.Button button = null;
         button = SealyUI.Button(home, "SURVIVAL", at, armoury.sizeDelta, new Color(0.6f, 0.4f, 0.9f), () =>
         {
-            if (SurvivalMode.IsUnlocked) { SurvivalMode.Play(); return; }
+            if (SurvivalMode.IsUnlocked) { SealScreen.Open(SurvivalMode.SceneName, "SURVIVAL"); return; }
             var label = button.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             if (label != null) label.text = "FINISH LEVEL " + SurvivalMode.UnlockAfterLevel;
             GameAudio.Play("ui_back", 0.9f, 0f);

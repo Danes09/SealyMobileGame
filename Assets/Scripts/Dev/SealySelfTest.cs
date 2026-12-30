@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Developer self-test inside the built game. Does nothing unless the game is started with
-///   SealyBounce.exe -batchmode -sealyTest "C:\some\folder" [-sealyPart menu|boss|power|look|bosses|aim]
+///   SealyBounce.exe -batchmode -sealyTest "C:\some\folder" [-sealyPart menu|boss|power|look|bosses|aim|phone|seal|tuf|picks|sets|prizes|lessons|levels|winsa|winsb]
 /// Then it plays the steps in SealySelfTest.Script.cs, writes results.txt and screenshots
 /// to that folder and quits. With -batchmode no window is shown.
 /// </summary>
@@ -19,6 +19,7 @@ public partial class SealySelfTest : MonoBehaviour
     static readonly StringBuilder results = new StringBuilder();
     static readonly List<string> errors = new List<string>();
     static int passed, failed;
+    static Action atEnd;     // puts a changed saved game back, also when a script stops halfway
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -27,6 +28,9 @@ public partial class SealySelfTest : MonoBehaviour
         if (dir == null) return;
         Application.logMessageReceived += OnLog;
         Application.runInBackground = true;
+        Seals.TestPick = Seals.Kind.Sealy;      // whatever seal is chosen on this PC
+        Cosmetics.TestLook = new string[0];     // and whatever it wears: no set bonus in the measurements
+        PrizeMachine.Frozen = true;             // wins in the tests give no tickets
         // As fast as a phone, not 1000 pictures a second: truer, and several parts can run at once.
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 60;
@@ -53,6 +57,7 @@ public partial class SealySelfTest : MonoBehaviour
             if (!more) break;
             yield return new WaitForSecondsRealtime((float)Convert.ToDouble(steps.Current));
         }
+        if (atEnd != null) atEnd();
         results.Insert(0, "passed=" + passed + " failed=" + failed + " gameErrors=" + errors.Count + "\n");
         foreach (var e in errors) results.AppendLine("GAME ERROR " + e);
         Directory.CreateDirectory(dir);
@@ -85,12 +90,12 @@ public partial class SealySelfTest : MonoBehaviour
     static T[] All<T>() where T : UnityEngine.Object { return FindObjectsByType<T>(FindObjectsInactive.Exclude, FindObjectsSortMode.None); }
     static double Now { get { return Time.realtimeSinceStartupAsDouble; } }
 
-    /// <summary>Renders the camera and every overlay canvas into a 1080x1920 picture (works with no window).</summary>
-    static void Shot(string name)
+    /// <summary>Renders the camera and every overlay canvas into a picture, 1080x1920 unless told otherwise (works with no window).</summary>
+    static void Shot(string name, int width = 1080, int height = 1920)
     {
         Camera cam = Camera.main;
         if (cam == null) { Note("no camera for " + name); return; }
-        var rt = new RenderTexture(1080, 1920, 24);
+        var rt = new RenderTexture(width, height, 24);
         var canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
         var orders = canvases.Select(c => c.sortingOrder).ToArray();
         cam.targetTexture = rt;
@@ -98,8 +103,8 @@ public partial class SealySelfTest : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         cam.Render();
         RenderTexture.active = rt;
-        var tex = new Texture2D(1080, 1920, TextureFormat.RGB24, false);
-        tex.ReadPixels(new Rect(0, 0, 1080, 1920), 0, 0);
+        var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
         tex.Apply();
         RenderTexture.active = null;
         cam.targetTexture = null;

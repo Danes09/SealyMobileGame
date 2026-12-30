@@ -4,9 +4,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Small layout fixes applied when a level loads: the pause card's MUSIC / SOUND / VIBRATE
+/// The in-game layout, applied when a level loads: Sealy's health and energy, the speed dial and a smaller stick at the
+/// bottom (that part of the screen was empty), the pause button, points and boss bar at the top. Also: the pause card's MUSIC / SOUND / VIBRATE
 /// buttons are spread evenly around the card's middle (they sat off to the right), and the
-/// "STARS LEFT" line moves down with the bars on phones with a camera hole (the bars covered it).
+/// "STARS LEFT" line stays under the top row, also on phones with a camera hole.
 /// </summary>
 public static class HudFixes
 {
@@ -23,21 +24,80 @@ public static class HudFixes
         var groups = Object.FindObjectsByType<AudioToggle>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Where(t => t.gameObject.scene == scene && t.transform.parent is RectTransform)
             .GroupBy(t => t.transform.parent);
-        KeepGoalUnderBars();
+        FitTallPhones();
+        SealyBarsAtTheBottom();
+        KeepGoalUnderTopRow();
         foreach (var g in groups) Centre(g.Select(t => (RectTransform)t.transform).ToList(), (RectTransform)g.Key);
     }
 
-    // The bars live in the phone's safe area, the goal line did not.
-    private static void KeepGoalUnderBars()
+    // The level's own canvas was scaled by the screen's height: on a tall phone it was only 860 wide instead of 1080, so
+    // the health and energy bars ran into each other. Now it fits the width there, like every other screen in the game.
+    private static void FitTallPhones()
+    {
+        var hud = Object.FindFirstObjectByType<GameHud>(FindObjectsInactive.Include);
+        var scaler = hud != null ? hud.GetComponentInParent<UnityEngine.UI.CanvasScaler>(true) : null;
+        if (scaler != null && scaler.GetComponent<AutoMatch>() == null) scaler.gameObject.AddComponent<AutoMatch>();
+    }
+
+    public const float StickScale = 0.72f;
+
+    private static void SealyBarsAtTheBottom()
+    {
+        var hud = Object.FindFirstObjectByType<GameHud>(FindObjectsInactive.Include);
+        var safe = hud != null ? hud.GetComponentInChildren<SafeArea>(true) : null;
+        if (safe == null) return;
+        // One row along the bottom edge, below the sea floor: health on the left, energy on the right.
+        BottomBar(safe.transform.Find("Health") as RectTransform, 0f, new Vector2(84f, 62f), new Vector2(500f, 60f));
+        BottomBar(safe.transform.Find("Energy") as RectTransform, 1f, new Vector2(-34f, 62f), new Vector2(384f, 42f));
+
+        var stick = hud.GetComponentInChildren<DragStick>(true);
+        var holder = safe.transform.Find("Stick") as RectTransform;
+        if (stick != null && holder != null)
+        {
+            holder.anchoredPosition = new Vector2(0f, 270f);
+            holder.localScale = Vector3.one * StickScale;
+            stick.drawnScale = StickScale;
+        }
+        SpeedDial.Create(safe.transform, new Vector2(112f, 200f));
+    }
+
+    private static void BottomBar(RectTransform bar, float side, Vector2 at, Vector2 size)
+    {
+        if (bar == null) return;
+        bar.anchorMin = bar.anchorMax = new Vector2(side, 0f);
+        bar.pivot = new Vector2(side, 0.5f);
+        bar.anchoredPosition = at;
+        bar.sizeDelta = size;
+    }
+
+    // The top row lives in the phone's safe area, the goal line did not.
+    private static void KeepGoalUnderTopRow()
     {
         var ui = Object.FindFirstObjectByType<GameUIManagerScript>(FindObjectsInactive.Include);
         var hud = Object.FindFirstObjectByType<GameHud>(FindObjectsInactive.Include);
         var safe = hud != null ? hud.GetComponentInChildren<SafeArea>(true) : null;
-        if (ui == null || ui.playerboxleftui == null || safe == null) return;
-        var line = ui.playerboxleftui.rectTransform;
-        if (line.IsChildOf(safe.transform)) return;
-        line.SetParent(safe.transform, false);
+        if (ui == null || safe == null) return;
+        if (ui.playerboxleftui != null) UnderTopRow(ui.playerboxleftui, safe.transform);
+        // Tuf's "FOOD LEFT" line (levels without a STARS LEFT line) gets the same place and the same look.
+        var food = ui.tuffoodleftui;
+        if (food == null) return;
+        food.font = Juice.Font;
+        food.fontSize = 44f;
+        food.color = Color.white;
+        if (Juice.TextMaterial != null) food.fontSharedMaterial = Juice.TextMaterial;   // the dark outline
+        food.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        UnderTopRow(food, safe.transform);
+    }
+
+    private static void UnderTopRow(TMPro.TextMeshProUGUI text, Transform safe)
+    {
+        var line = text.rectTransform;
+        if (line.IsChildOf(safe)) return;
+        line.SetParent(safe, false);
         line.SetAsFirstSibling();   // behind the pause and win cards
+        line.anchorMin = line.anchorMax = line.pivot = new Vector2(0.5f, 1f);
+        line.anchoredPosition = new Vector2(0f, -150f);
+        text.alignment = TMPro.TextAlignmentOptions.Top;
     }
 
     private static void Centre(List<RectTransform> row, RectTransform card)

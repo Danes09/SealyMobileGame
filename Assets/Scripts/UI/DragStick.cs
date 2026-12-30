@@ -32,13 +32,26 @@ public class DragStick : MonoBehaviour
     public Vector2 Value { get; private set; }
     public bool Held { get; private set; }
 
+    /// <summary>The JOYSTICK switch in Settings. Off: the stick is invisible but works the same.</summary>
+    public static bool ShowStick
+    {
+        get { return PlayerPrefs.GetInt("sealy.stick.show", 1) == 1; }
+        set { PlayerPrefs.SetInt("sealy.stick.show", value ? 1 : 0); PlayerPrefs.Save(); }
+    }
+
+    /// <summary>How see-through the stick is: while held, resting, and while Sealy cannot be steered.</summary>
+    public const float HeldAlpha = 0.6f, RestAlpha = 0.42f, IdleAlpha = 0.2f;
+
+    /// <summary>The stick can be drawn smaller than it feels: the finger still travels the full distance (see HudFixes).</summary>
+    [HideInInspector] public float drawnScale = 1f;
+
     private PlayerMovement player;
     private Vector2 homePosition;
     private Vector2 originScreen;
     private int pointerId;
     private bool steeringPlayer;
     private bool couldSteer;
-    private float shownAlpha = 1f;
+    private float shownAlpha;
 
     private void Awake()
     {
@@ -124,7 +137,7 @@ public class DragStick : MonoBehaviour
     {
         if (!Held || data.pointerId != pointerId) return;
 
-        Vector2 push = (data.position - originScreen) / ScreenScale();   // canvas units
+        Vector2 push = (data.position - originScreen) / ScreenScale() * drawnScale;   // canvas units
         push = Vector2.ClampMagnitude(push, radius);
         if (knob != null) knob.anchoredPosition = push;
         Value = push / radius;
@@ -190,7 +203,7 @@ public class DragStick : MonoBehaviour
 
         if (visual != null)
         {
-            float target = canSteer ? 1f : 0.4f;
+            float target = !ShowStick ? 0f : !canSteer ? IdleAlpha : Held ? HeldAlpha : RestAlpha;
             shownAlpha = Mathf.MoveTowards(shownAlpha, target, Time.unscaledDeltaTime * 4f);
             visual.alpha = shownAlpha;
         }

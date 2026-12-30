@@ -27,7 +27,8 @@ public class FallingCrate : SpawnableItem
     private void Start()
     {
         Destroy(this.gameObject, 5.0f);
-        ItemSize.Fit(gameObject, 0.9f);   // crates no bigger than Sealy
+        ItemSize.Fit(gameObject, 0.62f);   // about two thirds of Sealy: room to dodge on a small screen
+        ItemSize.Glow(gameObject, new Color(1f, 0.72f, 0.25f, 0.55f));   // small, but still easy to see coming
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -46,11 +47,16 @@ public class FallingCrate : SpawnableItem
         pointsChance = tPointsChance;
     }
 
+	// Destroy waits until the end of the frame: without this, a crate that touches two parts of the seal at once hurts twice.
+	private bool spent;
+
 	public void TakeDamage(Collision2D collision)
 	{
+		if (spent) return;
 		BouncingBall ball = collision.gameObject.GetComponent<BouncingBall>();
 		if (ball)
 		{
+			spent = true;
 			SpawnItem();
 			OnCrateDestroyedByDamage?.Invoke();
 			return;
@@ -61,10 +67,25 @@ public class FallingCrate : SpawnableItem
 	{
 		PlayerMovement player = collision.gameObject.GetComponentInParent<PlayerMovement>();
 
-		if (player && !PlayerManagerScript.Instance.isInvulnerable) //
+		if (player && !spent && !PlayerManagerScript.Instance.isInvulnerable) //
 		{
+			spent = true;
+			// Tuf catches it, and a tap picks where to throw it.
+			if (SealAbilities.Catch(gameObject))
+			{
+				Destroy(gameObject);
+				return;
+			}
+			// Secelia's quick escape: the crate does nothing, and she picks where to jump.
+			if (SealAbilities.Dodge(transform.position))
+			{
+				Destroy(gameObject);
+				return;
+			}
 			PlayerManagerScript.Instance.TakeDamageFromCrates();
 			player.ApplyStun(stunTime);
+			var burst = player.GetComponentInChildren<VfxSpawner>();
+			if (burst != null) burst.Hit(collision.contactCount > 0 ? (Vector3)collision.GetContact(0).point : transform.position);
 
 			Destroy(gameObject);
 			return;

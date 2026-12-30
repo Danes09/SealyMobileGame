@@ -40,8 +40,15 @@ public static class SeasonEvent
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
     {
+        HatsMoved();
         if (!InSeason) return;
-        // The Santa Sealy gift is kept after the event ends.
+        // The Santa hat and the snowy colour are kept after the event ends.
+        var hatGift = Cosmetics.Find("hat_santa");
+        if (PlayerPrefs.GetInt("sealy.own." + hatGift.id, 0) == 0)
+        {
+            Cosmetics.Give(hatGift);
+            if (!PlayerPrefs.HasKey("sealy.equip." + Cosmetics.Kind.Hat)) Cosmetics.Equip(hatGift);
+        }
         var santa = Cosmetics.Find("sealy_santa");
         if (santa != null && PlayerPrefs.GetInt("sealy.own." + santa.id, 0) == 0)
         {
@@ -52,58 +59,34 @@ public static class SeasonEvent
         OnScene(SceneManager.GetActiveScene());
     }
 
+    // Hats used to belong to the Santa and Elf colours. Whoever has the elf keeps its hat, now on its own.
+    private static void HatsMoved()
+    {
+        if (PlayerPrefs.GetInt("sealy.hats.moved", 0) == 1) return;
+        PlayerPrefs.SetInt("sealy.hats.moved", 1);
+        var elf = Cosmetics.Find("sealy_elf");
+        if (!Cosmetics.Owned(elf)) return;
+        var elfHat = Cosmetics.Find("hat_elf");
+        Cosmetics.Give(elfHat);
+        if (Cosmetics.Equipped(Cosmetics.Kind.Sealy) == elf) Cosmetics.Equip(elfHat);
+    }
+
     private static void OnScene(Scene scene)
     {
         if (IsChristmas && LevelLook.LevelOf(scene) > 0) LevelSnow();
     }
 
-    /// <summary>Adds a CHRISTMAS on/off row under VIBRATE in a settings card (copied from the VIBRATE row).</summary>
+    /// <summary>Adds a CHRISTMAS on/off row to the settings card.</summary>
     public static void AddSettingsRow()
     {
         if (!InSeason) return;
-        AudioToggle vib = null, sound = null;
-        foreach (var t in Object.FindObjectsByType<AudioToggle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (t.kind == AudioToggle.Kind.Vibration && t.transform.parent.Find("VibrateRowLabel") != null) vib = t;
-            if (t.kind == AudioToggle.Kind.Christmas) return;
-        }
-        if (vib == null) return;
-        var card = (RectTransform)vib.transform.parent;
-        foreach (var t in card.GetComponentsInChildren<AudioToggle>(true)) if (t.kind == AudioToggle.Kind.Sound) sound = t;
-        if (sound == null) return;
-        float step = vib.transform.position.y - sound.transform.position.y;
-        float stepLocal = ((RectTransform)vib.transform).anchoredPosition.y - ((RectTransform)sound.transform).anchoredPosition.y;
-        float rowY = vib.transform.position.y;
-
-        // Everything under the VIBRATE row moves down one row, and the card grows to fit.
-        var kids = new System.Collections.Generic.List<Transform>();
-        foreach (Transform c in card) kids.Add(c);
-        var keep = new System.Collections.Generic.Dictionary<Transform, Vector3>();
-        foreach (var c in kids) keep[c] = c.position.y < rowY - Mathf.Abs(step) * 0.4f ? c.position + new Vector3(0f, step, 0f) : c.position;
-        card.sizeDelta += new Vector2(0f, Mathf.Abs(stepLocal));
-        card.anchoredPosition += new Vector2(0f, -Mathf.Abs(stepLocal) * (1f - card.pivot.y));
-        foreach (var c in kids) c.position = keep[c];
-
-        foreach (var c in kids)
-        {
-            if (c != vib.transform && c.name != "VibrateRowLabel" && c.name != "VibrateRowIcon") continue;
-            var copy = Object.Instantiate(c.gameObject, card);
-            copy.transform.position = c.position + new Vector3(0f, step, 0f);
-            var toggle = copy.GetComponent<AudioToggle>();
-            if (toggle != null) { toggle.kind = AudioToggle.Kind.Christmas; copy.name = "ChristmasToggle"; copy.SetActive(false); copy.SetActive(true); continue; }
-            var text = copy.GetComponentInChildren<TMPro.TMP_Text>(true);
-            if (text != null) { text.text = "CHRISTMAS"; copy.name = "ChristmasRowLabel"; continue; }
-            copy.name = "ChristmasRowIcon";
-            var img = copy.GetComponentInChildren<Image>(true);
-            if (img != null)
-            {
-                img.sprite = Hat; img.color = new Color(0.9f, 0.22f, 0.23f); img.preserveAspect = true;
-                var trim = SealyShapes.Picture(img.transform, "Trim", HatTrim, Vector2.zero, Vector2.zero, Color.white);
-                trim.preserveAspect = true;
-                trim.rectTransform.anchorMin = Vector2.zero; trim.rectTransform.anchorMax = Vector2.one;
-                trim.rectTransform.offsetMin = Vector2.zero; trim.rectTransform.offsetMax = Vector2.zero;
-            }
-        }
+        var icon = SettingsRows.AddUnderVibrate(AudioToggle.Kind.Christmas, "Christmas", "CHRISTMAS");
+        if (icon == null) return;
+        icon.sprite = Hat; icon.color = new Color(0.9f, 0.22f, 0.23f); icon.preserveAspect = true;
+        var trim = SealyShapes.Picture(icon.transform, "Trim", HatTrim, Vector2.zero, Vector2.zero, Color.white);
+        trim.preserveAspect = true;
+        trim.rectTransform.anchorMin = Vector2.zero; trim.rectTransform.anchorMax = Vector2.one;
+        trim.rectTransform.offsetMin = Vector2.zero; trim.rectTransform.offsetMax = Vector2.zero;
     }
 
     // ------------------------------------------------------------------ Christmas hat
@@ -154,57 +137,6 @@ public static class SeasonEvent
     }
 
     private static float Cross(Vector2 p, Vector2 a, Vector2 b) { return (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y); }
-
-    /// <summary>
-    /// Puts the hat of a Sealy item on a sprite of Sealy (in a level). The hat sits on the head:
-    /// near the top of the picture, a little to the right, tilted.
-    /// </summary>
-    public static void WearHat(SpriteRenderer sealy, Cosmetics.Item item, bool isHead = false)
-    {
-        if (sealy == null) return;
-        var old = sealy.transform.Find("ChristmasHat");
-        if (item == null || !item.hat) { if (old != null) { old.name = "OldHat"; Object.Destroy(old.gameObject); } return; }
-        var go = old != null ? old.gameObject : new GameObject("ChristmasHat");
-        go.transform.SetParent(sealy.transform, false);
-        var sr = go.GetComponent<SpriteRenderer>();
-        if (sr == null) sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = Hat;
-        sr.color = item.hatColour;
-        sr.sortingLayerID = sealy.sortingLayerID;
-        sr.sortingOrder = sealy.sortingOrder + 1;
-        var b = sealy.sprite != null ? sealy.sprite.bounds : new Bounds(Vector3.zero, Vector3.one);
-        // On a head part (rigged Sealy) the hat covers most of the head; on a whole-body picture it is smaller.
-        float width = b.size.x * (isHead ? 0.8f : 0.42f);
-        go.transform.localScale = Vector3.one * (width / 1.28f);
-        go.transform.localPosition = isHead
-            ? new Vector3(b.center.x, b.center.y + b.size.y * 0.3f, 0f)
-            : new Vector3(b.center.x + b.size.x * 0.04f, b.center.y + b.size.y * 0.36f, 0f);
-        go.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
-        var trimT = go.transform.Find("Trim");
-        var trimGo = trimT != null ? trimT.gameObject : new GameObject("Trim");
-        trimGo.transform.SetParent(go.transform, false);
-        var tr = trimGo.GetComponent<SpriteRenderer>();
-        if (tr == null) tr = trimGo.AddComponent<SpriteRenderer>();
-        tr.sprite = HatTrim;
-        tr.sortingLayerID = sr.sortingLayerID;
-        tr.sortingOrder = sr.sortingOrder + 1;
-    }
-
-    /// <summary>Same hat for a UI picture of Sealy (menu, world map marker).</summary>
-    public static void WearHat(RectTransform sealy, Cosmetics.Item item)
-    {
-        if (sealy == null) return;
-        var old = sealy.Find("ChristmasHat");
-        if (old != null) Object.Destroy(old.gameObject);
-        if (item == null || !item.hat) return;
-        float w = sealy.rect.width;
-        var img = SealyShapes.Picture(sealy, "ChristmasHat", Hat, new Vector2(w * 0.04f, w * 0.36f), new Vector2(w * 0.42f, w * 0.42f), item.hatColour);
-        img.rectTransform.pivot = new Vector2(0.5f, 0.3f);
-        img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -12f);
-        var trim = SealyShapes.Picture(img.transform, "Trim", HatTrim, Vector2.zero, img.rectTransform.sizeDelta, Color.white);
-        trim.rectTransform.anchorMin = Vector2.zero; trim.rectTransform.anchorMax = Vector2.one;
-        trim.rectTransform.offsetMin = Vector2.zero; trim.rectTransform.offsetMax = Vector2.zero;
-    }
 
     // ------------------------------------------------------------------ snow
 

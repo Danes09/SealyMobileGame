@@ -15,12 +15,12 @@ public class KickAim : MonoBehaviour
     public enum Mode { Off, Air, Always }
 
     public const float SlowTime = 0.03f;
-    public const float AimSeconds = 1.6f;          // real seconds to choose
+    public static float AimSeconds { get { return Seals.AimSeconds; } }   // real seconds to choose (longer for Sealy)
     // Distance between Sealy's and the ball's middles that starts it. They touch at about 0.75.
     public const float FirstReach = 1f;
     public const float ReachPerUpgrade = 0.15f;
     public static readonly int[] UpgradePrices = { 150, 300, 500, 800 };   // one per upgrade; the last one is the maximum
-    public static float Reach { get { return FirstReach + ReachPerUpgrade * Mathf.Min(PlayerSave.AimUpgrade, UpgradePrices.Length); } }
+    public static float Reach { get { return FirstReach + ReachPerUpgrade * Mathf.Min(PlayerSave.AimUpgrade, UpgradePrices.Length) + Lesson.MoreReach; } }
     private const float Rest = 1.2f;               // real seconds before it can happen again
     private const float SnapToEnemy = 0.8f;
     private const float StrongestKick = 1.6f;      // a far target may take this many times the normal hit speed
@@ -49,6 +49,8 @@ public class KickAim : MonoBehaviour
     private BouncingBall ball;
     private PlayerMovement sealy;
     private Vector2 velocity;                      // what the ball will leave with
+    private float flight;                          // seconds it takes to the target
+    private bool lofted;                           // over something in the way, not the flattest way
     private float endsAt, readyAt, before = 1f, normalStep;
     private bool slowed, held, touched;
     private int pointerId;
@@ -141,7 +143,62 @@ public class KickAim : MonoBehaviour
         HasTarget = true;
         if (hint != null) Destroy(hint.gameObject);   // read and understood: don't cover the target
         Target = at;
-        velocity = VelocityTo(ball.transform.position, at, ball.HitSpeed, ball.Gravity, normalStep);
+        velocity = Way(ball.transform.position, at, ball.HitSpeed, ball.Gravity, normalStep, Flow.Wind, out flight, out lofted);
+    }
+
+    /// <summary>
+    /// VelocityTo, but when a ledge (or anything else solid) is in the way of the flattest arc, the first arc that gets
+    /// past it: softer or harder, low or high and down from above. Nothing gets past: the flattest one.
+    /// </summary>
+    public static Vector2 Way(Vector2 from, Vector2 to, float speed, float gravity, float step, float wind, out float time, out bool over)
+    {
+        over = false;
+        Vector2 flat = VelocityTo(from, to, speed, gravity, step, wind, out time);
+        Vector2 pull = new Vector2(wind, gravity), d = to - from;
+        float a = pull.sqrMagnitude * 0.25f;
+        if (a < 0.0001f || d.sqrMagnitude < 0.01f || IsClear(from, to, flat, pull, time)) return flat;
+
+        // Better a ball the player can see all the way; only if there is no such arc, one that leaves the screen at the top.
+        var cam = Camera.main;
+        float roof = cam != null ? cam.transform.position.y + cam.orthographicSize - 0.3f : float.MaxValue;
+        for (int n = 0; n < OtherStrengths.Length * 2; n++)
+        {
+            float s = speed * OtherStrengths[n % OtherStrengths.Length];
+            float b = -Vector2.Dot(d, pull) - s * s, inside = b * b - 4f * a * d.sqrMagnitude;
+            if (b >= 0f || inside < 0f) continue;
+            for (int high = 0; high < 2; high++)
+            {
+                float t = Mathf.Sqrt((-b + (high == 0 ? -1f : 1f) * Mathf.Sqrt(inside)) / (2f * a));
+                Vector2 v = d / t - 0.5f * (t + step) * pull;
+                bool seen = v.y <= 0f || from.y + v.y * v.y / (-2f * gravity) < roof;
+                if (seen != n < OtherStrengths.Length || !IsClear(from, to, v, pull, t)) continue;
+                time = t;
+                over = true;
+                return v;
+            }
+        }
+        return flat;
+    }
+
+    // Closest to a normal hit first. Soft ones matter: a hard lob hits the ceiling.
+    private static readonly float[] OtherStrengths = { 1f, 0.95f, 0.9f, 1.1f, 0.85f, 0.8f, 1.2f, 0.75f, 0.7f, 1.3f, 0.65f, 0.6f, 1.45f, StrongestKick };
+
+    /// <summary>True when a ball with this speed reaches the target without touching a wall, a ledge or a bumper first.</summary>
+    public static bool IsClear(Vector2 from, Vector2 to, Vector2 velocity, Vector2 pull, float time)
+    {
+        const float step = 0.03f, radius = 0.26f, close = 0.12f;
+        int enemies = LayerMask.NameToLayer("EnemyDamageable"), solid = 1 << LayerMask.NameToLayer("Wall") | 1 << enemies;
+        Vector2 p = from;
+        for (float t = step; t < time + step; t += step)
+        {
+            if ((p - to).sqrMagnitude < close * close) return true;
+            Vector2 next = from + velocity * t + 0.5f * t * t * pull, move = next - p;
+            var hit = Physics2D.CircleCast(p, radius, move, move.magnitude, solid);
+            if (hit.collider != null && hit.collider.gameObject.layer == enemies) return true;
+            if (hit.collider != null && Vector2.Dot(move, hit.normal) < 0f) return false;
+            p = next;
+        }
+        return true;
     }
 
     /// <summary>
@@ -150,25 +207,36 @@ public class KickAim : MonoBehaviour
     /// </summary>
     public static Vector2 VelocityTo(Vector2 from, Vector2 to, float speed, float gravity, float step)
     {
+        float time;
+        return VelocityTo(from, to, speed, gravity, step, 0f, out time);
+    }
+
+    /// <summary>The same with wind: a steady push to the side while the ball flies.</summary>
+    public static Vector2 VelocityTo(Vector2 from, Vector2 to, float speed, float gravity, float step, float wind, out float time)
+    {
+        time = 0f;
         Vector2 d = to - from;
         if (d.sqrMagnitude < 0.0001f) return Vector2.up * speed;
         float g = -gravity;
         if (g < 0.01f) return d.normalized * speed;
 
-        float a = g * g * 0.25f, c = d.sqrMagnitude;
+        Vector2 pull = new Vector2(wind, gravity);
+        float a = pull.sqrMagnitude * 0.25f, c = d.sqrMagnitude;
         // Physics moves in steps, which drops the ball a touch more than the exact curve: aim that much higher.
-        Vector2 correction = Vector2.up * (0.5f * g * step);
+        Vector2 correction = -0.5f * step * pull;
         for (float s = speed; s <= speed * StrongestKick + 0.001f; s += speed * 0.05f)
         {
-            float b = g * d.y - s * s;
+            float b = -Vector2.Dot(d, pull) - s * s;
             float inside = b * b - 4f * a * c;
             if (b >= 0f || inside < 0f) continue;
             float t = Mathf.Sqrt((-b - Mathf.Sqrt(inside)) / (2f * a));
-            return d / t + Vector2.up * (0.5f * g * t) + correction;
+            time = t;
+            return d / t - 0.5f * t * pull + correction;
         }
         // Out of reach even so: the strongest strike along the best arc.
         float best = Mathf.Sqrt(Mathf.Sqrt(c / a));
-        return (d / best + Vector2.up * (0.5f * g * best)).normalized * speed * StrongestKick;
+        time = best;
+        return (d / best - 0.5f * best * pull).normalized * speed * StrongestKick;
     }
 
     // ------------------------------------------------------------------ start and stop
@@ -207,13 +275,14 @@ public class KickAim : MonoBehaviour
 
     private bool MayStart()
     {
-        if (Setting == Mode.Off || Time.unscaledTime < readyAt || Time.timeScale < 0.9f || !CanAim()) return false;
-        return Setting != Mode.Air || sealy.InAir;
+        var mode = Lesson.Aim ?? Setting;
+        if (mode == Mode.Off || Time.unscaledTime < readyAt || Time.timeScale < 0.9f || !CanAim()) return false;
+        return mode != Mode.Air || sealy.InAir;
     }
 
     private bool CanAim()
     {
-        return sealy != null && sealy.isActiveAndEnabled && !sealy.Stunned && !TapReceiver.gameInputBlocked
+        return sealy != null && sealy.isActiveAndEnabled && !sealy.Stunned && !SealAbilities.IsBusy && !TapReceiver.gameInputBlocked
             && PlayerManagerScript.Instance != null;
     }
 
@@ -249,7 +318,7 @@ public class KickAim : MonoBehaviour
         SealyHaptics.Tap(0.4f);
 
         int seen = PlayerPrefs.GetInt("sealy.kickaim.seen", 0);
-        if (seen < HintTimes)
+        if (seen < HintTimes && Lesson.Aim == null)      // the lesson has its own words
         {
             PlayerPrefs.SetInt("sealy.kickaim.seen", seen + 1);
             Vector3 at = ball.transform.position + Vector3.up * 1.1f;
@@ -283,6 +352,9 @@ public class KickAim : MonoBehaviour
         if (look != null) look.gameObject.SetActive(false);
         if (hint != null) Destroy(hint.gameObject);
     }
+
+    /// <summary>The lesson: the time to choose does not run out.</summary>
+    public void HoldTime() { if (Aiming) endsAt = Time.unscaledTime + AimSeconds; }
 
     // No tap in time: the ball goes on by itself, and bounces off Sealy if it had already reached Sealy.
     private void LetGo()
@@ -339,16 +411,16 @@ public class KickAim : MonoBehaviour
             reticle.transform.position = reticleDot.transform.position = Target;
             reticle.transform.localScale = Vector3.one * 0.6f * beat;
             reticleDot.transform.localScale = Vector3.one * 0.14f;
-            fly = Mathf.Abs(velocity.x) > 0.5f ? (Target.x - at.x) / velocity.x : FlightTime(at.y);
+            fly = Flow.Wind != 0f || lofted ? flight : Mathf.Abs(velocity.x) > 0.5f ? (Target.x - at.x) / velocity.x : FlightTime(at.y);
         }
         // One dot every quarter unit, so a short path is still dotted.
-        int used = HasTarget ? Mathf.Clamp(Mathf.RoundToInt(Vector2.Distance(at, Target) / 0.26f), 1, dots.Length) : 0;
+        int used = HasTarget && lofted ? dots.Length : HasTarget ? Mathf.Clamp(Mathf.RoundToInt(Vector2.Distance(at, Target) / 0.26f), 1, dots.Length) : 0;
         for (int i = 0; i < dots.Length; i++)
         {
             dots[i].enabled = i < used;
             if (i >= used) continue;
             float t = fly * (i + 1) / (used + 1);
-            dots[i].transform.position = (Vector2)at + velocity * t + Vector2.up * (0.5f * ball.Gravity * t * t);
+            dots[i].transform.position = (Vector2)at + velocity * t + new Vector2(Flow.Wind, ball.Gravity) * (0.5f * t * t);
             dots[i].transform.localScale = Vector3.one * 0.12f;
         }
     }

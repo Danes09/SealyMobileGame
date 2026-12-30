@@ -14,9 +14,9 @@ public class LevelCrowd : MonoBehaviour
     // Level -> how many penguins should be on the first screen.
     private static readonly Dictionary<int, int> Crowd = new Dictionary<int, int>
     {
-        { 23, 5 }, { 30, 6 }, { 31, 5 }, { 38, 7 }, { 39, 6 }, { 42, 6 }, { 45, 10 }, { 46, 8 },
+        { 30, 6 }, { 31, 5 }, { 38, 7 }, { 39, 6 }, { 42, 6 }, { 45, 10 }, { 46, 8 },
     };
-    private static readonly HashSet<int> MiddleFirst = new HashSet<int> { 8, 20, 35 };
+    private static readonly HashSet<int> MiddleFirst = new HashSet<int> { 8, 35 };
 
     private int level;
 
@@ -100,7 +100,7 @@ public class LevelCrowd : MonoBehaviour
     // A small floating ice floe under a penguin's feet.
     private static void Floe(Transform enemy, GameObject owner)
     {
-        float feet = enemy.position.y - 0.45f;
+        float feet = enemy.position.y - 0.45f * Mathf.Abs(enemy.lossyScale.y);
         foreach (var sr in enemy.GetComponentsInChildren<SpriteRenderer>())
             if (sr.sprite != null) feet = Mathf.Min(feet, sr.bounds.min.y);
         var go = new GameObject("IceFloe");
@@ -111,7 +111,7 @@ public class LevelCrowd : MonoBehaviour
         sr2.color = new Color(0.86f, 0.95f, 1f);
         sr2.sortingOrder = 1;
         float ppuSize = SealyShapes.Circle.bounds.size.x;
-        go.transform.localScale = Vector3.Scale(new Vector3(1.1f / ppuSize, 0.24f / ppuSize, 1f), new Vector3(1f / owner.transform.lossyScale.x, 1f / owner.transform.lossyScale.y, 1f));
+        go.transform.localScale = Vector3.Scale(new Vector3(0.85f / ppuSize, 0.19f / ppuSize, 1f), new Vector3(1f / owner.transform.lossyScale.x, 1f / owner.transform.lossyScale.y, 1f));
         var edge = new GameObject("Edge").AddComponent<SpriteRenderer>();
         edge.transform.SetParent(go.transform, false);
         edge.transform.localPosition = new Vector3(0f, -0.12f * ppuSize, 0f);

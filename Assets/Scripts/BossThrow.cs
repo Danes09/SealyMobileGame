@@ -107,7 +107,7 @@ public static class BossThrow
             sr.sprite = CannonballFor(sr.sprite);
             sr.color = Color.white;
         }
-        ItemSize.Fit(p, 0.8f);
+        ItemSize.Fit(p, 0.65f);
         if (prefab.name.Contains("Bomb")) TimedItem.Add(p, 3f);
         var proj = p.GetComponent<ProjectileScript>();
         if (proj != null) proj.SetupProjectile(life, speed, damage);
@@ -157,7 +157,7 @@ public class HealPickup : MonoBehaviour
         sr.sprite = theme.heart;
         sr.sortingOrder = 30;
         float size = Mathf.Max(0.01f, sr.sprite.bounds.size.x);
-        go.transform.localScale = Vector3.one * (0.75f / size);
+        go.transform.localScale = Vector3.one * (0.6f / size);
         var col = go.AddComponent<CircleCollider2D>();
         col.isTrigger = true;
         col.radius = size * 0.6f;
@@ -214,5 +214,23 @@ public static class ItemSize
         if (!any) return;
         float size = Mathf.Max(b.size.x, b.size.y);
         if (size > max) go.transform.localScale *= max / size;
+    }
+
+    /// <summary>A soft light behind a small object, so it stands out from the background.</summary>
+    public static void Glow(GameObject go, Color colour)
+    {
+        var config = Resources.Load<JuiceConfig>("SealyJuiceConfig");
+        var picture = go != null ? go.GetComponentInChildren<SpriteRenderer>() : null;
+        if (picture == null || config == null || config.soft == null) return;
+        var glow = new GameObject("Glow").AddComponent<SpriteRenderer>();
+        glow.sprite = config.soft;
+        glow.color = colour;
+        glow.sortingLayerID = picture.sortingLayerID;
+        glow.sortingOrder = picture.sortingOrder - 1;
+        glow.transform.SetParent(go.transform, true);
+        glow.transform.position = picture.bounds.center;
+        float want = Mathf.Max(picture.bounds.size.x, picture.bounds.size.y) * 2f;
+        float parent = Mathf.Max(0.01f, Mathf.Abs(go.transform.lossyScale.x));
+        glow.transform.localScale = Vector3.one * (want / Mathf.Max(0.01f, config.soft.bounds.size.x) / parent);
     }
 }

@@ -193,7 +193,7 @@ public class EnemyManagerScript : MonoBehaviour
         if (bear != null) bear.StartlePolarBear();
 
         Debug.Log("UPDATE: Enemy took damage.");
-        if (enemyHealth > 0) Juice.EnemyHit(this, hitArmour);
+        if (enemyHealth > 0) Juice.EnemyHit(this, hitArmour, damage);
         // Bosses drop a heart when hit, so a long fight can be survived.
         if ((isMiniBoss || isPolarBear) && enemyHealth > 0) { HealPickup.Drop(transform.position); BossLife.Hit(transform); }
         CheckDeathStatus();

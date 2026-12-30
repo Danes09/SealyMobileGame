@@ -11,8 +11,9 @@ using UnityEngine.UI;
 /// </summary>
 public class BossBar : MonoBehaviour
 {
-    // A slim bar right under the top HUD, so it never covers the boss (the Spear Captain stands near the top).
-    private const float Width = 780f, BarHeight = 40f, Top = -172f;
+    // In the top row, between the pause button and the points: the boss at the top, Sealy's own bars at the bottom.
+    private const float Width = 626f, BarHeight = 44f, Middle = -61f;
+    private static float Top { get { return -38f - SafeArea.TopInset; } }
 
     private static BossBar instance;
     private RectTransform panel;
@@ -70,7 +71,7 @@ public class BossBar : MonoBehaviour
         panel.SetParent(transform, false);
         panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 1f);
         panel.pivot = new Vector2(0.5f, 1f);
-        panel.anchoredPosition = new Vector2(0f, Top);
+        panel.anchoredPosition = new Vector2(Middle, Top);
         panel.sizeDelta = new Vector2(Width + 16f, BarHeight + 16f);
         group = panel.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
@@ -199,7 +200,7 @@ public class BossBar : MonoBehaviour
         shake = Mathf.MoveTowards(shake, 0f, dt * 4f);
         flashAlpha = Mathf.MoveTowards(flashAlpha, 0f, dt * 3f);
         flash.color = new Color(1f, 1f, 1f, flashAlpha);
-        panel.anchoredPosition = new Vector2(Mathf.Sin(Time.unscaledTime * 70f) * 10f * shake, Top);
+        panel.anchoredPosition = new Vector2(Middle + Mathf.Sin(Time.unscaledTime * 70f) * 10f * shake, Top);
     }
 
     private void FindBoss(float dt)

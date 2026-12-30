@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Levels 17-50 are built on the 16 hand-made levels (copied scenes, see LevelInfo for which),
-/// in four new places with their own colours. Each one gets a little harder the further it is:
+/// Levels 17-27 are put together by LevelPlans. Levels 28-50 are built on the 16 hand-made levels (copied scenes, see LevelInfo for which),
+/// in three places with their own colours. Each one gets a little harder the further it is:
 /// tougher enemies, faster enemies and bosses that throw more often. By level 50 enemies have
 /// about 1.6x health and move 1.3x faster. Levels 1-16 are left exactly as they are.
 /// </summary>
@@ -44,6 +44,8 @@ public static class LevelRecipes
             b.shootRate *= 1f - 0.2f * t;
         foreach (var b in Object.FindObjectsByType<MiniBossScript>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             b.shootRate *= 1f - 0.2f * t;
+
+        LevelPlans.Build(scene, level);
     }
 
     /// <summary>Multiplies a private float field (used for fields only set in the Inspector).</summary>

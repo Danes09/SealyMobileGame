@@ -42,6 +42,18 @@ public partial class SealySelfTest
         if (all || part == "look") yield return Looks();
         if (all || part == "bosses") yield return SeveralBosses();
         if (all || part == "aim") yield return AimScript();
+        if (all || part == "phone") yield return PhoneFeedback();
+        if (all || part == "seal") yield return SealScript();
+        if (all || part == "tuf") yield return TufScript();
+        if (all || part == "picks") yield return PicksScript();
+        if (all || part == "sets") yield return SetsScript();
+        if (all || part == "prizes") yield return PrizesScript();
+        if (all || part == "lessons") yield return LessonsScript();
+        if (all || part == "levels") yield return LevelsScript();
+        int one;
+        if (part != null && part.StartsWith("win") && int.TryParse(part.Substring(3), out one)) { trace = true; yield return PlayThrough(one, one); }
+        if (all || part == "winsa") yield return PlayThrough(17, 22);
+        if (all || part == "winsb") yield return PlayThrough(23, 27);
     }
 
     IEnumerator MenuAndAds()
@@ -67,6 +79,8 @@ public partial class SealySelfTest
 
         // Shop, BOOST: buy the longer aim range. The saved coins and upgrades are put back afterwards.
         {
+            int before = PlayerSave.Coins;     // the wins below pay real coins into the saved game: put it back at the end
+            atEnd = () => { PlayerPrefs.SetInt("sealy.coins", before); PlayerPrefs.Save(); };
             int coins = PlayerSave.Coins, aim = PlayerSave.AimUpgrade, prices = KickAim.UpgradePrices.Sum();
             PlayerSave.SetAimUpgrade(0);
             PlayerSave.AddCoins(prices);
@@ -229,10 +243,11 @@ public partial class SealySelfTest
 
     IEnumerator PowerMenuAndPowers()
     {
-        // Power-ups.
+        // Power-ups. A set choice, so the saved one is not touched.
+        PowerUps.TestPick = new[] { PowerUps.Kind.Shield, PowerUps.Kind.MultiBall, PowerUps.Kind.Friend };
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(9)); yield return 2.5;
         if (PlayerManagerScript.Instance != null) { PlayerManagerScript.Instance.isInvulnerable = true; PlayerManagerScript.Instance.playerHealth = 9999; }
-        foreach (var info in PowerUps.All) if (PowerUps.Charges(info.kind) < 2) PowerUps.AddCharges(info.kind, 2);
+        foreach (var info in PowerUps.All) PowerUps.Give(info.kind, 2);
         GameManagerScript.Instance.gameEndCondition = 999;   // test only: the level must not end during these checks
         Shot("power_closed");
         float stepBefore = Time.fixedDeltaTime;
@@ -245,7 +260,7 @@ public partial class SealySelfTest
             var powerButton = GameObject.Find("PowerButton").GetComponent<UnityEngine.UI.Button>();
             powerButton.onClick.Invoke(); yield return 0.7;
             Check(menu.IsOpen && Mathf.Approximately(Time.timeScale, PowerMenu.SlowTime), "POWER button opens the list and slows time (" + Time.timeScale.ToString("0.00") + ")");
-            Check(PowerUps.All.All(i => GameObject.Find("Power " + i.kind) != null), "all 7 power-ups are listed");
+            Check(PowerUps.All.Count(i => GameObject.Find("Power " + i.kind) != null) == 3, "only the 3 chosen power-ups are listed");
             Shot("power_open");
             GameObject.Find("Power Shield").GetComponentsInChildren<UnityEngine.UI.Button>().Last().onClick.Invoke(); yield return 0.5;
             Check(!menu.IsOpen && PowerUps.IsOn(PowerUps.Kind.Shield), "picking SHIELD uses it and closes the list");
@@ -263,7 +278,7 @@ public partial class SealySelfTest
             while (Now < opened + 9 && menu.IsOpen) yield return 0.0;
             double openFor = Now - opened;
             float scaleThen = Time.timeScale;
-            yield return 0.3;
+            yield return 0.3; yield return WaitNormalTime();
             Check(!menu.IsOpen && openFor > 5 && openFor < 7 && Time.timeScale > 0.9f, "the list closes by itself after 6 s (" + openFor.ToString("0.0") + " s, time " + scaleThen.ToString("0.00") + " then " + Time.timeScale.ToString("0.00") + ")");
             double shieldEnd = Now + 8;
             while (Now < shieldEnd && PowerUps.IsOn(PowerUps.Kind.Shield)) yield return 0.0;
@@ -273,7 +288,7 @@ public partial class SealySelfTest
         if (PlayerManagerScript.Instance != null) PlayerManagerScript.Instance.playerHealth = 50;
         foreach (var k in new[] { PowerUps.Kind.Shield, PowerUps.Kind.MultiBall, PowerUps.Kind.Friend, PowerUps.Kind.PowerBall, PowerUps.Kind.AimBall, PowerUps.Kind.Heal })
         {
-            if (PowerUps.Charges(k) <= 0) PowerUps.AddCharges(k, 1);
+            if (PowerUps.UsesLeft(k) <= 0) PowerUps.Give(k, 1);
             Check(PowerUps.Use(k), "power-up " + k + " works");
             yield return 0.3;
         }
@@ -283,7 +298,6 @@ public partial class SealySelfTest
         yield return 1.5;
         Check(FindObjectsByType<TimerManagerUI>(FindObjectsSortMode.None).Length == 5, "5 running power-ups show 5 rings (" + FindObjectsByType<TimerManagerUI>(FindObjectsSortMode.None).Length + ")");
         Shot("powerups");
-        if (PowerUps.Charges(PowerUps.Kind.Dash) <= 0) PowerUps.AddCharges(PowerUps.Kind.Dash, 1);
         bool anyEnemy = PowerUps.Runner.NearestEnemy(Vector3.zero) != null;
         bool dashed = PowerUps.Use(PowerUps.Kind.Dash);
         Check(dashed || !anyEnemy, "dash hits an enemy (enemy on screen: " + anyEnemy + ")");
@@ -291,21 +305,22 @@ public partial class SealySelfTest
         Shot("dash");
         yield return 11.0;
         Check(FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).Length == 1, "extra balls gone after 10 s (" + FindObjectsByType<BouncingBall>(FindObjectsSortMode.None).Length + " balls, time " + Time.timeScale.ToString("0.00") + ")");
+        PowerUps.TestPick = null;
 
     }
 
     IEnumerator Looks()
     {
-        // "STARS LEFT" stays under the bars on a phone with a camera hole (here: the top 6% of the screen is not safe).
+        // "STARS LEFT" stays under the top row on a phone with a camera hole (here: the top 6% of the screen is not safe).
         Time.timeScale = 1f; SceneManager.LoadScene(LevelProgress.SceneNameFor(1)); yield return 2.0;
         {
             var goal = GameUIManagerScript.Instance.playerboxleftui;
             var safe = (RectTransform)GameHud.Instance.GetComponentInChildren<SafeArea>(true).transform;
             safe.anchorMax = new Vector2(1f, 0.94f); yield return 0.3;
-            var bar = new Vector3[4]; ((RectTransform)GameHud.Instance.energyFill.parent).GetWorldCorners(bar);
+            var bar = new Vector3[4]; GameHud.Instance.pointsPill.GetWorldCorners(bar);
             goal.ForceMeshUpdate();
             float top = goal.transform.TransformPoint(goal.textBounds.max).y;
-            Check(goal.isActiveAndEnabled && top < bar[0].y, "\"" + goal.text + "\" is under the energy bar with a camera hole (" + (bar[0].y - top).ToString("0") + " px)");
+            Check(goal.isActiveAndEnabled && top < bar[0].y, "\"" + goal.text + "\" is under the points with a camera hole (" + (bar[0].y - top).ToString("0") + " px)");
             Shot("goal_line");
         }
 
@@ -433,7 +448,8 @@ public partial class SealySelfTest
                         && e.transform.position.y > Camera.main.transform.position.y - 7f);
         penguinsBefore = under14();
         double intro14 = Now + 10;
-        while (Now < intro14 && (GameObject.Find("BossIntro") == null && Time.timeScale > 0.5f)) yield return 0.0;
+        while (Now < intro14 && GameObject.Find("BossIntro") == null) yield return 0.0;   // a hit's short freeze is not the intro
+        intro14 = Now + 6;
         while (Now < intro14 && (GameObject.Find("BossIntro") != null || Time.timeScale < 0.5f)) yield return 0.0;
         yield return 0.8;
         boss14 = FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None).FirstOrDefault(e => e.IsBoss) ?? boss14;

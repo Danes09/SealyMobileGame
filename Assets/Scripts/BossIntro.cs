@@ -27,7 +27,7 @@ public class BossIntro : MonoBehaviour
     public static float ArenaSize(Camera cam)
     {
         var intro = cam.GetComponent<BossIntro>();
-        return (intro != null ? intro.baseSize : cam.orthographicSize) * ArenaZoom;
+        return CameraFit.ArenaSize(intro != null ? intro.baseSize : cam.orthographicSize);
     }
 
     public static void Play(Camera cam, EnemyManagerScript boss, SpriteRenderer sprite)
@@ -60,7 +60,7 @@ public class BossIntro : MonoBehaviour
         Bounds b = sprite.bounds;
         Vector3 focus = new Vector3(b.center.x, b.center.y - b.size.y * 0.05f, homePos.z);
         float closeSize = Mathf.Clamp(b.size.y * 1.1f, 1.8f, 3.2f);
-        float arenaSize = baseSize * ArenaZoom;
+        float arenaSize = CameraFit.ArenaSize(baseSize);
 
         // 1. Bars in, zoom in on the boss.
         float t0 = Time.unscaledTime;

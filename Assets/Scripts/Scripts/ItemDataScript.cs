@@ -17,7 +17,7 @@ public class ItemDataScript : MonoBehaviour
             // The whole item (picture and all) goes away: bombs after 3 s, the rest after 8 s, blinking first.
             var root = body != null ? body.gameObject : gameObject;
             if (root.GetComponent<TimedItem>() == null) TimedItem.Add(root, itemType == ItemDrop.ITEM_BOMB ? 3f : 8f);
-            ItemSize.Fit(root, 0.6f);
+            ItemSize.Fit(root, 0.5f);
         }
     }
 
@@ -73,7 +73,8 @@ public class ItemDataScript : MonoBehaviour
 
     void ItemInteract_Bomb()
     {
-        PlayerManagerScript.Instance.TakeDamageFromBomb();
+        if (!SealAbilities.Dodge(transform.position))   // Secelia's quick escape
+            PlayerManagerScript.Instance.TakeDamageFromBomb();
         Destroy(this.gameObject);
     }
 

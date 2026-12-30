@@ -38,7 +38,7 @@ public class TufCharacterScript : MonoBehaviour
     void Update()
     {
 
-        GameUIManagerScript.Instance.tuffoodleftui.text = "Food Left : " + currHungerValue;
+        GameUIManagerScript.Instance.tuffoodleftui.text = "FOOD LEFT: " + currHungerValue;
     }
 
    public void DecreaseHunger()

@@ -16,6 +16,10 @@ public class StarCourse : MonoBehaviour
         public float slide;
         [Tooltip("Text shown next to the star while it is the one to get.")]
         public string hint;
+        [Tooltip("Only the ball can take it, not Sealy.")]
+        public bool byBall;
+        [Tooltip("Not shown until a script puts it somewhere (Place).")]
+        public bool waits;
     }
 
     public Star[] stars = new Star[0];
@@ -27,6 +31,8 @@ public class StarCourse : MonoBehaviour
     private static Sprite starSprite, glowSprite;
     private Transform[] shown;
     private Vector3[] home;
+    private const float NextAfter = 0.8f;      // the ball that took a target flies on: the next one comes a moment later
+    private float nextAt;
     private bool[] taken;
     private int next;
     private int collected;
@@ -35,10 +41,23 @@ public class StarCourse : MonoBehaviour
     private int hintFor = -1;
 
     public int Collected { get { return collected; } }
+    /// <summary>The star to get now (with one at a time).</summary>
+    public int Next { get { return next; } }
     public int Total { get { return stars.Length; } }
     public Vector3 StarPosition(int i) { return shown != null && i < shown.Length && shown[i] != null ? shown[i].position : Vector3.zero; }
     public bool IsTaken(int i) { return taken != null && taken[i]; }
     public bool IsShown(int i) { return shown != null && !taken[i] && shown[i] != null && shown[i].gameObject.activeSelf; }
+
+    /// <summary>Shows a waiting star here.</summary>
+    public void Place(int i, Vector2 at)
+    {
+        if (shown == null || taken[i] || shown[i] == null) return;
+        home[i] = shown[i].position = new Vector3(at.x, at.y, 0f);
+        shown[i].gameObject.SetActive(true);
+    }
+
+    /// <summary>Gives a star without touching it.</summary>
+    public void Take(int i) { if (shown != null && !taken[i] && shown[i] != null) Collect(i); }
 
     private void Start()
     {
@@ -56,7 +75,7 @@ public class StarCourse : MonoBehaviour
         {
             home[i] = new Vector3(middle + stars[i].offset.x, surface + stars[i].offset.y, 0f);
             shown[i] = MakeStar(home[i], i);
-            shown[i].gameObject.SetActive(!oneAtATime || i == 0);
+            shown[i].gameObject.SetActive((!oneAtATime || i == 0) && !stars[i].waits);
         }
 
         if (GameManagerScript.Instance != null) GameManagerScript.Instance.gameEndCondition = stars.Length;
@@ -68,6 +87,7 @@ public class StarCourse : MonoBehaviour
         PlayerMovement sealy = PlayerMovement.FindMain();
         if (sealy == null || shown == null) return;
         Vector2 at = sealy.transform.position;
+        if (nextAt > 0f && Time.time > nextAt) { nextAt = 0f; if (next < stars.Length && shown[next] != null) shown[next].gameObject.SetActive(true); }
 
         for (int i = 0; i < stars.Length; i++)
         {
@@ -84,7 +104,12 @@ public class StarCourse : MonoBehaviour
 
             ShowHint(i);
 
-            if (Vector2.Distance(at, p) < touchRadius) Collect(i);
+            if (stars[i].byBall)
+            {
+                foreach (var b in BouncingBall.All)
+                    if (b != null && Vector2.Distance(b.transform.position, p) < touchRadius) { Collect(i); break; }
+            }
+            else if (Vector2.Distance(at, p) < touchRadius) Collect(i);
         }
     }
 
@@ -103,7 +128,11 @@ public class StarCourse : MonoBehaviour
         if (oneAtATime)
         {
             for (next = i + 1; next < stars.Length && taken[next]; next++) { }
-            if (next < stars.Length) shown[next].gameObject.SetActive(true);
+            if (next < stars.Length && !stars[next].waits)
+            {
+                if (stars[next].byBall) nextAt = Time.time + NextAfter;
+                else shown[next].gameObject.SetActive(true);
+            }
         }
 
         if (GameManagerScript.Instance != null) GameManagerScript.Instance.AddGameEndPoints(1);
@@ -112,6 +141,7 @@ public class StarCourse : MonoBehaviour
     private void ShowHint(int i)
     {
         if (hintFor == i || string.IsNullOrEmpty(stars[i].hint)) return;
+        if (Time.time - startTime < 2.7f) return;      // the level's title is in the same spot first
         if (oneAtATime && i != next) return;
         hintFor = i;
         if (hintText != null) Destroy(hintText.gameObject);
@@ -149,6 +179,16 @@ public class StarCourse : MonoBehaviour
         var s = star.AddComponent<SpriteRenderer>();
         s.sprite = starSprite;
         s.sortingOrder = 481;
+        if (stars[index].byBall)
+        {
+            // A red ring, the colour of the ball: this one is a target.
+            var ring = new GameObject("Target").AddComponent<SpriteRenderer>();
+            ring.transform.SetParent(star.transform, false);
+            ring.transform.localScale = Vector3.one * 1.75f;
+            ring.sprite = SealyShapes.Ring;
+            ring.color = new Color(0.95f, 0.25f, 0.25f, 0.95f);
+            ring.sortingOrder = 479;
+        }
         return star.transform;
     }
 

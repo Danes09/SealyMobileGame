@@ -46,6 +46,8 @@ public class BouncingBall : MonoBehaviour
 	private Vector2 lastVelocity;
 
 	public float HitSpeed { get { return initialMoveSpeed; } }
+	//! What the ball hit something with, before the bounce changed it.
+	public Vector2 HitWith { get { return lastVelocity; } }
 	public float Gravity { get { return Physics2D.gravity.y * rb2d.gravityScale; } }
 
 
@@ -95,6 +97,7 @@ public class BouncingBall : MonoBehaviour
 	//! moment, so Sealy's own body is never in the way of the shot.
 	public void Kick(Vector2 velocity, PlayerMovement sealy)
 	{
+		EndEnemyPass();
 		currentBounceCount = 0;
 		damageCollider.enabled = true;
 		rb2d.linearVelocity = velocity;
@@ -109,6 +112,33 @@ public class BouncingBall : MonoBehaviour
 
 		PlayerManagerScript.Instance.BounceBallEnergy();
 		Juice.BallHitBySealy(this);
+	}
+
+	//! Something soft (a bumper, a raft, a knock through the ice) sends the ball off with exactly this speed and direction.
+	public void Fling(Vector2 velocity)
+	{
+		currentBounceCount = 0;
+		damageCollider.enabled = true;
+		rb2d.linearVelocity = velocity;
+		lastVelocity = velocity;
+		travelDir = velocity.normalized;
+	}
+
+	//! Thrown clear of a crowded spot (the deck of the boat): for this long it goes through penguins and does not hurt them.
+	public void ThrowClear(Vector2 velocity, float seconds)
+	{
+		Fling(velocity);
+		PassEnemies(seconds);
+	}
+
+	//! Wind pushes a flying ball, not one that lies on the water. The aim lines and the landing ring count it in.
+	private void FeelWind()
+	{
+		if (Flow.Wind == 0f || !IsLoose) return;
+		// By height, not only by speed: at the top of its flight the ball is slow too, and the ring counts on the wind there.
+		float water;
+		if (rb2d.linearVelocity.sqrMagnitude < 1f && PlayArea.TryWaterTop(out water) && rb2d.position.y < water + 0.45f) return;
+		rb2d.linearVelocity += Vector2.right * Flow.Wind * Time.fixedDeltaTime;
 	}
 
 	private void SetKickPass(bool pass)
@@ -148,6 +178,7 @@ public class BouncingBall : MonoBehaviour
 
 	public void HitBySeal(Vector2 sealPosition, Vector2 sealVelocity)
 	{
+		EndEnemyPass();
 		currentBounceCount = 0;
 		ApplyTravelDir(SealHitDirection(sealPosition, sealVelocity), true);
 		damageCollider.enabled = true;
@@ -240,15 +271,18 @@ public class BouncingBall : MonoBehaviour
 				recentEnemyHits++;
 			}
 
+			// The crew of a boat stands so close that it would bounce from head to head and beat them all with one hit.
+			var boat = collision.gameObject.GetComponentInParent<Boat>();
+			if (boat != null) { boat.ThrowClear(this); return; }
+
 			// After an enemy the ball always heads back DOWN toward Sealy (it used to be forced upward,
 			// so under a boss it kept flying back into it).
 			Vector2 away = (Vector2)transform.position - (Vector2)collision.collider.bounds.center;
 			Vector2 rebound;
 			if (transform.position.y > collision.collider.bounds.center.y)
 			{
-				// On top of the enemy: roll off the side it is on, then down.
-				float side = Mathf.Abs(away.x) > 0.05f ? Mathf.Sign(away.x) : (Random.value < 0.5f ? -1f : 1f);
-				rebound = new Vector2(side * 0.8f, -0.6f);
+				// On top of the enemy: roll off the side it is on, then down (over its head if that side is the wall).
+				rebound = RollOff(collision.collider.bounds);
 			}
 			else
 			{
@@ -368,8 +402,9 @@ public class BouncingBall : MonoBehaviour
 		{
 			var c = contactsBuffer[i].collider;
 			if (c == null || c.bounds.center.y > rb2d.position.y) continue;
-			float toLeft = rb2d.position.x - c.bounds.min.x, toRight = c.bounds.max.x - rb2d.position.x;
-			float edge = toLeft < toRight ? -1f : 1f;
+			bool walled;
+			float edge = OpenSide(c.bounds, out walled);   // never the edge that touches a wall
+			if (walled) PassEnemies(0.5f);
 			rb2d.linearVelocity = new Vector2(edge * 0.95f, 0.3f).normalized * initialMoveSpeed * 0.5f;
 			UnstickCount++;
 			return;
@@ -443,23 +478,32 @@ public class BouncingBall : MonoBehaviour
 	private void OnDisable()
 	{
 		All.Remove(this);
+		EndEnemyPass();
 		EndKickPass();
 		EndSealPass();
 	}
 
+	/// <summary>A script holds the ball in the air (the bubble in level 2): none of the "never stuck" helpers move it.</summary>
+	[System.NonSerialized] public bool Held;
+
 	private void FixedUpdate()
 	{
+		if (Held) return;
 		if (passBallCollider != null && Time.time >= passUntil)
 			EndSealPass();
 		if (kickPassBall.Count > 0 && Time.time >= kickPassUntil)
 			EndKickPass();
+		if (enemyPassBall.Count > 0 && Time.time >= enemyPassUntil)
+			EndEnemyPass();
 
 		RescueFromWater();
+		FeelWind();
 		lastVelocity = rb2d.linearVelocity;
 		KeepInPlayArea();
 		UnstickIfResting();
 		SendDownIfTrappedUp();
 		RollOffEnemyHead();
+		FreeIfTrapped();
 	}
 
 	//! A ball sitting on top of an enemy (it can't hit it again yet) rolls off the side and drops.
@@ -478,8 +522,94 @@ public class BouncingBall : MonoBehaviour
 		onEnemyTime += Time.fixedDeltaTime;
 		if (onEnemyTime < 0.3f) return;
 		onEnemyTime = 0f;
-		float side = rb2d.position.x >= under.bounds.center.x ? 1f : -1f;
-		rb2d.linearVelocity = new Vector2(side * 0.8f, -0.6f).normalized * initialMoveSpeed * 0.6f;
+		rb2d.linearVelocity = RollOff(under.bounds).normalized * initialMoveSpeed * 0.6f;
+		UnstickCount++;
+	}
+
+	// ------------------------------------------------------------------ never stuck
+
+	private const float BallRoom = 0.75f;      // the ball needs this much space between an enemy and the wall
+
+	//! The side of an object the ball can leave by: the side it is on, unless the wall is right there.
+	//! (A ball on a penguin beside the wall used to be pushed at the wall for ever.)
+	private float OpenSide(Bounds b, out bool walled)
+	{
+		float side = rb2d.position.x >= b.center.x ? 1f : -1f;
+		walled = false;
+		Rect area;
+		if (!PlayArea.TryGet(out area)) return side;
+		float gap = side > 0f ? area.xMax - b.max.x : b.min.x - area.xMin;
+		if (gap >= BallRoom) return side;
+		walled = true;
+		return rb2d.position.x >= area.center.x ? -1f : 1f;
+	}
+
+	//! Direction off the top of an enemy: down beside it, or a small hop toward the middle when the wall is in the way.
+	private Vector2 RollOff(Bounds enemy)
+	{
+		bool walled;
+		float side = OpenSide(enemy, out walled);
+		if (!walled) return new Vector2(side * 0.8f, -0.6f);
+		PassEnemies(0.5f);
+		return new Vector2(side * 0.75f, 0.65f);
+	}
+
+	private float enemyPassUntil;
+	private readonly System.Collections.Generic.List<Collider2D> enemyPassBall = new System.Collections.Generic.List<Collider2D>();
+	private readonly System.Collections.Generic.List<Collider2D> enemyPassOthers = new System.Collections.Generic.List<Collider2D>();
+
+	//! For a moment the ball goes through enemies, so a freed ball cannot be caught again at once. Sealy's next hit ends it.
+	private void PassEnemies(float seconds)
+	{
+		EndEnemyPass();
+		enemyPassUntil = Time.time + seconds;
+		enemyPassBall.AddRange(GetComponentsInChildren<Collider2D>());
+		foreach (var e in FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None))
+			enemyPassOthers.AddRange(e.GetComponentsInChildren<Collider2D>());
+		SetEnemyPass(true);
+	}
+
+	private void EndEnemyPass()
+	{
+		if (enemyPassBall.Count == 0) return;
+		SetEnemyPass(false);
+		enemyPassBall.Clear();
+		enemyPassOthers.Clear();
+	}
+
+	private void SetEnemyPass(bool pass)
+	{
+		foreach (var a in enemyPassBall)
+			foreach (var b in enemyPassOthers)
+				if (a != null && b != null) Physics2D.IgnoreCollision(a, b, pass);
+	}
+
+	private Vector2 trapSpot;
+	private float trapTime;
+	private const float TrapSeconds = 2.5f, TrapRadius = 0.8f;
+	public int FreedCount { get; private set; }
+
+	//! Last safety net, whatever the cause: a ball that stays in one small spot above the water is sent to the open middle.
+	private void FreeIfTrapped()
+	{
+		float water;
+		bool nearWater = PlayArea.TryWaterTop(out water) && rb2d.position.y < water + 0.9f;
+		if (nearWater || rb2d.bodyType != RigidbodyType2D.Dynamic || KickAim.Holds(this)
+			|| (rb2d.position - trapSpot).sqrMagnitude > TrapRadius * TrapRadius)
+		{
+			trapSpot = rb2d.position;
+			trapTime = 0f;
+			return;
+		}
+		trapTime += Time.fixedDeltaTime;
+		if (trapTime < TrapSeconds) return;
+		trapTime = 0f;
+		Rect area;
+		float side = PlayArea.TryGet(out area) && rb2d.position.x > area.center.x ? -1f : 1f;
+		if (FreedCount % 2 == 1 && Mathf.Abs(rb2d.position.x - area.center.x) < 0.8f) side = -side;   // the middle: try both ways
+		PassEnemies(0.8f);
+		rb2d.linearVelocity = new Vector2(side * 0.9f, 0.45f).normalized * initialMoveSpeed * 0.7f;
+		FreedCount++;
 		UnstickCount++;
 	}
 

@@ -8,10 +8,10 @@ public static class LevelInfo
     private static readonly string[] Titles =
     {
         "",                    // no level 0
-        "FIRST LEAP",          // 1  pond: touch stars, swim then leap
-        "STAR TRAIL",          // 2  pond: a zig-zag of stars under and over the water
-        "MOVING STARS",        // 3  pond: stars that slide side to side
-        "CRATE BREAKER",       // 4  pond: hit falling crates
+        "FIRST LEAP",          // 1  pond, lesson: swim and leap (what is in levels 1-4 is in Levels/Lesson.cs)
+        "TAKE AIM",            // 2  pond, lesson: slow-motion aim at stars only the ball can reach
+        "POWER UP",            // 3  pond, lesson: multi-ball and shield against falling crates
+        "SECELIA'S TRICKS",    // 4  pond, lesson: air leap and quick escapes with a lent Secelia
         "CRATE STORM",         // 5  outside the house
         "POP THE BALLOONS",    // 6  outside the house: free Secelia from the balloon cage
         "BALLOON CHASE",       // 7  outside the house
@@ -24,18 +24,19 @@ public static class LevelInfo
         "POLAR BEAR",          // 14 Antarctica boss
         "CAPTAIN'S REVENGE",   // 15 Antarctica boss
         "POLAR KING",          // 16 Antarctica's last level
-        // Levels 17-50 are copies of levels 1-16 (base level in brackets), made harder by LevelRecipes.
-        "SANDY STARS",         // 17 beach (3)
-        "BEACH CRATES",        // 18 beach (4)
-        "MINE SWEEPER",        // 19 beach (5)
-        "BEACH PATROL",        // 20 beach (8)
-        "SURF PENGUINS",       // 21 beach (9)
-        "BEACH BALLOONS",      // 22 beach (6)
-        "TIDE SQUAD",          // 23 beach (11)
-        "CAPTAIN ON THE SAND", // 24 beach boss (13)
-        "TOY STARS",           // 25 toy town (2)
-        "TOY BOX STORM",       // 26 toy town (5)
-        "BALLOON PARADE",      // 27 toy town (7)
+        // Levels 17-27 have one new idea each: what is in them is written in Levels/LevelPlans.cs.
+        "STRONG CURRENT",      // 17 wild sea
+        "WINDY DAY",           // 18 wild sea
+        "THE STORM",           // 19 wild sea
+        "THIN ICE",            // 20 wild sea
+        "THICK ICE",           // 21 wild sea
+        "PINBALL",             // 22 wild sea
+        "GLASS BUMPERS",       // 23 wild sea
+        "GUARD THE BABY",      // 24 wild sea
+        "PENGUIN BOAT",        // 25 wild sea
+        "FIRE RAFT",           // 26 wild sea
+        "RISING TIDE",         // 27 wild sea
+        // Levels 28-50 are copies of levels 1-16 (base level in brackets), made harder by LevelRecipes.
         "TIN PENGUINS",        // 28 toy town (9)
         "TUF'S TOY PARTY",     // 29 toy town (10)
         "TOY SOLDIERS",        // 30 toy town (11)
@@ -64,7 +65,7 @@ public static class LevelInfo
     /// <summary>Boss levels get a BOSS tag on the map.</summary>
     public static bool IsBoss(int level)
     {
-        return (level >= 13 && level <= 16) || level == 24 || level == 32 || level == 41 || level >= 47;
+        return (level >= 13 && level <= 16) || level == 32 || level == 41 || level >= 47;
     }
 
     public static int Count { get { return Titles.Length - 1; } }
