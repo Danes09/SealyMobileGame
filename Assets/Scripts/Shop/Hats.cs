@@ -22,8 +22,6 @@ public static class Hats
             case "sealy": return new Head(0.489f, 0.003f, 0.411f);
             case "secelia": return new Head(0.5f, 0f, 0.445f);
             case "tuf": return new Head(0.51f, 0.005f, 0.376f);
-            case "secelia_body": return new Head(0.5f, 0f, 0.44f);
-            case "tuf_body": return new Head(0.495f, 0.007f, 0.47f);
             case "Sealie_Swim_North": return new Head(0.498f, 0.078f, 0.205f);
             default: return new Head(0.509f, 0.053f, 0.254f);       // Sealy's swim pictures (512 x 512)
         }
@@ -56,13 +54,29 @@ public static class Hats
         sr.transform.SetParent(seal.transform, false);
         sr.sprite = picture;
         sr.sortingLayerID = seal.sortingLayerID;
-        sr.sortingOrder = seal.sortingOrder + (seal.name == SealLook.BodyName ? 3 : 1);     // over Secelia's and Tuf's other parts
+        sr.sortingOrder = seal.sortingOrder + 1;
         var s = seal.sprite;
         var h = HeadOf(s, headOnly);
         float w = s.rect.width, ppu = s.pixelsPerUnit;
         sr.transform.localPosition = new Vector3((h.x * w - s.pivot.x) / ppu, (s.rect.height - (h.top + h.r) * w - s.pivot.y) / ppu, 0f);
         sr.transform.localScale = Vector3.one * (Radii * h.r * w / ppu / picture.bounds.size.x);
         sr.transform.localRotation = Turn;
+    }
+
+    /// <summary>On the head bone of a puppet. Rest undoes the turn the bone was drawn with, size is half the width of the head.</summary>
+    public static void Wear(Transform bone, Vector3 at, Quaternion rest, float size, int order, SpriteRenderer like, Cosmetics.Item item)
+    {
+        var old = bone.Find(Name);
+        var picture = Picture(item);
+        if (picture == null) { if (old != null) { old.name = "OldHat"; old.gameObject.SetActive(false); Object.Destroy(old.gameObject); } return; }
+        var sr = old != null ? old.GetComponent<SpriteRenderer>() : new GameObject(Name).AddComponent<SpriteRenderer>();
+        sr.transform.SetParent(bone, false);
+        sr.sprite = picture;
+        sr.sortingLayerID = like.sortingLayerID;
+        sr.sortingOrder = order;
+        sr.transform.localPosition = at;
+        sr.transform.localRotation = rest * Turn;
+        sr.transform.localScale = Vector3.one * (Radii * size / picture.bounds.size.x);
     }
 
     /// <summary>On a seal in a menu (menu, map, seal screen, shop).</summary>

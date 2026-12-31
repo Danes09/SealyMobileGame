@@ -1,21 +1,47 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.U2D.IK;
 
 /// <summary>
-/// Shows the chosen seal in a level. Sealy keeps the pictures in the level; for Secelia and Tuf those are hidden and their own
-/// body, tail and flippers (the team's art, in Resources/Seals) are put in the same place, so the squish, hats, colours and hit
-/// flashes keep working. The flippers and tail flap like in the team's swim animation, faster when the seal swims faster.
-/// A finished puppet can replace this later: save it as Resources/Seals/SeceliaRig (or TufRig) and it is used instead of the parts.
+/// Shows the seal in play as a puppet: the team's boned art with IK on the flippers and tail (Resources/Seals/...Rig, made by
+/// Sealy Bounce > Puppets). The old picture in the level is hidden and the puppet sits in the same place, so the squish, the
+/// colours and the hit flashes keep working. Its Animator mixes Idle and Swim by how fast the seal goes, and plays Hit when stunned.
 /// </summary>
 public class SealLook : MonoBehaviour
 {
-    public const string BodyName = "Seal Body";
+    // Where each puppet's middle and head are, in its own units, and the size that matches the old pictures.
+    private class Fit
+    {
+        public float scale, up;                 // up: a little higher than the middle of the old picture
+        public Vector2 middle, head;            // head: the middle of its circle
+        public float headSize;                  // half as wide as the head
+        public string headBone, headPicture;
+    }
+
+    private static Fit FitOf(Seals.Kind k)
+    {
+        switch (k)
+        {
+            case Seals.Kind.Secelia: return new Fit { scale = 1f, up = 0.4f, middle = new Vector2(-0.01f, 2.92f), head = new Vector2(-0.01f, 3.79f), headSize = 1.21f, headBone = "Head", headPicture = "Body" };
+            case Seals.Kind.Tuf: return new Fit { scale = 1.12f, up = 0.4f, middle = new Vector2(0f, 2.74f), head = new Vector2(0f, 3.4f), headSize = 1.17f, headBone = "Head_1", headPicture = "Head" };
+            default: return new Fit { scale = 0.41f, up = 0f, middle = new Vector2(0f, 6.7f), head = new Vector2(0f, 9.35f), headSize = 2.95f, headBone = "Head_1", headPicture = "Head" };
+        }
+    }
+
+    private static readonly int Speed = Animator.StringToHash("Speed"), HitNow = Animator.StringToHash("Hit");
 
     private SpriteRenderer[] hidden;
-    private Transform left, right, tail;
     private PlayerMovement move;
-    private float phase;
+    private Animator puppet;
+    private Transform headBone;
+    private Vector3 hatAt;
+    private Quaternion headRest;
+    private float hatSize, speed;
+    private bool wasStunned;
+
+    /// <summary>The picture with the head on it.</summary>
+    public SpriteRenderer HeadPicture { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
@@ -26,9 +52,11 @@ public class SealLook : MonoBehaviour
 
     private static void Apply(Scene scene)
     {
-        if (!scene.name.StartsWith("GameLevel") || Seals.Is(Seals.Kind.Sealy)) return;
+        if (!scene.name.StartsWith("GameLevel")) return;
         var player = PlayerMovement.FindMain();
         if (player == null || player.GetComponentInChildren<SealLook>(true) != null) return;
+        var rig = Resources.Load<GameObject>("Seals/" + Seals.Current + "Rig");
+        if (rig == null) { Debug.LogError("[SealLook] no puppet for " + Seals.Current); return; }
 
         // Sealy's own picture: the biggest one showing.
         SpriteRenderer body = null;
@@ -46,54 +74,45 @@ public class SealLook : MonoBehaviour
         var look = go.AddComponent<SealLook>();
         look.move = player;
         look.hidden = all;
-        look.Build(body.sharedMaterial);
+        look.Build(rig, body.sharedMaterial, FitOf(Seals.Current));
     }
 
-    private void Build(Material material)
+    private void Build(GameObject rig, Material material, Fit fit)
     {
-        var rig = Resources.Load<GameObject>("Seals/" + Seals.Current + "Rig");
-        if (rig != null) { Instantiate(rig, transform); return; }
-        // Places measured from the team's parts sheet and swim animation, 100 pixels to a unit.
-        transform.localPosition = new Vector3(0f, 0.4f, 0f);
-        if (Seals.Is(Seals.Kind.Tuf))
+        transform.localScale = Vector3.one * fit.scale;
+        transform.localPosition = new Vector3(-fit.middle.x * fit.scale, fit.up - fit.middle.y * fit.scale, 0f);
+        var go = Instantiate(rig, transform);
+        go.transform.localPosition = Vector3.zero;
+        puppet = go.GetComponent<Animator>();
+        puppet.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        go.GetComponent<IKManager2D>().alwaysUpdate = true;
+        foreach (var r in go.GetComponentsInChildren<SpriteRenderer>(true))
         {
-            transform.localScale = Vector3.one * 0.96f;
-            left = Part("Flipper Left", "tuf_flipper_left", new Vector2(-1.22f, -0.165f), new Vector2(0.745f, 0.812f), 0, material);
-            right = Part("Flipper Right", "tuf_flipper_right", new Vector2(1.18f, -0.095f), new Vector2(0.297f, 0.836f), 0, material);
-            Part(BodyName, "tuf_body", Vector2.zero, new Vector2(0.5f, 0.5f), 1, material);
-            tail = Part("Tail", "tuf_tail", new Vector2(-0.056f, -1.96f), new Vector2(0.573f, 0.801f), 2, material);
-            return;
+            r.sharedMaterial = material;
+            if (r.name == fit.headPicture) HeadPicture = r;
         }
-        left = Part("Flipper Left", "secelia_flipper_left", new Vector2(-0.87f, 0.05f), new Vector2(0.685f, 0.94f), 0, material);
-        right = Part("Flipper Right", "secelia_flipper_right", new Vector2(0.89f, 0.05f), new Vector2(0.337f, 0.933f), 0, material);
-        Part(BodyName, "secelia_body", Vector2.zero, new Vector2(0.5f, 0.5f), 1, material);
-        tail = Part("Tail", "secelia_tail", new Vector2(0f, -1.42f), new Vector2(0.5f, 1f), 2, material);
+        // Read while the puppet is still in the pose it was drawn in.
+        foreach (var t in go.GetComponentsInChildren<Transform>(true))
+            if (t.name == fit.headBone && t.GetComponent<SpriteRenderer>() == null) headBone = t;
+        headRest = Quaternion.Inverse(Quaternion.Inverse(transform.rotation) * headBone.rotation);
+        hatAt = headBone.InverseTransformPoint(transform.TransformPoint(fit.head));
+        hatSize = fit.headSize;
     }
 
-    private Transform Part(string name, string file, Vector2 at, Vector2 pivot, int order, Material material)
-    {
-        var r = new GameObject(name).AddComponent<SpriteRenderer>();
-        r.transform.SetParent(transform, false);
-        r.transform.localPosition = at;
-        var tex = Resources.Load<Texture2D>("Seals/" + file);
-        if (tex != null) r.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, 100f, 0, SpriteMeshType.FullRect);
-        r.sharedMaterial = material;
-        r.sortingOrder = order;
-        return r.transform;
-    }
+    /// <summary>The hat hangs on the head bone, so it nods and tilts with the head. No item takes it off.</summary>
+    public void Wear(Cosmetics.Item hat) { Hats.Wear(headBone, hatAt, headRest, hatSize, 20, HeadPicture, hat); }
 
     private void LateUpdate()
     {
         foreach (var s in hidden) if (s != null && s.enabled) s.enabled = false;
-        if (tail == null || move == null) return;
-        float speed = move.MoveVelocity.magnitude;
-        bool still = move.Stunned;
-        phase += Time.deltaTime * (still ? 0f : Mathf.Lerp(2.2f, 11f, speed / 5f));
-        float size = move.Dashing ? 0.25f : Mathf.Lerp(0.35f, 1f, speed / 3f);
-        float flap = Mathf.Sin(phase) * size;
-        // Flippers swing out further than in; while she shoots through the air they lie back along her body.
-        right.localRotation = Quaternion.Euler(0f, 0f, move.Dashing ? -12f : 14f * size + flap * 34f);
-        left.localRotation = Quaternion.Euler(0f, 0f, move.Dashing ? 12f : -14f * size - flap * 34f);
-        tail.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(phase - 0.6f) * 28f * size);
+        if (puppet == null || move == null) return;
+        bool stunned = move.Stunned;
+        if (stunned && !wasStunned) puppet.SetTrigger(HitNow);
+        wasStunned = stunned;
+        // While she shoots through the air the flippers lie along her body, as in the calm pose.
+        float want = stunned || move.Dashing ? 0f : Mathf.Clamp01(move.MoveVelocity.magnitude / 3.2f);
+        speed = Mathf.Lerp(speed, want, 1f - Mathf.Exp(-10f * Time.deltaTime));
+        puppet.SetFloat(Speed, speed);
+        puppet.speed = stunned ? 1f : Mathf.Lerp(1f, 1.35f, Mathf.Clamp01(move.MoveVelocity.magnitude / 5f));
     }
 }
