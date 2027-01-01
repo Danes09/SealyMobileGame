@@ -106,7 +106,10 @@ public partial class SealySelfTest
         // ---------------------------------------------------------------- sizes
         yield return Open(38);
         {
-            float sealy = seal.GetComponentsInChildren<SpriteRenderer>().Where(r => r.sprite != null && r.enabled && r.bounds.size.y < 1.4f).Max(r => r.bounds.size.y);
+            // Sealy is a puppet of several pictures: from the top of the highest to the bottom of the lowest.
+            var parts = FindFirstObjectByType<SealLook>().GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && r.name != Hats.Name).ToArray();
+            float sealy = 0f; double tall = Now + 1.0;       // Sealy bobs and leans: the tallest pose counts
+            while (Now < tall) { Park(); sealy = Mathf.Max(sealy, parts.Max(r => r.bounds.max.y) - parts.Min(r => r.bounds.min.y)); yield return 0.0; }
             var penguins = FindObjectsByType<EnemyManagerScript>(FindObjectsSortMode.None).Where(e => !e.IsBoss && !e.transform.root.name.Contains("(crowd)")).ToArray();
             var ledges = FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Where(r => r.name.StartsWith("Platform") && !r.name.Contains("Shadow")).ToArray();
             string sizes = ""; float smallest = 9f, biggest = 0f, worst = 0f; int onLedge = 0;
@@ -147,6 +150,7 @@ public partial class SealySelfTest
             float most = 0f; double until = Now + 1.2; bool pictured = false;
             while (Now < until)
             {
+                Park();      // a ball that bounces into Sealy stops the swim
                 seal.SetMoveInput(new Vector2(Now < until - 0.6 ? 1f : -1f, 0f)); yield return 0.0;
                 if (dial != null) most = Mathf.Max(most, dial.Shown);
                 if (!pictured && most > 0.8f) { pictured = true; Shot("speed_dial"); }
@@ -170,7 +174,8 @@ public partial class SealySelfTest
             float push = stick.Value.x, x0 = seal.transform.position.x;
             // By the game's own clock: a busy PC gives the game less than 0.4 s of play in 0.4 s.
             double real = Now; int frame = Time.frameCount;
-            yield return GameSeconds(0.4f);
+            float stop = Time.time + 0.4f;
+            while (Time.time < stop) { Park(); yield return 0.0; }
             float swam = seal.transform.position.x - x0;
             Note("0.4 s of play took " + (Now - real).ToString("0.00") + " s, " + (Time.frameCount - frame) + " frames");
             stick.Release();

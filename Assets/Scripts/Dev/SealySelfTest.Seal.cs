@@ -171,7 +171,7 @@ public partial class SealySelfTest
         Seals.TestPick = Seals.Kind.Sealy;
         yield return Open(9);
         yield return Peak(); float plain = peak;
-        Check(FindFirstObjectByType<SealLook>() == null && SealAbilities.Instance == null && SealHud.Instance == null, "Sealy has no ability buttons");
+        Check(SealAbilities.Instance == null && SealHud.Instance == null, "Sealy has no ability buttons");
         Seals.TestPick = Seals.Kind.Secelia;
         yield return Open(9);
         float step = Time.fixedDeltaTime;

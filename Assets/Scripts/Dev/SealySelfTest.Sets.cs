@@ -151,7 +151,7 @@ public partial class SealySelfTest
             Calm();
             var seal = PlayerMovement.FindMain();
             var hats = seal.GetComponentsInChildren<SpriteRenderer>().Where(r => r.name == Hats.Name).ToArray();
-            var body = hats.Length > 0 ? hats[0].transform.parent.GetComponent<SpriteRenderer>() : null;
+            var body = hats.Length > 0 ? FindFirstObjectByType<SealLook>().HeadPicture : null;
             bool onTop = body != null && hats[0].bounds.max.y > body.bounds.max.y && hats[0].bounds.min.y < body.bounds.max.y && Mathf.Abs(hats[0].bounds.center.x - body.bounds.center.x) < body.bounds.size.x * 0.5f;
             Shot("wear_" + set.id);
             Rect room; PlayArea.TryGet(out room);

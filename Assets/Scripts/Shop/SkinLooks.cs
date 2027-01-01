@@ -143,6 +143,7 @@ public class SealySkin : MonoBehaviour
 {
     private Cosmetics.Item skin;
     private SpriteRenderer[] sprites;
+    private PlayerMovement move;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
@@ -163,7 +164,7 @@ public class SealySkin : MonoBehaviour
     private void Start()
     {
         // The pictures can sit on the moving body rather than under PlayerManager, so look from the top of the player.
-        var move = GetComponentInParent<PlayerMovement>() ?? GetComponentInChildren<PlayerMovement>(true) ?? Object.FindFirstObjectByType<PlayerMovement>();
+        move = GetComponentInParent<PlayerMovement>() ?? GetComponentInChildren<PlayerMovement>(true) ?? Object.FindFirstObjectByType<PlayerMovement>();
         var top = move != null ? move.transform.root : transform.root;
         sprites = System.Array.FindAll(top.GetComponentsInChildren<SpriteRenderer>(true), r => r.name != Hats.Name);
         Apply();
@@ -188,6 +189,8 @@ public class SealySkin : MonoBehaviour
     {
         if (sprites == null) return;
         var hat = Cosmetics.Equipped(Cosmetics.Kind.Hat);
+        var look = (move != null ? move.transform : transform).GetComponentInChildren<SealLook>();
+        if (look != null) { look.Wear(hat); return; }
         foreach (var s in sprites) if (s != null) Hats.Wear(s, null);
         SpriteRenderer body = null;
         bool anyHead = false;
