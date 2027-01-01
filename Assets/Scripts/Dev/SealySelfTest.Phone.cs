@@ -34,9 +34,11 @@ public partial class SealySelfTest
 
     private static Bounds Picture(Transform penguin)
     {
-        var parts = penguin.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && r.sprite != null && r.name.StartsWith("Penguin_Short")).ToArray();
-        var b = parts.Length > 0 ? parts[0].bounds : new Bounds(penguin.position, Vector3.zero);
-        foreach (var r in parts) b.Encapsulate(r.bounds);
+        // From the top of its head to its feet; not the spear, the shield or the crate.
+        var body = penguin.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(r => r.enabled && (r.name == "Head_Front" || r.name == "Body"));
+        if (body == null) return new Bounds(penguin.position, Vector3.zero);
+        var b = body.bounds;
+        b.Encapsulate(new Vector3(b.center.x, EnemySize.Feet(penguin), b.center.z));
         return b;
     }
 

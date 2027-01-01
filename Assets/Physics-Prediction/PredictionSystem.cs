@@ -149,8 +149,10 @@ namespace MB.PhysicsPrediction
             {
                 var components = gameObject.GetComponentsInChildren<Component>(true);
 
-                foreach (var component in components)
+                // Scripts first: some need the component they work on (SpriteSkin needs its SpriteRenderer), which cannot go before them.
+                foreach (var component in components.OrderBy(c => c is MonoBehaviour ? 0 : 1))
                 {
+                    if (component == null) continue;
                     if (component is Collider) continue;
                     if (component is Collider2D) continue;
                     if (component is IPredictionPersistantObject) continue;

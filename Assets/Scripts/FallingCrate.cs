@@ -29,6 +29,24 @@ public class FallingCrate : SpawnableItem
         Destroy(this.gameObject, 5.0f);
         ItemSize.Fit(gameObject, 0.62f);   // about two thirds of Sealy: room to dodge on a small screen
         ItemSize.Glow(gameObject, new Color(1f, 0.72f, 0.25f, 0.55f));   // small, but still easy to see coming
+        if (growTime > 0f) StartCoroutine(Grow());
+    }
+
+    private float growFrom = 1f, growTime;
+
+    /// <summary>It leaves a hand small and is at its full size a moment later.</summary>
+    public void GrowFrom(float part, float seconds) { growFrom = part; growTime = seconds; }
+
+    private IEnumerator Grow()
+    {
+        Vector3 full = transform.localScale;
+        for (float t = 0f; t < growTime; t += Time.deltaTime)
+        {
+            float k = Mathf.Lerp(growFrom, 1f, t / growTime);
+            transform.localScale = new Vector3(full.x * k, full.y * k, full.z);
+            yield return null;
+        }
+        transform.localScale = full;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)

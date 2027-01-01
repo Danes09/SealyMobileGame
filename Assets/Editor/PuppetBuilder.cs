@@ -5,7 +5,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
-using UnityEngine.Animations;
 using UnityEngine.U2D;
 using UnityEngine.U2D.Animation;
 using UnityEngine.U2D.IK;
@@ -198,12 +197,7 @@ public static class PuppetBuilder
     // The .psb keeps its own tree, so a spear is not moved under the hand: it follows it.
     private static void Hold(Transform item, Transform hand)
     {
-        var c = item.gameObject.AddComponent<ParentConstraint>();
-        c.AddSource(new ConstraintSource { sourceTransform = hand, weight = 1f });
-        c.SetTranslationOffset(0, hand.InverseTransformPoint(item.position));
-        c.SetRotationOffset(0, (Quaternion.Inverse(hand.rotation) * item.rotation).eulerAngles);
-        c.locked = true;
-        c.constraintActive = true;
+        item.gameObject.AddComponent<PuppetHold>().Take(hand);
     }
 
     // ------------------------------------------------------------------ first animations

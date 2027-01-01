@@ -100,9 +100,7 @@ public class LevelCrowd : MonoBehaviour
     // A small floating ice floe under a penguin's feet.
     private static void Floe(Transform enemy, GameObject owner)
     {
-        float feet = enemy.position.y - 0.45f * Mathf.Abs(enemy.lossyScale.y);
-        foreach (var sr in enemy.GetComponentsInChildren<SpriteRenderer>())
-            if (sr.sprite != null) feet = Mathf.Min(feet, sr.bounds.min.y);
+        float feet = EnemySize.Feet(enemy);
         var go = new GameObject("IceFloe");
         go.transform.SetParent(owner.transform, true);
         go.transform.position = new Vector3(enemy.position.x, feet - 0.02f, enemy.position.z);

@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.U2D.Animation;
 
 /// <summary>
 /// A beaten enemy tumbles: it pops up, spins, falls off the screen and fades, instead of just vanishing.
@@ -21,8 +23,9 @@ public class EnemyFall : MonoBehaviour
         foreach (Collider2D c in enemy.GetComponentsInChildren<Collider2D>(true)) c.enabled = false;
         foreach (MonoBehaviour b in enemy.GetComponentsInChildren<MonoBehaviour>(true))
         {
-            if (b != null && !(b is EnemyFall)) b.enabled = false;
+            if (b != null && !(b is EnemyFall) && !(b is SpriteSkin)) b.enabled = false;      // the bones keep holding the picture
         }
+        foreach (var puppet in enemy.GetComponentsInChildren<PenguinPuppet>()) puppet.Beaten();
         foreach (Rigidbody2D body in enemy.GetComponentsInChildren<Rigidbody2D>(true)) body.simulated = false;
         foreach (Animator a in enemy.GetComponentsInChildren<Animator>(true)) a.enabled = false;
 
@@ -45,6 +48,7 @@ public class EnemyFall : MonoBehaviour
             colours[i] = sprites[i].color;
             sprites[i].sortingOrder += 50;   // in front of the platform it falls past
         }
+        foreach (var g in GetComponentsInChildren<SortingGroup>()) g.sortingOrder += 50;
 
         float side = transform.position.x > 0f ? 1f : -1f;
         velocity = new Vector2(side * Random.Range(0.8f, 1.6f), Random.Range(3.5f, 4.5f));
