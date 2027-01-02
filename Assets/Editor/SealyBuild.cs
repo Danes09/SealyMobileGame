@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -26,20 +27,34 @@ public static class SealyBuild
         EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
     }
 
-    public const string ApkPath = "Builds/Android/SealyBounce.apk";
+    private const string ApkPath = "Builds/Android/SealyBounce.apk";     // while building; the finished file gets its version in the name
+    private static string finishedApk = ApkPath;
+
+    /// <summary>Builds/Android/SealyBounce_v0.2.apk</summary>
+    public static string ApkName(string version) { return ApkPath.Replace(".apk", "_v" + version + ".apk"); }
+
+    /// <summary>The next version: 0.1, 0.2 ... 0.9, 0.10. For a big step (1.0), type it in Player Settings and the count goes on from there.</summary>
+    public static string NextVersion(string version)
+    {
+        var parts = (version ?? "").Split('.');
+        int last;
+        if (parts.Length < 2 || !int.TryParse(parts[parts.Length - 1], out last)) return version + ".1";
+        parts[parts.Length - 1] = (last + 1).ToString();
+        return string.Join(".", parts);
+    }
 
     [MenuItem("Sealy Bounce/Build/Android test APK")]
     public static void BuildAndroidFromMenu()
     {
         BuildReport report = BuildAndroid();
-        if (report.summary.result == BuildResult.Succeeded) EditorUtility.RevealInFinder(ApkPath);
+        if (report.summary.result == BuildResult.Succeeded) EditorUtility.RevealInFinder(finishedApk);
     }
 
     [MenuItem("Sealy Bounce/Build/Android APK for every phone (32 + 64-bit, slow)")]
     public static void BuildAndroidEveryPhoneFromMenu()
     {
         BuildReport report = BuildAndroid(true);
-        if (report.summary.result == BuildResult.Succeeded) EditorUtility.RevealInFinder(ApkPath);
+        if (report.summary.result == BuildResult.Succeeded) EditorUtility.RevealInFinder(finishedApk);
     }
 
     // Command line: the same as BuildAndroidBatch, for every phone.
@@ -60,6 +75,8 @@ public static class SealyBuild
     /// A test APK to sideload on a phone, signed with Unity's debug key (not for the Play Store).
     /// 64-bit phones only by default: the 32-bit version means compiling all the code a second time.
     /// everyPhone adds 32-bit for old phones (use it for the release).
+    /// Every APK gets its own version: in the main menu, in the file name and for Android. Commit ProjectSettings.asset after a build,
+    /// so the count goes on for everybody. A build that fails does not use up a number.
     /// </summary>
     private static BuildReport BuildAndroid(bool everyPhone = false)
     {
@@ -80,10 +97,31 @@ public static class SealyBuild
             target = BuildTarget.Android,
             options = BuildOptions.None,
         };
-        BuildReport report = BuildPipeline.BuildPlayer(options);
-        PlayerSettings.Android.targetArchitectures = oldPhones;   // only for this build
+        string oldVersion = PlayerSettings.bundleVersion, version = NextVersion(oldVersion);
+        int oldCode = PlayerSettings.Android.bundleVersionCode;
+        PlayerSettings.bundleVersion = version;
+        PlayerSettings.Android.bundleVersionCode = oldCode + 1;
+        bool done = false;
+        BuildReport report;
+        try
+        {
+            report = BuildPipeline.BuildPlayer(options);
+            done = report.summary.result == BuildResult.Succeeded;
+        }
+        finally
+        {
+            PlayerSettings.Android.targetArchitectures = oldPhones;   // only for this build
+            if (!done) { PlayerSettings.bundleVersion = oldVersion; PlayerSettings.Android.bundleVersionCode = oldCode; }
+            AssetDatabase.SaveAssets();
+        }
+        if (done)
+        {
+            finishedApk = ApkName(version);
+            if (File.Exists(finishedApk)) File.Delete(finishedApk);
+            File.Move(ApkPath, finishedApk);
+        }
         BuildSummary summary = report.summary;
-        Debug.Log("SEALY BUILD " + summary.result + ": " + summary.outputPath + ", " + (summary.totalSize / (1024 * 1024)) + " MB, "
+        Debug.Log("SEALY BUILD " + summary.result + ": " + (done ? finishedApk : summary.outputPath) + ", " + (summary.totalSize / (1024 * 1024)) + " MB, "
                   + summary.totalErrors + " errors, " + summary.totalWarnings + " warnings, " + summary.totalTime.TotalSeconds.ToString("0") + " s");
         return report;
     }

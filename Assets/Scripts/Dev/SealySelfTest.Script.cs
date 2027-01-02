@@ -64,6 +64,19 @@ public partial class SealySelfTest
         var homeButtons = new[] { "Survival", "Shop", "Armoury" }.Select(n => GameObject.Find(n)).ToArray();
         Check(homeButtons.All(g => g != null) && homeButtons[0].transform.position.y > homeButtons[1].transform.position.y
               && homeButtons[1].transform.position.y > homeButtons[2].transform.position.y, "menu order: SURVIVAL, SHOP, ARMOURY under PLAY");
+        var version = GameObject.Find("Version") != null ? GameObject.Find("Version").GetComponent<TMPro.TMP_Text>() : null;
+        bool inside = false; string place = "";
+        if (version != null)
+        {
+            version.ForceMeshUpdate();
+            var canvas = version.canvas.rootCanvas;
+            var eye = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;     // an overlay canvas can still have a camera set: it does not use it
+            Vector2 low = RectTransformUtility.WorldToScreenPoint(eye, version.transform.TransformPoint(version.textBounds.min));
+            Vector2 high = RectTransformUtility.WorldToScreenPoint(eye, version.transform.TransformPoint(version.textBounds.max));
+            inside = low.x > Screen.width * 0.7f && high.x < Screen.width && low.y > 0f && high.y < Screen.height * 0.1f;
+            place = ", " + low.ToString("0") + " to " + high.ToString("0") + " of " + Screen.width + " x " + Screen.height + ", " + canvas.renderMode + (canvas.worldCamera != null ? " with a camera" : "");
+        }
+        Check(version != null && version.text == "v" + Application.version && inside, "the menu shows the version in the corner (" + (version != null ? version.text : "none") + place + ")");
         var xmas = FindObjectsByType<AudioToggle>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.kind == AudioToggle.Kind.Christmas);
         Check(xmas != null, "settings has a CHRISTMAS switch");
         if (xmas != null)
