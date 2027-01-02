@@ -157,10 +157,10 @@ public class HealPickup : MonoBehaviour
         sr.sprite = theme.heart;
         sr.sortingOrder = 30;
         float size = Mathf.Max(0.01f, sr.sprite.bounds.size.x);
-        go.transform.localScale = Vector3.one * (0.6f / size);
+        go.transform.localScale = Vector3.one * (ItemSize.Heart / size);
         var col = go.AddComponent<CircleCollider2D>();
         col.isTrigger = true;
-        col.radius = size * 0.6f;
+        col.radius = size * 0.8f;      // wider than the picture: easy to grab
         var rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
         go.AddComponent<HealPickup>();
@@ -200,6 +200,11 @@ public class HealPickup : MonoBehaviour
 /// <summary>Keeps pickups, crates and thrown things at a sensible size next to Sealy.</summary>
 public static class ItemSize
 {
+    // The penguins are small, so what they throw is too: a box is a little lower than the penguin that throws it.
+    public const float Crate = 0.42f, Item = 0.36f, Heart = 0.45f;
+    // Bosses are big, and so is what they throw.
+    public const float BossCrate = 0.62f, BossBomb = 0.5f;
+
     /// <summary>Shrinks the object (never grows it) so its picture is at most `max` world units across.</summary>
     public static void Fit(GameObject go, float max)
     {
@@ -214,6 +219,12 @@ public static class ItemSize
         if (!any) return;
         float size = Mathf.Max(b.size.x, b.size.y);
         if (size > max) go.transform.localScale *= max / size;
+    }
+
+    /// <summary>Makes the part that Sealy touches bigger than the picture, so something small is still easy to pick up.</summary>
+    public static void EasyToGrab(GameObject go, float times)
+    {
+        foreach (var box in go.GetComponentsInChildren<BoxCollider2D>(true)) if (!box.isTrigger) box.size *= times;
     }
 
     /// <summary>A soft light behind a small object, so it stands out from the background.</summary>

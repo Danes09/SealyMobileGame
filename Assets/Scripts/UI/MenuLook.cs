@@ -121,6 +121,7 @@ public static class MenuLook
         SeasonEvent.AddSettingsRow();
         SettingsRows.AddJoystick();
         AddSlowAimRow();
+        VersionLabel(home.transform);
 
         // ARMOURY opens the power-up shop (replaces the old empty panel).
         var armouryButton = home.transform.Find("Armoury");
@@ -130,6 +131,17 @@ public static class MenuLook
             ab.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
             ab.onClick.AddListener(ArmouryScreen.Open);
         }
+    }
+
+    /// <summary>The version, small in the bottom right corner, so everybody knows which APK they are testing.</summary>
+    private static void VersionLabel(Transform home)
+    {
+        var label = SealyUI.Label(home, "v" + Application.version, Vector2.zero, 34f, new Color(1f, 1f, 1f, 0.9f), 260f);
+        label.name = "Version";
+        label.alignment = TMPro.TextAlignmentOptions.BottomRight;
+        var rt = label.rectTransform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(-28f, 20f);
     }
 
     /// <summary>A SLOW AIM row (AIR, ALWAYS, OFF) in the free space above MUSIC, copied from the VIBRATE row.</summary>

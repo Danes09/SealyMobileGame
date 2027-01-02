@@ -54,6 +54,8 @@ public class ItemFloat : MonoBehaviour
             rb.useFullKinematicContacts = true;   // still touches Sealy, Tuf and the food tray
             rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
+            // Only now: in the air a bigger box would leave the item hovering over a ledge.
+            if (!sinks) ItemSize.EasyToGrab(gameObject, 1.35f);
         }
 
         Vector2 p = rb.position;

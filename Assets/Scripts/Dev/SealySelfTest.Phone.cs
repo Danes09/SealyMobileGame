@@ -34,9 +34,11 @@ public partial class SealySelfTest
 
     private static Bounds Picture(Transform penguin)
     {
-        var parts = penguin.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && r.sprite != null && r.name.StartsWith("Penguin_Short")).ToArray();
-        var b = parts.Length > 0 ? parts[0].bounds : new Bounds(penguin.position, Vector3.zero);
-        foreach (var r in parts) b.Encapsulate(r.bounds);
+        // From the top of its head to its feet; not the spear, the shield or the crate.
+        var body = penguin.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(r => r.enabled && (r.name == "Head_Front" || r.name == "Body"));
+        if (body == null) return new Bounds(penguin.position, Vector3.zero);
+        var b = body.bounds;
+        b.Encapsulate(new Vector3(b.center.x, EnemySize.Feet(penguin), b.center.z));
         return b;
     }
 
@@ -130,9 +132,37 @@ public partial class SealySelfTest
             var crate = Instantiate(kind.gameObject, new Vector3(0.3f, seal.transform.position.y + 5.5f, 0f), Quaternion.identity);
             yield return 0.25;
             float wide = crate != null ? crate.GetComponentInChildren<SpriteRenderer>().bounds.size.y : 0f;
-            Check(wide > 0.3f && wide < 0.7f && crate.transform.Find("Glow") != null, "crates are smaller, with a glow (" + wide.ToString("0.00") + ")");
+            float penguin = penguins.Length > 0 ? penguins.Min(e => Picture(e.transform).size.y) : 0f;
+            Check(wide > 0.3f && wide < penguin && crate.transform.Find("Glow") != null, "crates are smaller than a penguin, with a glow (" + wide.ToString("0.00") + ", the smallest penguin " + penguin.ToString("0.00") + ")");
             Shot("crate_glow");
             if (crate != null) Destroy(crate);
+
+            // What comes out of them.
+            var items = Resources.FindObjectsOfTypeAll<ItemDataScript>().Where(i => !i.gameObject.scene.IsValid() && i.itemType != ItemDrop.OBJECT_BUTTON
+                && i.transform.root.GetComponent<ProjectileScript>() == null).Select(i => i.transform.root.gameObject).Distinct().ToArray();
+            string list = ""; bool small = items.Length >= 4;
+            var shown = new System.Collections.Generic.List<GameObject>();
+            for (int i = 0; i < items.Length; i++) shown.Add(Instantiate(items[i], new Vector3(-1.5f + 0.75f * i, seal.transform.position.y + 3.2f, 0f), Quaternion.identity));
+            yield return 0.3;
+            foreach (var it in shown)
+            {
+                if (it == null) continue;
+                var size = it.GetComponentInChildren<SpriteRenderer>().bounds.size;
+                float across = Mathf.Max(size.x, size.y);
+                small &= across > 0.2f && across < 0.37f;
+                list += " " + it.name.Replace("(Clone)", "") + " " + across.ToString("0.00");
+            }
+            Check(small, "items are small too (" + list + ")");
+            Shot("items_small");
+            // Small to look at, easy to grab: the part Sealy touches grows once a good item floats.
+            var good = shown.FirstOrDefault(i => i != null && i.GetComponentInChildren<ItemDataScript>().itemType == ItemDrop.ITEM_ENERGY);
+            foreach (var it in shown) if (it != null && it != good) Destroy(it);
+            var touch = good != null ? good.GetComponentInChildren<BoxCollider2D>() : null;
+            float inAir = touch != null ? touch.size.x : 0f;
+            double until = Now + 4;
+            while (Now < until && good != null && !good.GetComponent<ItemFloat>().InWater) yield return 0.05;
+            Check(touch != null && inAir > 0f && touch.size.x > inAir * 1.3f, "a floating item is easier to grab (" + inAir.ToString("0.0") + " to " + (touch != null ? touch.size.x : 0f).ToString("0.0") + ")");
+            if (good != null) Destroy(good);
         }
 
         // ---------------------------------------------------------------- bars, dial, joystick

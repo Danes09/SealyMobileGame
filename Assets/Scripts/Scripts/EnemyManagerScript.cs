@@ -165,6 +165,9 @@ public class EnemyManagerScript : MonoBehaviour
         if (invulnerable)
             return;
 
+        var puppet = GetComponentInChildren<PenguinPuppet>();
+        if (puppet != null) puppet.Hit();
+
         if (Protected)
         {
             Juice.EnemyHit(this, true);

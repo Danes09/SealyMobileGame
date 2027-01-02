@@ -360,43 +360,31 @@ PrefabInstance:
       addedObject: {fileID: 250504294490184231}
     - targetCorrespondingSourceObject: {fileID: 3815537905910854816, guid: d5b1de56bd65e354a9d6a96f941c8dd1, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8030484654530435321}
+      addedObject: {fileID: 1924658886103834575}
     - targetCorrespondingSourceObject: {fileID: 2759771751165871617, guid: d5b1de56bd65e354a9d6a96f941c8dd1, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8858521543580472269}
+      addedObject: {fileID: 7331168073053302423}
   m_SourcePrefab: {fileID: 4843985084834002234, guid: d5b1de56bd65e354a9d6a96f941c8dd1, type: 3}
 --- !u!1 &734967446707625455 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2759771751165871617, guid: d5b1de56bd65e354a9d6a96f941c8dd1, type: 3}
   m_PrefabInstance: {fileID: 3206436725045697518}
   m_PrefabAsset: {fileID: 0}
---- !u!1773428102 &8858521543580472269
-ParentConstraint:
+--- !u!114 &7331168073053302423
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 734967446707625455}
   m_Enabled: 1
-  serializedVersion: 2
-  m_Weight: 1
-  m_TranslationAtRest: {x: -0.2249999, y: 6.095, z: 0}
-  m_RotationAtRest: {x: 0, y: 0, z: 0}
-  m_TranslationOffsets:
-  - {x: -2.5111172, y: 3.1771917, z: 0}
-  m_RotationOffsets:
-  - {x: -0, y: -0, z: 115.26311}
-  m_AffectTranslationX: 1
-  m_AffectTranslationY: 1
-  m_AffectTranslationZ: 1
-  m_AffectRotationX: 1
-  m_AffectRotationY: 1
-  m_AffectRotationZ: 1
-  m_Active: 1
-  m_IsLocked: 1
-  m_Sources:
-  - sourceTransform: {fileID: 1638664405752408868}
-    weight: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4ae803c7daa7e14e95a1722a417a60a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuppetHold
+  hand: {fileID: 1638664405752408868}
+  at: {x: -2.5111172, y: 3.1771917, z: 0}
+  way: {x: -0.4267757, y: 0.9043584, z: 0}
 --- !u!4 &1351241496183112986 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4521367519702720244, guid: d5b1de56bd65e354a9d6a96f941c8dd1, type: 3}
@@ -412,33 +400,21 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 3815537905910854816, guid: d5b1de56bd65e354a9d6a96f941c8dd1, type: 3}
   m_PrefabInstance: {fileID: 3206436725045697518}
   m_PrefabAsset: {fileID: 0}
---- !u!1773428102 &8030484654530435321
-ParentConstraint:
+--- !u!114 &1924658886103834575
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1768804919970049870}
   m_Enabled: 1
-  serializedVersion: 2
-  m_Weight: 1
-  m_TranslationAtRest: {x: 1.645, y: 7.5299997, z: 0}
-  m_RotationAtRest: {x: 0, y: 0, z: 0}
-  m_TranslationOffsets:
-  - {x: -3.2226543, y: -1.3956761, z: 0}
-  m_RotationOffsets:
-  - {x: -0, y: 0, z: 66.97444}
-  m_AffectTranslationX: 1
-  m_AffectTranslationY: 1
-  m_AffectTranslationZ: 1
-  m_AffectRotationX: 1
-  m_AffectRotationY: 1
-  m_AffectRotationZ: 1
-  m_Active: 1
-  m_IsLocked: 1
-  m_Sources:
-  - sourceTransform: {fileID: 3228916438698230812}
-    weight: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4ae803c7daa7e14e95a1722a417a60a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuppetHold
+  hand: {fileID: 3228916438698230812}
+  at: {x: -3.2226543, y: -1.3956761, z: 0}
+  way: {x: 0.3911414, y: 0.92033076, z: 0}
 --- !u!1 &3141334309886179923 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -8653719598885068355, guid: d5b1de56bd65e354a9d6a96f941c8dd1, type: 3}

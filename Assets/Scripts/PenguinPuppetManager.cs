@@ -238,10 +238,11 @@ public class PenguinPuppetManager : MonoBehaviour
     private bool _throwDirectionLocked;
     private Vector2 _throwDirection = Vector2.right;
 
-    private bool _localRestCaptured;
-    private Quaternion _headRest, _leftWingRest, _rightWingRest, _leftLegRest, _rightLegRest, _tailRest, _footRest;
-    private Quaternion _leanRest;
-    private Vector3 _squashRestScale, _squashRestPos;
+    // Saved, so that a copy of a penguin that is moving (waves, crowds) keeps the calm pose and not the pose of that moment.
+    [SerializeField, HideInInspector] private bool _localRestCaptured;
+    [SerializeField, HideInInspector] private Quaternion _headRest, _leftWingRest, _rightWingRest, _leftLegRest, _rightLegRest, _tailRest, _footRest;
+    [SerializeField, HideInInspector] private Quaternion _leanRest;
+    [SerializeField, HideInInspector] private Vector3 _squashRestScale, _squashRestPos;
 
     private bool _ikRestCaptured;
     private int _ikRestFramesRemaining;
@@ -799,6 +800,7 @@ public class PenguinPuppetManager : MonoBehaviour
 
     private void CaptureLocalRest()
     {
+        if (_localRestCaptured) return;
         _headRest = head != null ? head.localRotation : Quaternion.identity;
         _leftWingRest = leftWing != null ? leftWing.localRotation : Quaternion.identity;
         _rightWingRest = rightWing != null ? rightWing.localRotation : Quaternion.identity;

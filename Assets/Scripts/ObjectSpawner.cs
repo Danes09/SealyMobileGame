@@ -32,6 +32,14 @@ public class ObjectSpawner : MonoBehaviour
 
     public bool Animbool;
     public Animator anim;
+    [Tooltip("A boned penguin throws with its arm: it winds up, and the crate leaves its hand.")]
+    public PenguinPuppetManager puppet;
+    [Tooltip("A boned penguin that only makes a move when a crate comes.")]
+    public PenguinPuppet thrower;
+
+    /// <summary>To the right of the screen, or to the left.</summary>
+    public bool ThrowsRight { get { return applyForceWhenSpawn && forceDirection.x > 0f; } }
+
     private void Start()
     {
 
@@ -63,6 +71,8 @@ public class ObjectSpawner : MonoBehaviour
         toSpawn.GetComponent<FallingCrate>().SetStats(itemScale, bombChance, energyChance, foodChance, healChance, pointsChance, crateEndValue);
 
         spawnedObject.Add(toSpawn);
+        // The crate in the hand is small: this one grows from that size.
+        if (puppet != null) toSpawn.GetComponent<FallingCrate>().GrowFrom(0.6f, 0.2f);
 
         if (applyForceWhenSpawn)
             AddForceToObject(toSpawn);
@@ -78,7 +88,8 @@ public class ObjectSpawner : MonoBehaviour
             if (Animbool == false)
             {
                 // Spawners without an animator throw the crate directly instead of via the animation event.
-                if (anim != null) anim.SetTrigger("ThrowCrate");
+                if (puppet != null && puppet.isActiveAndEnabled) puppet.PlayWindupAndRelease(puppet.DefaultWindupDuration);
+                else if (anim != null && anim.isActiveAndEnabled) anim.SetTrigger("ThrowCrate");
                 else ThrowCrates();
             }
 
@@ -126,6 +137,7 @@ public class ObjectSpawner : MonoBehaviour
 
     private GameObject SpawnObject()
     {
+        if (thrower != null) thrower.Jab();
         return Instantiate(spawnPrefab, spawnPosition.transform.position, Quaternion.identity);
     }
 

@@ -43,6 +43,18 @@ public class SealLook : MonoBehaviour
     /// <summary>The picture with the head on it.</summary>
     public SpriteRenderer HeadPicture { get; private set; }
 
+    // New Sealy.prefab also has a puppet of its own (SealPuppetManager), without hats and only for Sealy. Two would be drawn on top
+    // of each other, and that one takes energy for every wall Sealy bounces off. This runs before anything looks for the picture.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void OnePuppet()
+    {
+        SceneManager.sceneLoaded += (scene, mode) =>
+        {
+            if (!scene.name.StartsWith("GameLevel")) return;
+            foreach (var other in FindObjectsByType<SealPuppetManager>(FindObjectsInactive.Include, FindObjectsSortMode.None)) other.gameObject.SetActive(false);
+        };
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
     {
