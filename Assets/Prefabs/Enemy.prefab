@@ -16,7 +16,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8843448259074325459
 Transform:
   m_ObjectHideFlags: 0
@@ -45,6 +45,175 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20acb2162d3bdb34ca159c8974b2bb2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PenguinPuppetManager
+  throwAnchor: {fileID: 0}
+  bodyRoot: {fileID: 0}
+  body: {fileID: 0}
+  head: {fileID: 0}
+  leftWing: {fileID: 0}
+  rightWing: {fileID: 0}
+  leftLeg: {fileID: 0}
+  rightLeg: {fileID: 0}
+  tailFin: {fileID: 0}
+  foot: {fileID: 0}
+  throwArmIKTarget: {fileID: 0}
+  squashRoot: {fileID: 0}
+  crateSpawner: {fileID: 0}
+  autoTriggerCrateSpawnerOnRelease: 0
+  heldCrateVisual: {fileID: 0}
+  hideHeldCrateDuringRelease: 1
+  reparentHeldCrateToCarryPoint: 0
+  heldCrateCarryPoint: {fileID: 0}
+  autoDriveThrowCycle: 0
+  minThrowInterval: 1.5
+  maxThrowInterval: 3
+  autoWindupDuration: 0.4
+  solverMode: 0
+  facingSource: 0
+  explicitFacingSign: 1
+  windupArmAngle: -75
+  releaseArmAngle: 35
+  windupBodyLean: -10
+  releaseBodyLean: 12
+  windupHeadTilt: -12
+  releaseHeadTilt: 14
+  windupShieldAngle: 16
+  releaseShieldAngle: -20
+  windupLegShift: -5
+  releaseLegShift: 7
+  windupTailAngle: 10
+  releaseTailAngle: -12
+  ikThrowPoseMode: 1
+  useFacingForAim: 0
+  fixedWindupOffset: {x: -0.35, y: 0.55}
+  fixedReleaseOffset: {x: 0.55, y: 0.15}
+  aimCentreOffset: {x: 0, y: 0}
+  aimWindupBackDistance: 0.45
+  aimWindupPerpOffset: 0.25
+  aimReleaseForwardDistance: 0.55
+  aimReleasePerpOffset: 0.05
+  aimMidControlOffset: {x: 0, y: 0.35}
+  aimMidCurveFrame: 0
+  aimMaxReachRadius: 1.2
+  useBezierRelease: 1
+  defaultWindupDuration: 0.4
+  windupCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  releaseSnapDuration: 0.08
+  releaseCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 3
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  returnDuration: 0.35
+  returnCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  maintainRestWhenIdle: 1
+  restCaptureDelayFrames: 1
+  enableIdle: 1
+  idleBreathFrequency: 1.6
+  idleBreathScale: 0.02
+  idleHeadSwayAngle: 3
+  idleHeadSwayFrequency: 1.2
+  idleWingSwayAngle: 4
+  idleWingSwayFrequency: 1.5
+  idleLegShiftAngle: 1.5
+  idleLegShiftFrequency: 1.1
+  idleTailSwayAngle: 4
+  idleTailSwayFrequency: 1.3
+  enableWaddle: 1
+  waddleSpeedThreshold: 0.15
+  waddleFrequency: 7
+  waddleBobScale: 0.05
+  waddleBodyRoll: 7
+  waddleLegSwing: 18
+  waddleWingFlap: 12
+  hitRecoilAngle: 14
+  hitRecoilDecay: 9
+  hitSquashAmount: 0.12
+  stunHeadDroop: -22
+  stunWingDroop: 30
+  stunBodySlump: -8
+  stunTailDroop: 12
+  stunTwitchAmplitude: 2.5
+  squashStiffness: 150
+  squashDamping: 16
+  maxSquash: 0.35
+  releaseStretchImpulse: -0.14
+  OnWindupStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  OnReleaseSnap:
+    m_PersistentCalls:
+      m_Calls: []
+  OnThrowFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  OnHit:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1434689402215961037
 GameObject:
   m_ObjectHideFlags: 0

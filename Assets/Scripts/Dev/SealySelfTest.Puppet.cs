@@ -19,7 +19,7 @@ public partial class SealySelfTest
             var ik = look.GetComponentInChildren<IKManager2D>();
             var animator = look.GetComponentInChildren<Animator>();
             var skins = look.GetComponentsInChildren<SpriteSkin>();
-            Check(ik.solvers.Count == 3 && ik.solvers.All(s => s.isValid && s.allChainsHaveTargets) && skins.Length >= 5 && skins.All(s => s.rootBone != null),
+            Check(ik.solvers.Count == 3 && ik.solvers.All(s => s.isValid && s.allChainsHaveTargets) && skins.Length >= 5 && skins.All(s => s.rootTransform != null),
                 kind + " is a puppet: " + skins.Length + " parts, " + ik.solvers.Count + " IK handles");
             var chains = ik.solvers.Select(s => s.GetChain(0)).ToArray();
             float size = look.HeadPicture.bounds.size.x;
