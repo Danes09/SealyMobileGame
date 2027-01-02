@@ -27,7 +27,7 @@ public class FallingCrate : SpawnableItem
     private void Start()
     {
         Destroy(this.gameObject, 5.0f);
-        ItemSize.Fit(gameObject, 0.62f);   // about two thirds of Sealy: room to dodge on a small screen
+        ItemSize.Fit(gameObject, GetComponent<ProjectileScript>() != null ? ItemSize.BossCrate : ItemSize.Crate);   // small: room to dodge on a small screen
         ItemSize.Glow(gameObject, new Color(1f, 0.72f, 0.25f, 0.55f));   // small, but still easy to see coming
         if (growTime > 0f) StartCoroutine(Grow());
     }

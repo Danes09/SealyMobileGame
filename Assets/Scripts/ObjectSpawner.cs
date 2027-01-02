@@ -72,7 +72,7 @@ public class ObjectSpawner : MonoBehaviour
 
         spawnedObject.Add(toSpawn);
         // The crate in the hand is small: this one grows from that size.
-        if (puppet != null) toSpawn.GetComponent<FallingCrate>().GrowFrom(0.45f, 0.25f);
+        if (puppet != null) toSpawn.GetComponent<FallingCrate>().GrowFrom(0.6f, 0.2f);
 
         if (applyForceWhenSpawn)
             AddForceToObject(toSpawn);

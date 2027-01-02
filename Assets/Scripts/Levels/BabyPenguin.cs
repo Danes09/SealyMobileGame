@@ -128,7 +128,7 @@ public class BabyPenguin : Lid
             shake = 0.6f;
             Juice.Text(middle + Vector2.up * 1.1f, "OUCH!", new Color(1f, 0.45f, 0.4f), 1.2f);
             GameAudio.Play("hurt", 0.8f, 0.05f, 1.4f);
-            LevelArt.CrateBreak(c.transform.position, 0.7f);
+            LevelArt.CrateBreak(c.transform.position, 0.5f);
             GameAudio.Play("crate_break", 0.7f);
             Destroy(c.gameObject);
             return;
